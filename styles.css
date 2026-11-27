@@ -3202,3 +3202,36 @@ body.cart-open .cart-drawer {
         height: 180px;
     }
 }
+
+
+/* NEW ARRIVALS PRODUCT COLLECTION */
+
+#new-arrivals {
+    padding-top: 35px;
+    padding-bottom: 45px;
+}
+
+#newArrivalsGrid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 19px;
+}
+
+@media (max-width: 1050px) {
+    #newArrivalsGrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    #newArrivalsGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
+    }
+}
+
+@media (max-width: 600px) {
+    #newArrivalsGrid {
+        gap: 10px;
+    }
+}

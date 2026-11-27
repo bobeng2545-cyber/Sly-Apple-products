@@ -12,6 +12,8 @@
    Stock alerts
    Bulk product actions
    CSV export
+   New Arrivals management
+   Flash Sales management
 
    Firebase Storage is NOT used.
 ========================================================= */
@@ -39,20 +41,18 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 
-
 /* =========================================================
    1. FIREBASE CONFIGURATION
 ========================================================= */
 
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyAdrs0dxRvtXWDHCkF1S4k7N_rINRn_-S4",
-  authDomain: "mr-sly-iphone-centre.firebaseapp.com",
-  projectId: "mr-sly-iphone-centre",
-  storageBucket: "mr-sly-iphone-centre.firebasestorage.app",
-  messagingSenderId: "524079598816",
-  appId: "1:524079598816:web:6a6ce81349bebb6aa6d485",
-  measurementId: "G-4XX0E8ZWWZ"
+    apiKey: "AIzaSyAdrs0dxRvtXWDHCkF1S4k7N_rINRn_-S4",
+    authDomain: "mr-sly-iphone-centre.firebaseapp.com",
+    projectId: "mr-sly-iphone-centre",
+    storageBucket: "mr-sly-iphone-centre.firebasestorage.app",
+    messagingSenderId: "524079598816",
+    appId: "1:524079598816:web:6a6ce81349bebb6aa6d485",
+    measurementId: "G-4XX0E8ZWWZ"
 };
 
 const app = getApps().length
@@ -164,6 +164,9 @@ const el = {
 
     productImage: $("productImage"),
     productIsActive: $("productIsActive"),
+
+    // NEW ARRIVALS
+    productIsNewArrival: $("productIsNewArrival"),
 
     imagePreview: $("imagePreview"),
     imageUploadStatus: $("imageUploadStatus"),
@@ -914,7 +917,6 @@ el.logoutButton.addEventListener(
 );
 
 
-
 /* =========================================================
    11. DASHBOARD NAVIGATION
 ========================================================= */
@@ -922,7 +924,6 @@ el.logoutButton.addEventListener(
 function showSection(key) {
     if (!sections[key]) return;
 
-    // Hide all sections except the selected one.
     Object.entries(sections).forEach(
         ([name, node]) => {
             if (node) {
@@ -931,11 +932,9 @@ function showSection(key) {
         }
     );
 
-    // Update page title.
     el.pageTitle.textContent =
         sectionTitles[key] || "Dashboard";
 
-    // Update active sidebar navigation.
     document.querySelectorAll(
         ".side-link"
     ).forEach(button => {
@@ -945,10 +944,8 @@ function showSection(key) {
         );
     });
 
-    // Close mobile sidebar after navigation.
     el.sidebar.classList.remove("mobile-open");
 
-    // Refresh section content when opened.
     if (key === "inventory") {
         renderInventory();
     }
@@ -961,16 +958,11 @@ function showSection(key) {
         renderProducts();
     }
 
-    // FLASH SALES
     if (key === "flashSales") {
         renderFlashSales();
     }
 }
 
-
-/* =========================================================
-   SIDEBAR NAVIGATION EVENTS
-========================================================= */
 
 document.querySelectorAll(
     ".side-link"
@@ -988,10 +980,6 @@ document.querySelectorAll(
 });
 
 
-/* =========================================================
-   QUICK NAVIGATION: PRODUCTS
-========================================================= */
-
 document.querySelectorAll(
     "[data-open-products]"
 ).forEach(button => {
@@ -1002,10 +990,6 @@ document.querySelectorAll(
 });
 
 
-/* =========================================================
-   QUICK NAVIGATION: INVENTORY
-========================================================= */
-
 document.querySelectorAll(
     "[data-open-inventory]"
 ).forEach(button => {
@@ -1015,10 +999,6 @@ document.querySelectorAll(
     );
 });
 
-
-/* =========================================================
-   MOBILE SIDEBAR
-========================================================= */
 
 el.mobileMenuButton.addEventListener(
     "click",
@@ -1047,10 +1027,6 @@ document.addEventListener(
 );
 
 
-/* =========================================================
-   DASHBOARD CURRENT DATE
-========================================================= */
-
 el.currentDate.textContent =
     new Intl.DateTimeFormat("en-GH", {
         weekday: "short",
@@ -1058,7 +1034,6 @@ el.currentDate.textContent =
         month: "short",
         year: "numeric"
     }).format(new Date());
-
 
 
 /* =========================================================
@@ -1221,6 +1196,11 @@ async function loadProducts() {
                     "",
 
                 isActive: x.isActive !== false,
+
+                // NEW ARRIVALS SUPPORT
+                isNewArrival:
+                    x.isNewArrival === true ||
+                    x.is_new_arrival === true,
 
                 stockQuantity:
                     x.stockQuantity !== undefined
@@ -1404,7 +1384,8 @@ function filteredProducts() {
             p.subcategory,
             p.condition,
             p.storage,
-            p.availability
+            p.availability,
+            p.isNewArrival ? "new arrival featured" : ""
         ].join(" ").toLowerCase();
 
         return text.includes(term) &&
@@ -1525,6 +1506,12 @@ function renderProducts() {
                             ${
                                 p.brand
                                     ? " · " + escapeHTML(p.brand)
+                                    : ""
+                            }
+
+                            ${
+                                p.isNewArrival
+                                    ? ' · <span class="new-arrival-badge">NEW ARRIVAL</span>'
                                     : ""
                             }
                         </small>
@@ -1711,7 +1698,15 @@ function renderInventory() {
         return `
             <div class="inventory-row">
 
-                <strong>${escapeHTML(p.name)}</strong>
+                <strong>
+                    ${escapeHTML(p.name)}
+
+                    ${
+                        p.isNewArrival
+                            ? '<span class="new-arrival-badge">NEW ARRIVAL</span>'
+                            : ""
+                    }
+                </strong>
 
                 <span class="${cls}">
                     ${q === null ? "Not recorded" : q}
@@ -1856,6 +1851,12 @@ function openProductForm(product = null) {
         el.productIsActive.checked =
             product.isActive;
 
+        // RESTORE NEW ARRIVAL STATUS WHEN EDITING
+        if (el.productIsNewArrival) {
+            el.productIsNewArrival.checked =
+                product.isNewArrival === true;
+        }
+
         el.productStockQuantity.value =
             quantity(product) ?? "";
 
@@ -1879,6 +1880,11 @@ function openProductForm(product = null) {
             "Save product";
 
         el.productIsActive.checked = true;
+
+        // NEW PRODUCTS ARE NOT NEW ARRIVALS BY DEFAULT
+        if (el.productIsNewArrival) {
+            el.productIsNewArrival.checked = false;
+        }
 
         el.productLowStockThreshold.value = "2";
     }
@@ -2247,6 +2253,12 @@ el.productForm.addEventListener(
 
                 isActive:
                     el.productIsActive.checked,
+
+                // SAVE NEW ARRIVAL STATUS
+                isNewArrival:
+                    el.productIsNewArrival
+                        ? el.productIsNewArrival.checked
+                        : (existing?.isNewArrival === true),
 
                 lowStockThreshold: lowThreshold,
 
@@ -3073,6 +3085,7 @@ function exportCSV() {
         "Stock Quantity",
         "Low Stock Threshold",
         "Active",
+        "New Arrival",
         "Image URL",
         "Description"
     ];
@@ -3098,6 +3111,7 @@ function exportCSV() {
         quantity(p) ?? "",
         threshold(p),
         p.isActive ? "Yes" : "No",
+        p.isNewArrival ? "Yes" : "No",
         p.image,
         p.description
     ]);
@@ -3144,6 +3158,7 @@ el.exportProductsButton.addEventListener(
     "click",
     exportCSV
 );
+
 
 /* =========================================================
    28A. FLASH SALES MANAGEMENT
@@ -3273,7 +3288,6 @@ function updateFlashSaleProductOptions(selectedId = "") {
         s => s.id === el.editingFlashSaleId.value
     );
 
-    // Keep the current product selectable when editing its promotion.
     if (
         currentSale &&
         !available.some(p => p.id === currentSale.productId)
@@ -3615,7 +3629,6 @@ function hasFlashSaleOverlap(productId, startAt, endAt, ignoredId = "") {
         const existingEnd =
             flashSaleDate(sale.endAt)?.getTime() || 0;
 
-        // Two time periods overlap if each starts before the other ends.
         return start < existingEnd &&
             end > existingStart;
     });
@@ -3921,6 +3934,7 @@ el.flashSalesList.addEventListener(
     }
 );
 
+
 /* =========================================================
    29. INITIALIZE ADMIN DASHBOARD
 ========================================================= */
@@ -3928,5 +3942,5 @@ el.flashSalesList.addEventListener(
 showLogin();
 
 console.log(
-    "Mr.Sly multi-category admin initialized. Firebase Auth, Firestore and Cloudinary configured; Firebase Storage is not used."
+    "Mr.Sly multi-category admin initialized. Firebase Auth, Firestore, Cloudinary, New Arrivals and Flash Sales configured; Firebase Storage is not used."
 );

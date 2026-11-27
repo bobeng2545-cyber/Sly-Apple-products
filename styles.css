@@ -3157,3 +3157,48 @@ body.cart-open .cart-drawer {
     }
 
 }
+
+
+/* =========================================
+   PRODUCT IMAGE FIT — PRODUCT CARDS
+========================================= */
+
+.product-image,
+.product-card-image,
+.product-card img {
+    width: 100%;
+    height: 230px;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+    padding: 12px;
+    box-sizing: border-box;
+    background: #ffffff;
+}
+
+/* Keep all product image areas equal */
+.product-card {
+    overflow: hidden;
+}
+
+.product-card-image-wrapper,
+.product-image-wrapper {
+    width: 100%;
+    height: 230px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+/* Mobile image sizing */
+@media (max-width: 600px) {
+    .product-image,
+    .product-card-image,
+    .product-card img,
+    .product-card-image-wrapper,
+    .product-image-wrapper {
+        height: 180px;
+    }
+}

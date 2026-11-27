@@ -37,6 +37,30 @@ import {
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
+    // FLASH SALES
+    totalFlashSales: $("totalFlashSales"),
+    liveFlashSales: $("liveFlashSales"),
+    scheduledFlashSales: $("scheduledFlashSales"),
+
+    addFlashSaleButton: $("addFlashSaleButton"),
+    flashSaleFormPanel: $("flashSaleFormPanel"),
+    flashSaleFormTitle: $("flashSaleFormTitle"),
+    closeFlashSaleForm: $("closeFlashSaleForm"),
+    flashSaleForm: $("flashSaleForm"),
+    editingFlashSaleId: $("editingFlashSaleId"),
+
+    flashSaleProduct: $("flashSaleProduct"),
+    flashSaleOriginalPrice: $("flashSaleOriginalPrice"),
+    flashSaleDiscountedPrice: $("flashSaleDiscountedPrice"),
+    flashSaleStart: $("flashSaleStart"),
+    flashSaleEnd: $("flashSaleEnd"),
+    flashSaleActive: $("flashSaleActive"),
+
+    flashSaleFormMessage: $("flashSaleFormMessage"),
+    cancelFlashSaleButton: $("cancelFlashSaleButton"),
+    saveFlashSaleButton: $("saveFlashSaleButton"),
+    flashSalesList: $("flashSalesList")
+
 
 /* =========================================================
    1. FIREBASE CONFIGURATION
@@ -213,6 +237,7 @@ const sectionIds = [
     "products",
     "categories",
     "inventory",
+    "flashSales",
     "orders",
     "customers",
     "reports",
@@ -225,7 +250,9 @@ const sectionTitles = Object.fromEntries(
         s,
         s === "staff"
             ? "Staff & Permissions"
-            : s[0].toUpperCase() + s.slice(1)
+            : s === "flashSales"
+                ? "Flash Sales"
+                : s[0].toUpperCase() + s.slice(1)
     ])
 );
 
@@ -256,6 +283,10 @@ let toastTimer = null;
 let previewObjectURL = null;
 
 let selectedProductIds = new Set();
+
+let flashSales = [];
+let savingFlashSale = false;
+let loadingFlashSales = false;
 
 
 /* =========================================================
@@ -881,6 +912,7 @@ el.logoutButton.addEventListener(
 );
 
 
+
 /* =========================================================
    11. DASHBOARD NAVIGATION
 ========================================================= */
@@ -888,15 +920,20 @@ el.logoutButton.addEventListener(
 function showSection(key) {
     if (!sections[key]) return;
 
+    // Hide all sections except the selected one.
     Object.entries(sections).forEach(
         ([name, node]) => {
-            node.hidden = name !== key;
+            if (node) {
+                node.hidden = name !== key;
+            }
         }
     );
 
+    // Update page title.
     el.pageTitle.textContent =
         sectionTitles[key] || "Dashboard";
 
+    // Update active sidebar navigation.
     document.querySelectorAll(
         ".side-link"
     ).forEach(button => {
@@ -906,8 +943,10 @@ function showSection(key) {
         );
     });
 
+    // Close mobile sidebar after navigation.
     el.sidebar.classList.remove("mobile-open");
 
+    // Refresh section content when opened.
     if (key === "inventory") {
         renderInventory();
     }
@@ -915,8 +954,21 @@ function showSection(key) {
     if (key === "categories") {
         renderCategories();
     }
+
+    if (key === "products") {
+        renderProducts();
+    }
+
+    // FLASH SALES
+    if (key === "flashSales") {
+        renderFlashSales();
+    }
 }
 
+
+/* =========================================================
+   SIDEBAR NAVIGATION EVENTS
+========================================================= */
 
 document.querySelectorAll(
     ".side-link"
@@ -924,11 +976,19 @@ document.querySelectorAll(
     button.addEventListener(
         "click",
         () => {
-            showSection(button.dataset.section);
+            const section = button.dataset.section;
+
+            if (section) {
+                showSection(section);
+            }
         }
     );
 });
 
+
+/* =========================================================
+   QUICK NAVIGATION: PRODUCTS
+========================================================= */
 
 document.querySelectorAll(
     "[data-open-products]"
@@ -940,6 +1000,10 @@ document.querySelectorAll(
 });
 
 
+/* =========================================================
+   QUICK NAVIGATION: INVENTORY
+========================================================= */
+
 document.querySelectorAll(
     "[data-open-inventory]"
 ).forEach(button => {
@@ -949,6 +1013,10 @@ document.querySelectorAll(
     );
 });
 
+
+/* =========================================================
+   MOBILE SIDEBAR
+========================================================= */
 
 el.mobileMenuButton.addEventListener(
     "click",
@@ -977,6 +1045,10 @@ document.addEventListener(
 );
 
 
+/* =========================================================
+   DASHBOARD CURRENT DATE
+========================================================= */
+
 el.currentDate.textContent =
     new Intl.DateTimeFormat("en-GH", {
         weekday: "short",
@@ -984,6 +1056,7 @@ el.currentDate.textContent =
         month: "short",
         year: "numeric"
     }).format(new Date());
+
 
 
 /* =========================================================
@@ -995,6 +1068,8 @@ async function loadAllData() {
         loadCategories(),
         loadProducts()
     ]);
+
+    await loadFlashSales();
 }
 
 
@@ -3068,6 +3143,781 @@ el.exportProductsButton.addEventListener(
     exportCSV
 );
 
+/* =========================================================
+   28A. FLASH SALES MANAGEMENT
+========================================================= */
+
+function flashSaleProductById(productId) {
+    return products.find(p => p.id === productId) || null;
+}
+
+
+function eligibleFlashSaleProducts() {
+    return products.filter(p => {
+        const stock = quantity(p);
+
+        return p.isActive === true &&
+            Number.isFinite(p.price) &&
+            p.price > 0 &&
+            p.availability !== "Out of Stock" &&
+            stock !== 0;
+    });
+}
+
+
+function flashSaleDate(value) {
+    if (!value) return null;
+
+    if (typeof value.toDate === "function") {
+        return value.toDate();
+    }
+
+    if (value instanceof Date) {
+        return value;
+    }
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+        ? null
+        : date;
+}
+
+
+function formatFlashSaleDate(value) {
+    const date = flashSaleDate(value);
+
+    if (!date) return "Not set";
+
+    return new Intl.DateTimeFormat("en-GH", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+    }).format(date);
+}
+
+
+function toDateTimeLocal(value) {
+    const date = flashSaleDate(value);
+
+    if (!date) return "";
+
+    const local = new Date(
+        date.getTime() - date.getTimezoneOffset() * 60000
+    );
+
+    return local.toISOString().slice(0, 16);
+}
+
+
+function flashSaleStatus(sale) {
+    if (sale.isActive === false) {
+        return {
+            label: "Paused",
+            className: "paused"
+        };
+    }
+
+    const now = Date.now();
+
+    const start = flashSaleDate(sale.startAt)?.getTime() || 0;
+    const end = flashSaleDate(sale.endAt)?.getTime() || 0;
+
+    if (now < start) {
+        return {
+            label: "Scheduled",
+            className: "scheduled"
+        };
+    }
+
+    if (now >= end) {
+        return {
+            label: "Expired",
+            className: "expired"
+        };
+    }
+
+    return {
+        label: "Live",
+        className: "live"
+    };
+}
+
+
+function flashSaleDiscountPercentage(original, discounted) {
+    const oldPrice = Number(original);
+    const newPrice = Number(discounted);
+
+    if (
+        !Number.isFinite(oldPrice) ||
+        oldPrice <= 0 ||
+        !Number.isFinite(newPrice)
+    ) {
+        return 0;
+    }
+
+    return Math.round(
+        ((oldPrice - newPrice) / oldPrice) * 100
+    );
+}
+
+
+function updateFlashSaleProductOptions(selectedId = "") {
+    const available = eligibleFlashSaleProducts();
+
+    const currentSale = flashSales.find(
+        s => s.id === el.editingFlashSaleId.value
+    );
+
+    // Keep the current product selectable when editing its promotion.
+    if (
+        currentSale &&
+        !available.some(p => p.id === currentSale.productId)
+    ) {
+        const existingProduct = flashSaleProductById(
+            currentSale.productId
+        );
+
+        if (existingProduct) {
+            available.push(existingProduct);
+        }
+    }
+
+    el.flashSaleProduct.innerHTML =
+        `<option value="">Select a product</option>` +
+        available.map(p => `
+            <option value="${escapeHTML(p.id)}">
+                ${escapeHTML(p.name)} — ${formatMoney(p.price)}
+            </option>
+        `).join("");
+
+    if (
+        selectedId &&
+        [...el.flashSaleProduct.options].some(
+            option => option.value === selectedId
+        )
+    ) {
+        el.flashSaleProduct.value = selectedId;
+    }
+
+    updateFlashSaleOriginalPrice();
+}
+
+
+function updateFlashSaleOriginalPrice() {
+    const product = flashSaleProductById(
+        el.flashSaleProduct.value
+    );
+
+    el.flashSaleOriginalPrice.value = product
+        ? formatMoney(product.price)
+        : "";
+}
+
+
+async function loadFlashSales() {
+    if (!currentAdmin || loadingFlashSales) return;
+
+    loadingFlashSales = true;
+
+    el.flashSalesList.innerHTML =
+        '<p class="empty-state">Loading flash sales...</p>';
+
+    try {
+        const snap = await getDocs(
+            collection(db, "flash_sales")
+        );
+
+        flashSales = snap.docs.map(d => {
+            const data = d.data();
+
+            return {
+                id: d.id,
+                productId: String(data.productId || ""),
+                discountedPrice: Number(data.discountedPrice) || 0,
+                startAt: data.startAt || null,
+                endAt: data.endAt || null,
+                isActive: data.isActive !== false,
+                createdAt: data.createdAt || null,
+                updatedAt: data.updatedAt || null
+            };
+        });
+
+        flashSales.sort((a, b) => {
+            const aStart = flashSaleDate(a.startAt)?.getTime() || 0;
+            const bStart = flashSaleDate(b.startAt)?.getTime() || 0;
+
+            return bStart - aStart;
+        });
+
+        updateFlashSaleProductOptions();
+
+        renderFlashSales();
+
+    } catch (error) {
+        console.error("Flash Sales loading error:", error);
+
+        el.flashSalesList.innerHTML = `
+            <p class="empty-state">
+                Could not load flash sales.
+                ${escapeHTML(errorMessage(error))}
+            </p>
+        `;
+
+        toast(errorMessage(error), "error");
+
+    } finally {
+        loadingFlashSales = false;
+    }
+}
+
+
+function renderFlashSales() {
+    const now = Date.now();
+
+    const live = flashSales.filter(s => {
+        const start = flashSaleDate(s.startAt)?.getTime() || 0;
+        const end = flashSaleDate(s.endAt)?.getTime() || 0;
+
+        return s.isActive &&
+            start <= now &&
+            end > now;
+    });
+
+    const scheduled = flashSales.filter(s => {
+        const start = flashSaleDate(s.startAt)?.getTime() || 0;
+
+        return s.isActive && start > now;
+    });
+
+    el.totalFlashSales.textContent = flashSales.length;
+    el.liveFlashSales.textContent = live.length;
+    el.scheduledFlashSales.textContent = scheduled.length;
+
+    if (!flashSales.length) {
+        el.flashSalesList.innerHTML = `
+            <div class="flash-sale-empty">
+                <h3>No flash sales yet</h3>
+                <p>
+                    Create your first promotion to offer customers
+                    special discounted prices.
+                </p>
+            </div>
+        `;
+
+        return;
+    }
+
+    el.flashSalesList.innerHTML = flashSales.map(sale => {
+        const product = flashSaleProductById(sale.productId);
+        const status = flashSaleStatus(sale);
+
+        const originalPrice = product?.price || 0;
+        const discountedPrice = sale.discountedPrice;
+
+        const discount = flashSaleDiscountPercentage(
+            originalPrice,
+            discountedPrice
+        );
+
+        const image = safeImageURL(product?.image || "");
+
+        return `
+            <article class="flash-sale-card">
+
+                ${
+                    image
+                        ? `<img
+                            class="flash-sale-image"
+                            src="${escapeHTML(image)}"
+                            alt="${escapeHTML(product?.name || "Product")}"
+                        >`
+                        : `<div class="flash-sale-image product-image-placeholder">
+                            IMG
+                        </div>`
+                }
+
+                <div class="flash-sale-info">
+
+                    <h3>
+                        ${escapeHTML(product?.name || "Product no longer available")}
+                    </h3>
+
+                    <small>
+                        ${
+                            product
+                                ? escapeHTML(product.categoryName)
+                                : "The original product has been deleted"
+                        }
+                    </small>
+
+                    <div class="flash-sale-prices">
+
+                        <span class="flash-sale-original">
+                            ${formatMoney(originalPrice)}
+                        </span>
+
+                        <span class="flash-sale-discounted">
+                            ${formatMoney(discountedPrice)}
+                        </span>
+
+                        <span class="flash-sale-discount">
+                            ${discount}% OFF
+                        </span>
+
+                    </div>
+
+                    <div class="flash-sale-dates">
+
+                        <span>
+                            Starts: ${escapeHTML(formatFlashSaleDate(sale.startAt))}
+                        </span>
+
+                        <span>
+                            Ends: ${escapeHTML(formatFlashSaleDate(sale.endAt))}
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="flash-sale-actions">
+
+                    <span class="flash-sale-status ${status.className}">
+                        ${status.label}
+                    </span>
+
+                    <button
+                        type="button"
+                        data-flash-edit="${escapeHTML(sale.id)}"
+                        ${!product ? "disabled" : ""}
+                    >
+                        Edit
+                    </button>
+
+                    <button
+                        type="button"
+                        data-flash-toggle="${escapeHTML(sale.id)}"
+                    >
+                        ${sale.isActive ? "Pause" : "Activate"}
+                    </button>
+
+                    <button
+                        type="button"
+                        class="delete-button"
+                        data-flash-delete="${escapeHTML(sale.id)}"
+                    >
+                        Delete
+                    </button>
+
+                </div>
+
+            </article>
+        `;
+    }).join("");
+}
+
+
+function openFlashSaleForm(sale = null) {
+    if (savingFlashSale) return;
+
+    el.flashSaleForm.reset();
+
+    setMessage(el.flashSaleFormMessage, "");
+
+    el.editingFlashSaleId.value = sale?.id || "";
+
+    updateFlashSaleProductOptions(
+        sale?.productId || ""
+    );
+
+    if (sale) {
+        el.flashSaleFormTitle.textContent =
+            "Edit flash sale";
+
+        el.saveFlashSaleButton.textContent =
+            "Update flash sale";
+
+        el.flashSaleProduct.value = sale.productId;
+
+        updateFlashSaleOriginalPrice();
+
+        el.flashSaleDiscountedPrice.value =
+            sale.discountedPrice;
+
+        el.flashSaleStart.value =
+            toDateTimeLocal(sale.startAt);
+
+        el.flashSaleEnd.value =
+            toDateTimeLocal(sale.endAt);
+
+        el.flashSaleActive.checked =
+            sale.isActive;
+
+    } else {
+        el.flashSaleFormTitle.textContent =
+            "Create flash sale";
+
+        el.saveFlashSaleButton.textContent =
+            "Create flash sale";
+
+        el.flashSaleActive.checked = true;
+    }
+
+    el.flashSaleFormPanel.hidden = false;
+
+    el.flashSaleFormPanel.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+
+function closeFlashSaleForm() {
+    if (savingFlashSale) return;
+
+    el.flashSaleFormPanel.hidden = true;
+
+    el.flashSaleForm.reset();
+
+    el.editingFlashSaleId.value = "";
+
+    el.flashSaleFormTitle.textContent =
+        "Create flash sale";
+
+    el.saveFlashSaleButton.textContent =
+        "Create flash sale";
+
+    setMessage(el.flashSaleFormMessage, "");
+}
+
+
+function hasFlashSaleOverlap(productId, startAt, endAt, ignoredId = "") {
+    const start = startAt.getTime();
+    const end = endAt.getTime();
+
+    return flashSales.some(sale => {
+        if (
+            sale.id === ignoredId ||
+            sale.productId !== productId ||
+            sale.isActive === false
+        ) {
+            return false;
+        }
+
+        const existingStart =
+            flashSaleDate(sale.startAt)?.getTime() || 0;
+
+        const existingEnd =
+            flashSaleDate(sale.endAt)?.getTime() || 0;
+
+        // Two time periods overlap if each starts before the other ends.
+        return start < existingEnd &&
+            end > existingStart;
+    });
+}
+
+
+el.addFlashSaleButton.addEventListener(
+    "click",
+    () => openFlashSaleForm()
+);
+
+
+el.closeFlashSaleForm.addEventListener(
+    "click",
+    closeFlashSaleForm
+);
+
+
+el.cancelFlashSaleButton.addEventListener(
+    "click",
+    closeFlashSaleForm
+);
+
+
+el.flashSaleProduct.addEventListener(
+    "change",
+    updateFlashSaleOriginalPrice
+);
+
+
+el.flashSaleForm.addEventListener(
+    "submit",
+    async event => {
+        event.preventDefault();
+
+        if (!currentAdmin || savingFlashSale) return;
+
+        const productId = el.flashSaleProduct.value;
+
+        const product = flashSaleProductById(productId);
+
+        const discountedPrice = Number(
+            el.flashSaleDiscountedPrice.value
+        );
+
+        const startAt = new Date(
+            el.flashSaleStart.value
+        );
+
+        const endAt = new Date(
+            el.flashSaleEnd.value
+        );
+
+        const editingId = el.editingFlashSaleId.value;
+
+        if (!product || !product.isActive) {
+            setMessage(
+                el.flashSaleFormMessage,
+                "Select an active product.",
+                true
+            );
+
+            return;
+        }
+
+        if (
+            !Number.isFinite(discountedPrice) ||
+            discountedPrice <= 0
+        ) {
+            setMessage(
+                el.flashSaleFormMessage,
+                "Enter a valid discounted price greater than zero.",
+                true
+            );
+
+            return;
+        }
+
+        if (discountedPrice >= product.price) {
+            setMessage(
+                el.flashSaleFormMessage,
+                "The discounted price must be lower than the original product price.",
+                true
+            );
+
+            return;
+        }
+
+        if (
+            !el.flashSaleStart.value ||
+            !el.flashSaleEnd.value ||
+            Number.isNaN(startAt.getTime()) ||
+            Number.isNaN(endAt.getTime())
+        ) {
+            setMessage(
+                el.flashSaleFormMessage,
+                "Enter valid start and end dates.",
+                true
+            );
+
+            return;
+        }
+
+        if (endAt.getTime() <= startAt.getTime()) {
+            setMessage(
+                el.flashSaleFormMessage,
+                "The end date and time must be later than the start date and time.",
+                true
+            );
+
+            return;
+        }
+
+        if (
+            hasFlashSaleOverlap(
+                productId,
+                startAt,
+                endAt,
+                editingId
+            )
+        ) {
+            setMessage(
+                el.flashSaleFormMessage,
+                "This product already has an active promotion during the selected period. Choose different dates.",
+                true
+            );
+
+            return;
+        }
+
+        savingFlashSale = true;
+
+        el.saveFlashSaleButton.disabled = true;
+
+        el.saveFlashSaleButton.textContent =
+            "Saving promotion...";
+
+        try {
+            const data = {
+                productId,
+
+                discountedPrice,
+
+                startAt: Timestamp.fromDate(startAt),
+
+                endAt: Timestamp.fromDate(endAt),
+
+                isActive: el.flashSaleActive.checked,
+
+                updatedAt: serverTimestamp()
+            };
+
+            if (editingId) {
+                await updateDoc(
+                    doc(db, "flash_sales", editingId),
+                    data
+                );
+
+                toast("Flash sale updated successfully.");
+
+            } else {
+                data.createdAt = serverTimestamp();
+
+                await addDoc(
+                    collection(db, "flash_sales"),
+                    data
+                );
+
+                toast("Flash sale created successfully.");
+            }
+
+            closeFlashSaleForm();
+
+            await loadFlashSales();
+
+        } catch (error) {
+            console.error("Flash sale save error:", error);
+
+            setMessage(
+                el.flashSaleFormMessage,
+                errorMessage(error),
+                true
+            );
+
+            toast(errorMessage(error), "error");
+
+        } finally {
+            savingFlashSale = false;
+
+            el.saveFlashSaleButton.disabled = false;
+
+            el.saveFlashSaleButton.textContent =
+                el.editingFlashSaleId.value
+                    ? "Update flash sale"
+                    : "Create flash sale";
+        }
+    }
+);
+
+
+el.flashSalesList.addEventListener(
+    "click",
+    async event => {
+        const button = event.target.closest("button");
+
+        if (!button) return;
+
+        const editId = button.dataset.flashEdit;
+        const toggleId = button.dataset.flashToggle;
+        const deleteId = button.dataset.flashDelete;
+
+        if (editId) {
+            const sale = flashSales.find(
+                s => s.id === editId
+            );
+
+            if (sale) {
+                openFlashSaleForm(sale);
+            }
+
+            return;
+        }
+
+        if (toggleId) {
+            const sale = flashSales.find(
+                s => s.id === toggleId
+            );
+
+            if (!sale) return;
+
+            button.disabled = true;
+
+            try {
+                await updateDoc(
+                    doc(db, "flash_sales", toggleId),
+                    {
+                        isActive: !sale.isActive,
+                        updatedAt: serverTimestamp()
+                    }
+                );
+
+                toast(
+                    sale.isActive
+                        ? "Flash sale paused."
+                        : "Flash sale activated."
+                );
+
+                await loadFlashSales();
+
+            } catch (error) {
+                console.error("Flash sale status update failed:", error);
+
+                toast(errorMessage(error), "error");
+
+            } finally {
+                button.disabled = false;
+            }
+
+            return;
+        }
+
+        if (deleteId) {
+            const sale = flashSales.find(
+                s => s.id === deleteId
+            );
+
+            if (!sale) return;
+
+            const product = flashSaleProductById(
+                sale.productId
+            );
+
+            const name = product?.name || "this promotion";
+
+            if (
+                !confirm(
+                    `Permanently delete the flash sale for "${name}"?`
+                )
+            ) {
+                return;
+            }
+
+            button.disabled = true;
+
+            try {
+                await deleteDoc(
+                    doc(db, "flash_sales", deleteId)
+                );
+
+                toast("Flash sale deleted.");
+
+                await loadFlashSales();
+
+            } catch (error) {
+                console.error("Flash sale deletion failed:", error);
+
+                toast(errorMessage(error), "error");
+
+            } finally {
+                button.disabled = false;
+            }
+        }
+    }
+);
 
 /* =========================================================
    29. INITIALIZE ADMIN DASHBOARD

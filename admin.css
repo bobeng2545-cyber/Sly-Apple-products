@@ -1010,3 +1010,164 @@ button:disabled {
     .settings-readonly div { align-items: flex-start; flex-direction: column; }
     .settings-readonly strong { text-align: left; }
 }
+
+/* =========================================================
+   FLASH SALES MANAGEMENT
+========================================================= */
+
+.flash-sales-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.flash-sale-form {
+    margin-bottom: 22px;
+}
+
+.flash-sale-form .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.flash-sale-list {
+    display: grid;
+    gap: 13px;
+}
+
+.flash-sale-card {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+.flash-sale-image {
+    width: 100px;
+    height: 100px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #0b1422;
+    object-fit: contain;
+}
+
+.flash-sale-info {
+    min-width: 0;
+}
+
+.flash-sale-info h3 {
+    margin: 0 0 7px;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.flash-sale-prices {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 9px 0;
+}
+
+.flash-sale-original {
+    color: var(--muted);
+    font-size: 11px;
+    text-decoration: line-through;
+}
+
+.flash-sale-discounted {
+    color: var(--green);
+    font-size: 17px;
+    font-weight: 900;
+}
+
+.flash-sale-discount {
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: rgba(240, 113, 121, .13);
+    color: #ff929b;
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.flash-sale-dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.flash-sale-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.flash-sale-status {
+    display: inline-block;
+    width: fit-content;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 900;
+}
+
+.flash-sale-status.live {
+    background: rgba(54, 201, 149, .13);
+    color: var(--green);
+}
+
+.flash-sale-status.scheduled {
+    background: rgba(87, 152, 245, .13);
+    color: #83b7ff;
+}
+
+.flash-sale-status.expired {
+    background: rgba(240, 113, 121, .13);
+    color: #ff929b;
+}
+
+.flash-sale-status.paused {
+    background: rgba(243, 180, 95, .13);
+    color: var(--orange);
+}
+
+.flash-sale-empty {
+    padding: 35px 15px;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 12px;
+}
+
+@media (max-width: 760px) {
+    .flash-sales-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .flash-sale-card {
+        grid-template-columns: 75px minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .flash-sale-image {
+        width: 75px;
+        height: 85px;
+    }
+
+    .flash-sale-actions {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .flash-sale-form .form-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,96 @@
+/* Additive styles for the multi-category admin upgrade.
+   Keep your existing admin.css; this file extends it. */
+
+.category-field[hidden] {
+  display: none !important;
+}
+
+.category-list {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.category-card {
+  border: 1px solid var(--border, #26364e);
+  background: var(--surface, #111c2e);
+  border-radius: 14px;
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+}
+
+.category-card-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.category-card h3 {
+  margin: 0 0 6px;
+  color: var(--text, #edf3fc);
+}
+
+.category-card p {
+  margin: 0 0 7px;
+  color: var(--muted, #91a1b8);
+}
+
+.category-card small {
+  color: var(--muted, #91a1b8);
+}
+
+.subcategory-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.subcategory-chips span {
+  display: inline-flex;
+  padding: 6px 10px;
+  border: 1px solid var(--border, #26364e);
+  border-radius: 999px;
+  color: var(--text, #edf3fc);
+  font-size: .82rem;
+}
+
+.category-empty {
+  padding: 24px;
+}
+
+.category-empty h3 {
+  margin-top: 0;
+}
+
+.product-image-placeholder {
+  width: 54px;
+  height: 54px;
+  min-width: 54px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--surface-2, #17243a);
+  color: var(--muted, #91a1b8);
+  font-size: .7rem;
+}
+
+.inventory-toolbar {
+  flex-wrap: wrap;
+}
+
+.inventory-toolbar > * {
+  min-width: 150px;
+}
+
+@media (max-width: 760px) {
+  .category-card-main {
+    flex-direction: column;
+  }
+
+  .inventory-toolbar > * {
+    width: 100%;
+  }
+}

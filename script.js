@@ -8,8 +8,20 @@
    Firebase:
    - Firestore products
    - Firestore categories
+   - Firestore flash_sales
 
-   Features:
+   Flash Sales:
+   - Active promotion detection
+   - Start/end date validation
+   - Live countdown
+   - Original and discounted prices
+   - Discount percentage
+   - Sale prices in product cards
+   - Sale prices in product details
+   - Sale prices in cart and checkout
+   - Automatic expiry handling
+
+   Existing features:
    - Dynamic categories
    - Multi-category products
    - Synchronized search fields
@@ -55,6 +67,8 @@ const MAX_CART_QUANTITY = 99;
 
 let products = [];
 let categories = [];
+let flashSales = [];
+
 let cart = loadCart();
 
 let activeCategory = "all";
@@ -63,6 +77,9 @@ let activeModalProduct = null;
 
 let productsSource = "loading";
 let toastTimer = null;
+let flashSaleTimer = null;
+
+let lastFlashSaleSignature = "";
 
 
 /* =========================================================
@@ -73,7 +90,6 @@ const productGrid = document.getElementById("productGrid");
 
 const searchInput = document.getElementById("searchInput");
 
-// Secondary search field in the homepage.
 const searchInputSecondary =
     document.getElementById("searchInputSecondary");
 
@@ -84,6 +100,12 @@ const categoryFilters =
 
 const conditionFilters =
     document.getElementById("conditionFilters");
+
+const flashSalesSection =
+    document.getElementById("flash-sales");
+
+const flashSalesGrid =
+    document.getElementById("flashSalesGrid");
 
 const cartCount = document.getElementById("cartCount");
 
@@ -326,9 +348,6 @@ function isIPhone(product) {
         getProductCategoryName(product)
     );
 
-    // Only identify actual iPhone products.
-    // Other Apple products and Android phones are excluded.
-
     return (
         name.includes("iphone") ||
         model.includes("iphone") ||
@@ -498,16 +517,24 @@ function convertFirebaseProduct(documentSnapshot) {
         data.categoryTitle ||
         data.category_name ||
         (
-            rawCategory &&
-            !categoryId
+            rawCategory && !categoryId
                 ? rawCategory
                 : ""
         );
 
+    // Support both stock field names.
+    // The admin dashboard may use stockQuantity.
+
+    const rawStock =
+        data.stock ??
+        data.stockQuantity ??
+        data.stock_quantity ??
+        null;
+
     const stockValue =
-        data.stock === undefined || data.stock === null
+        rawStock === null || rawStock === undefined
             ? null
-            : Number(data.stock);
+            : Number(rawStock);
 
     const stock =
         stockValue !== null && Number.isFinite(stockValue)
@@ -672,7 +699,250 @@ function convertFirebaseCategory(documentSnapshot) {
 
 
 /* =========================================================
-   10. LOAD CATEGORIES FROM FIRESTORE
+   10. FLASH SALE DATE HELPERS
+========================================================= */
+
+function convertFirestoreDate(value) {
+
+    if (!value) {
+        return null;
+    }
+
+    // Firestore Timestamp
+
+    if (typeof value.toDate === "function") {
+
+        const date = value.toDate();
+
+        return Number.isNaN(date.getTime())
+            ? null
+            : date;
+
+    }
+
+    // JavaScript Date
+
+    if (value instanceof Date) {
+
+        return Number.isNaN(value.getTime())
+            ? null
+            : value;
+
+    }
+
+    // Timestamp-like object
+
+    if (
+        typeof value.seconds === "number"
+    ) {
+
+        const date = new Date(value.seconds * 1000);
+
+        return Number.isNaN(date.getTime())
+            ? null
+            : date;
+
+    }
+
+    // ISO date string or timestamp
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+        ? null
+        : date;
+
+}
+
+
+function convertFirebaseFlashSale(documentSnapshot) {
+
+    const data = documentSnapshot.data();
+
+    const discountedPrice = Number(
+        data.discountedPrice
+    );
+
+    return {
+
+        id: documentSnapshot.id,
+
+        productId: String(data.productId || ""),
+
+        discountedPrice,
+
+        startAt: convertFirestoreDate(data.startAt),
+
+        endAt: convertFirestoreDate(data.endAt),
+
+        isActive: data.isActive === true
+
+    };
+
+}
+
+
+/* =========================================================
+   11. FLASH SALE RESOLUTION
+========================================================= */
+
+function getActiveFlashSale(product) {
+
+    if (!product || !isProductAvailable(product)) {
+        return null;
+    }
+
+    const now = Date.now();
+
+    const matchingSale = flashSales.find(sale => {
+
+        if (!sale.isActive) {
+            return false;
+        }
+
+        if (
+            String(sale.productId) !== String(product.id)
+        ) {
+            return false;
+        }
+
+        if (
+            !sale.startAt ||
+            !sale.endAt
+        ) {
+            return false;
+        }
+
+        const startTime = sale.startAt.getTime();
+
+        const endTime = sale.endAt.getTime();
+
+        if (
+            !Number.isFinite(startTime) ||
+            !Number.isFinite(endTime) ||
+            endTime <= startTime
+        ) {
+            return false;
+        }
+
+        if (now < startTime || now >= endTime) {
+            return false;
+        }
+
+        if (
+            !Number.isFinite(sale.discountedPrice) ||
+            sale.discountedPrice <= 0 ||
+            sale.discountedPrice >= product.price
+        ) {
+            return false;
+        }
+
+        return true;
+
+    });
+
+    return matchingSale || null;
+
+}
+
+
+function getProductSellingPrice(product) {
+
+    const sale = getActiveFlashSale(product);
+
+    return sale
+        ? sale.discountedPrice
+        : product.price;
+
+}
+
+
+function getDiscountPercentage(product, sale) {
+
+    if (!product || !sale || product.price <= 0) {
+        return 0;
+    }
+
+    return Math.round(
+        ((product.price - sale.discountedPrice) /
+            product.price) * 100
+    );
+
+}
+
+
+function getProductPriceHTML(product) {
+
+    const sale = getActiveFlashSale(product);
+
+    if (!sale) {
+
+        return `
+            <span class="price">
+                ${formatMoney(product.price)}
+            </span>
+        `;
+
+    }
+
+    const percentage = getDiscountPercentage(
+        product,
+        sale
+    );
+
+    return `
+
+        <span class="price sale-price">
+            ${formatMoney(sale.discountedPrice)}
+        </span>
+
+        <span class="original-price">
+            ${formatMoney(product.price)}
+        </span>
+
+        <span class="discount-badge">
+            -${percentage}%
+        </span>
+
+    `;
+
+}
+
+
+function formatCountdown(milliseconds) {
+
+    const totalSeconds = Math.max(
+        0,
+        Math.floor(milliseconds / 1000)
+    );
+
+    const days = Math.floor(totalSeconds / 86400);
+
+    const hours = Math.floor(
+        (totalSeconds % 86400) / 3600
+    );
+
+    const minutes = Math.floor(
+        (totalSeconds % 3600) / 60
+    );
+
+    const seconds = totalSeconds % 60;
+
+    const pad = value => String(value).padStart(2, "0");
+
+    if (days > 0) {
+
+        return `${days}d ${pad(hours)}h ${pad(minutes)}m`;
+
+    }
+
+    return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+
+}
+
+
+/* =========================================================
+   12. LOAD CATEGORIES FROM FIRESTORE
 ========================================================= */
 
 async function loadCategories() {
@@ -707,9 +977,6 @@ async function loadCategories() {
 
         renderCategories();
 
-        // Re-render product information because category names
-        // may have become available after the products loaded.
-
         renderProducts();
 
         console.log(
@@ -740,7 +1007,343 @@ async function loadCategories() {
 
 
 /* =========================================================
-   11. CATEGORY DISPLAY
+   13. LOAD FLASH SALES FROM FIRESTORE
+========================================================= */
+
+async function loadFlashSales() {
+
+    try {
+
+        console.log("Loading Flash Sales from Firestore...");
+
+        const snapshot = await getDocs(
+            collection(db, "flash_sales")
+        );
+
+        flashSales = snapshot.docs
+            .map(convertFirebaseFlashSale)
+            .filter(sale => {
+
+                return (
+                    sale.productId &&
+                    sale.isActive &&
+                    sale.startAt &&
+                    sale.endAt
+                );
+
+            });
+
+        console.log(
+            "Flash Sales loaded:",
+            flashSales.length
+        );
+
+        renderFlashSales();
+
+        renderProducts();
+
+    } catch (error) {
+
+        console.error(
+            "Flash Sales loading failed:",
+            error
+        );
+
+        flashSales = [];
+
+        renderFlashSales();
+
+        // Flash Sale loading failure should not stop
+        // the rest of the storefront from working.
+
+    }
+
+}
+
+
+/* =========================================================
+   14. RENDER FLASH SALES
+========================================================= */
+
+function renderFlashSales() {
+
+    if (!flashSalesSection || !flashSalesGrid) {
+        return;
+    }
+
+    const liveSales = [];
+
+    flashSales.forEach(sale => {
+
+        const product = findProduct(sale.productId);
+
+        if (!product) {
+            return;
+        }
+
+        const activeSale = getActiveFlashSale(product);
+
+        if (
+            activeSale &&
+            activeSale.id === sale.id
+        ) {
+
+            liveSales.push({
+                product,
+                sale
+            });
+
+        }
+
+    });
+
+    if (liveSales.length === 0) {
+
+        flashSalesSection.hidden = true;
+
+        flashSalesGrid.innerHTML = "";
+
+        lastFlashSaleSignature = "";
+
+        return;
+
+    }
+
+    flashSalesSection.hidden = false;
+
+    const signature = liveSales
+        .map(item => item.sale.id)
+        .sort()
+        .join("|");
+
+    lastFlashSaleSignature = signature;
+
+    flashSalesGrid.innerHTML = liveSales.map(item => {
+
+        const product = item.product;
+
+        const sale = item.sale;
+
+        const percentage = getDiscountPercentage(
+            product,
+            sale
+        );
+
+        const remainingTime =
+            sale.endAt.getTime() - Date.now();
+
+        return `
+
+            <article
+                class="product-card flash-sale-card"
+                data-product="${escapeHTML(product.id)}"
+            >
+
+                <div class="product-image">
+
+                    <span class="flash-sale-product-label">
+                        FLASH SALE
+                    </span>
+
+                    <span class="discount-badge">
+                        -${percentage}%
+                    </span>
+
+                    <img
+                        src="${escapeHTML(product.image)}"
+                        alt="${escapeHTML(product.name)}"
+                        loading="lazy"
+                    >
+
+                </div>
+
+                <div class="product-info">
+
+                    <span class="model">
+                        ${escapeHTML(
+                            product.brand ||
+                            getProductCategoryName(product)
+                        )}
+                    </span>
+
+                    <h3>
+                        ${escapeHTML(product.name)}
+                    </h3>
+
+                    <div class="product-meta">
+                        ${escapeHTML(getProductCategoryName(product))}
+                    </div>
+
+                    <div class="flash-sale-prices">
+
+                        <span class="price sale-price">
+                            ${formatMoney(sale.discountedPrice)}
+                        </span>
+
+                        <span class="original-price">
+                            ${formatMoney(product.price)}
+                        </span>
+
+                    </div>
+
+                    <div class="flash-sale-countdown">
+
+                        <span>Offer ends in</span>
+
+                        <strong
+                            data-sale-countdown="${escapeHTML(sale.id)}"
+                        >
+                            ${formatCountdown(remainingTime)}
+                        </strong>
+
+                    </div>
+
+                    <div class="product-bottom">
+
+                        <span class="product-meta">
+                            ${escapeHTML(getProductStockLabel(product))}
+                        </span>
+
+                        <button
+                            class="add-button"
+                            type="button"
+                            data-add="${escapeHTML(product.id)}"
+                            aria-label="Add ${escapeHTML(product.name)} to cart"
+                        >
+                            +
+                        </button>
+
+                    </div>
+
+                    <button
+                        class="view-details-button"
+                        type="button"
+                        data-view-details="${escapeHTML(product.id)}"
+                    >
+                        View Product Details
+                    </button>
+
+                </div>
+
+            </article>
+
+        `;
+
+    }).join("");
+
+    flashSalesGrid
+        .querySelectorAll("img")
+        .forEach(image => {
+
+            image.addEventListener("error", () => {
+
+                image.src = FALLBACK_IMAGE;
+
+            }, { once: true });
+
+        });
+
+}
+
+
+/* =========================================================
+   15. FLASH SALE COUNTDOWN UPDATER
+========================================================= */
+
+function updateFlashSaleCountdowns() {
+
+    if (!flashSalesGrid) {
+        return;
+    }
+
+    const now = Date.now();
+
+    const currentLiveSales = [];
+
+    flashSales.forEach(sale => {
+
+        const product = findProduct(sale.productId);
+
+        if (!product) {
+            return;
+        }
+
+        const activeSale = getActiveFlashSale(product);
+
+        if (
+            activeSale &&
+            activeSale.id === sale.id
+        ) {
+
+            currentLiveSales.push(sale);
+
+        }
+
+    });
+
+    const signature = currentLiveSales
+        .map(sale => sale.id)
+        .sort()
+        .join("|");
+
+    // A sale may have just started or expired.
+    // Rebuild the section only when the live sale list changes.
+
+    if (signature !== lastFlashSaleSignature) {
+
+        renderFlashSales();
+
+        renderProducts();
+
+        updateCart();
+
+        if (activeModalProduct) {
+
+            openProductModal(activeModalProduct.id);
+
+        }
+
+        if (
+            checkoutModal &&
+            checkoutModal.classList.contains("active")
+        ) {
+
+            renderCheckoutSummary();
+
+        }
+
+        return;
+
+    }
+
+    flashSalesGrid
+        .querySelectorAll("[data-sale-countdown]")
+        .forEach(element => {
+
+            const saleId = element.dataset.saleCountdown;
+
+            const sale = flashSales.find(item => {
+
+                return String(item.id) === String(saleId);
+
+            });
+
+            if (!sale || !sale.endAt) {
+                return;
+            }
+
+            const remaining =
+                sale.endAt.getTime() - now;
+
+            element.textContent = formatCountdown(remaining);
+
+        });
+
+}
+
+
+/* =========================================================
+   16. CATEGORY DISPLAY
 ========================================================= */
 
 function renderCategories() {
@@ -810,7 +1413,7 @@ function renderCategories() {
 
 
 /* =========================================================
-   12. PRODUCT CATEGORY MATCHING
+   17. PRODUCT CATEGORY MATCHING
 ========================================================= */
 
 function matchesCategory(product) {
@@ -864,7 +1467,7 @@ function matchesCategory(product) {
 
 
 /* =========================================================
-   13. CONDITION FILTER VISIBILITY
+   18. CONDITION FILTER VISIBILITY
 ========================================================= */
 
 function updateConditionFilterButtons() {
@@ -882,9 +1485,6 @@ function updateConditionFilterButtons() {
         return !isIPhone(product);
 
     });
-
-    // Show condition filters only when the selected category
-    // contains iPhones and does not contain unrelated products.
 
     const shouldShowFilters =
         hasIPhones && !hasOtherProducts;
@@ -915,7 +1515,7 @@ function updateConditionFilterButtons() {
 
 
 /* =========================================================
-   14. SEARCH AND PRODUCT FILTERING
+   19. SEARCH AND PRODUCT FILTERING
 ========================================================= */
 
 function getCurrentSearchTerm() {
@@ -991,11 +1591,25 @@ function getFilteredProducts() {
 
         if (sortSelect.value === "low") {
 
-            filtered.sort((a, b) => a.price - b.price);
+            filtered.sort((a, b) => {
+
+                return (
+                    getProductSellingPrice(a) -
+                    getProductSellingPrice(b)
+                );
+
+            });
 
         } else if (sortSelect.value === "high") {
 
-            filtered.sort((a, b) => b.price - a.price);
+            filtered.sort((a, b) => {
+
+                return (
+                    getProductSellingPrice(b) -
+                    getProductSellingPrice(a)
+                );
+
+            });
 
         }
 
@@ -1007,7 +1621,7 @@ function getFilteredProducts() {
 
 
 /* =========================================================
-   15. PRODUCT CARD DISPLAY
+   20. PRODUCT CARD DISPLAY
 ========================================================= */
 
 function renderProducts() {
@@ -1093,6 +1707,12 @@ function renderProducts() {
 
         const unavailable = !isProductAvailable(product);
 
+        const sale = getActiveFlashSale(product);
+
+        const saleLabel = sale
+            ? `<span class="flash-sale-product-label">FLASH SALE</span>`
+            : "";
+
         return `
 
             <article
@@ -1103,6 +1723,8 @@ function renderProducts() {
                 <div class="product-image">
 
                     ${conditionBadge}
+
+                    ${saleLabel}
 
                     <img
                         src="${escapeHTML(product.image)}"
@@ -1132,9 +1754,9 @@ function renderProducts() {
 
                     <div class="product-bottom">
 
-                        <span class="price">
-                            ${formatMoney(product.price)}
-                        </span>
+                        <div class="product-prices">
+                            ${getProductPriceHTML(product)}
+                        </div>
 
                         <button
                             class="add-button"
@@ -1181,7 +1803,7 @@ function renderProducts() {
 
 
 /* =========================================================
-   16. PRODUCT DETAILS MODAL
+   21. PRODUCT DETAILS MODAL
 ========================================================= */
 
 function setSpecificationVisibility(element, visible) {
@@ -1248,8 +1870,11 @@ function openProductModal(productId) {
 
     if (modalProductPrice) {
 
-        modalProductPrice.textContent =
-            formatMoney(product.price);
+        // Display the actual selling price and, when applicable,
+        // the original price and discount.
+
+        modalProductPrice.innerHTML =
+            getProductPriceHTML(product);
 
     }
 
@@ -1432,7 +2057,7 @@ if (modalProductImage) {
 
 
 /* =========================================================
-   17. CART STORAGE
+   22. CART STORAGE
 ========================================================= */
 
 function loadCart() {
@@ -1521,7 +2146,7 @@ function saveCart() {
 
 
 /* =========================================================
-   18. CART SYNCHRONIZATION
+   23. CART SYNCHRONIZATION
 ========================================================= */
 
 function synchronizeCartWithProducts() {
@@ -1561,7 +2186,7 @@ function synchronizeCartWithProducts() {
 
 
 /* =========================================================
-   19. CART PRODUCT RESOLUTION
+   24. CART PRODUCT RESOLUTION
 ========================================================= */
 
 function getResolvedCart() {
@@ -1575,11 +2200,21 @@ function getResolvedCart() {
                 return null;
             }
 
+            const sale = getActiveFlashSale(product);
+
+            const unitPrice = sale
+                ? sale.discountedPrice
+                : product.price;
+
             return {
 
                 ...product,
 
-                qty: item.qty
+                qty: item.qty,
+
+                sale,
+
+                unitPrice
 
             };
 
@@ -1604,7 +2239,7 @@ function getCartSubtotal() {
 
     return getResolvedCart().reduce((total, item) => {
 
-        return total + (item.price * item.qty);
+        return total + (item.unitPrice * item.qty);
 
     }, 0);
 
@@ -1612,7 +2247,7 @@ function getCartSubtotal() {
 
 
 /* =========================================================
-   20. CART DISPLAY
+   25. CART DISPLAY
 ========================================================= */
 
 function updateCart() {
@@ -1700,8 +2335,19 @@ function updateCart() {
                 <br>
 
                 <strong>
-                    ${formatMoney(item.price * item.qty)}
+                    ${formatMoney(item.unitPrice * item.qty)}
                 </strong>
+
+                ${
+                    item.sale
+                        ? `
+                            <br>
+                            <small class="original-price">
+                                Regular price: ${formatMoney(item.price)}
+                            </small>
+                        `
+                        : ""
+                }
 
                 <div class="cart-quantity">
 
@@ -1760,7 +2406,7 @@ function updateCart() {
 
 
 /* =========================================================
-   21. ADD TO CART
+   26. ADD TO CART
 ========================================================= */
 
 function addToCart(productId) {
@@ -1837,7 +2483,7 @@ function addToCart(productId) {
 
 
 /* =========================================================
-   22. PRODUCT GRID EVENTS
+   27. PRODUCT GRID EVENTS
 ========================================================= */
 
 if (productGrid) {
@@ -1888,7 +2534,58 @@ if (productGrid) {
 
 
 /* =========================================================
-   23. PRODUCT MODAL ADD TO CART
+   28. FLASH SALES GRID EVENTS
+========================================================= */
+
+if (flashSalesGrid) {
+
+    flashSalesGrid.addEventListener("click", event => {
+
+        const addButton =
+            event.target.closest("[data-add]");
+
+        const detailsButton =
+            event.target.closest("[data-view-details]");
+
+
+        if (addButton) {
+
+            addToCart(addButton.dataset.add);
+
+            return;
+
+        }
+
+
+        if (detailsButton) {
+
+            openProductModal(
+                detailsButton.dataset.viewDetails
+            );
+
+            return;
+
+        }
+
+
+        const productCard =
+            event.target.closest("[data-product]");
+
+        if (productCard) {
+
+            openProductModal(
+                productCard.dataset.product
+            );
+
+        }
+
+    });
+
+}
+
+
+/* =========================================================
+   29. PRODUCT MODAL ADD TO CART
 ========================================================= */
 
 if (modalAddToCart) {
@@ -1911,7 +2608,7 @@ if (modalAddToCart) {
 
 
 /* =========================================================
-   24. CART QUANTITY AND REMOVAL
+   30. CART QUANTITY AND REMOVAL
 ========================================================= */
 
 if (cartItemsContainer) {
@@ -2040,7 +2737,7 @@ if (cartItemsContainer) {
 
 
 /* =========================================================
-   25. IPHONE CONDITION FILTERS
+   31. IPHONE CONDITION FILTERS
 ========================================================= */
 
 if (conditionFilters) {
@@ -2066,7 +2763,7 @@ if (conditionFilters) {
 
 
 /* =========================================================
-   26. SEARCH FIELD SYNCHRONIZATION
+   32. SEARCH FIELD SYNCHRONIZATION
 ========================================================= */
 
 function synchronizeSearchFields(source) {
@@ -2123,7 +2820,7 @@ if (sortSelect) {
 
 
 /* =========================================================
-   27. SEARCH BUTTON
+   33. SEARCH BUTTON
 ========================================================= */
 
 if (searchFocusButton) {
@@ -2158,7 +2855,7 @@ if (searchFocusButton) {
 
 
 /* =========================================================
-   28. CART OPEN AND CLOSE
+   34. CART OPEN AND CLOSE
 ========================================================= */
 
 function openCart() {
@@ -2211,7 +2908,7 @@ if (cartBackdrop) {
 
 
 /* =========================================================
-   29. CHECKOUT SUMMARY
+   35. CHECKOUT SUMMARY
 ========================================================= */
 
 function renderCheckoutSummary() {
@@ -2260,10 +2957,20 @@ function renderCheckoutSummary() {
                     · Quantity: ${item.qty}
                 </div>
 
+                ${
+                    item.sale
+                        ? `
+                            <div class="checkout-order-item-details">
+                                Flash Sale price applied
+                            </div>
+                        `
+                        : ""
+                }
+
             </div>
 
             <div class="checkout-order-item-price">
-                ${formatMoney(item.price * item.qty)}
+                ${formatMoney(item.unitPrice * item.qty)}
             </div>
 
         </div>
@@ -2277,7 +2984,7 @@ function renderCheckoutSummary() {
 
 
 /* =========================================================
-   30. CHECKOUT TOTALS
+   36. CHECKOUT TOTALS
 ========================================================= */
 
 function updateCheckoutSummary() {
@@ -2334,7 +3041,7 @@ function updateCheckoutSummary() {
 
 
 /* =========================================================
-   31. CHECKOUT DELIVERY FIELDS
+   37. CHECKOUT DELIVERY FIELDS
 ========================================================= */
 
 function updateCheckoutDeliveryFields() {
@@ -2409,7 +3116,7 @@ if (checkoutDelivery) {
 
 
 /* =========================================================
-   32. OPEN AND CLOSE CHECKOUT
+   38. OPEN AND CLOSE CHECKOUT
 ========================================================= */
 
 function openCheckout() {
@@ -2495,7 +3202,7 @@ if (checkoutBackdrop) {
 
 
 /* =========================================================
-   33. PAYMENT METHOD
+   39. PAYMENT METHOD
 ========================================================= */
 
 if (checkoutPayment) {
@@ -2513,7 +3220,7 @@ if (checkoutPayment) {
 
 
 /* =========================================================
-   34. CHECKOUT FORM SUBMISSION
+   40. CHECKOUT FORM SUBMISSION
 ========================================================= */
 
 if (checkoutForm) {
@@ -2583,7 +3290,7 @@ if (checkoutForm) {
 
 
 /* =========================================================
-   35. MOBILE NAVIGATION
+   41. MOBILE NAVIGATION
 ========================================================= */
 
 if (menuToggle && mainNav) {
@@ -2620,7 +3327,7 @@ if (menuToggle && mainNav) {
 
 
 /* =========================================================
-   36. WHATSAPP CONTACT
+   42. WHATSAPP CONTACT
 ========================================================= */
 
 if (contactButton) {
@@ -2649,7 +3356,7 @@ if (contactButton) {
 
 
 /* =========================================================
-   37. FOOTER YEAR
+   43. FOOTER YEAR
 ========================================================= */
 
 if (yearElement) {
@@ -2661,7 +3368,7 @@ if (yearElement) {
 
 
 /* =========================================================
-   38. KEYBOARD SUPPORT
+   44. KEYBOARD SUPPORT
 ========================================================= */
 
 document.addEventListener("keydown", event => {
@@ -2695,7 +3402,7 @@ document.addEventListener("keydown", event => {
 
 
 /* =========================================================
-   39. LOAD PRODUCTS FROM FIRESTORE
+   45. LOAD PRODUCTS FROM FIRESTORE
 ========================================================= */
 
 async function loadProducts() {
@@ -2724,6 +3431,8 @@ async function loadProducts() {
 
         renderProducts();
 
+        renderFlashSales();
+
         updateCart();
 
         console.log(
@@ -2750,11 +3459,12 @@ async function loadProducts() {
 
         productsSource = "error";
 
-        // IMPORTANT:
         // Do not delete the customer's saved cart when Firestore
-        // temporarily fails. The cart remains in localStorage.
+        // temporarily fails.
 
         renderProducts();
+
+        renderFlashSales();
 
         updateCart();
 
@@ -2768,7 +3478,7 @@ async function loadProducts() {
 
 
 /* =========================================================
-   40. INITIALIZE STOREFRONT
+   46. INITIALIZE STOREFRONT
 ========================================================= */
 
 async function initializeStorefront() {
@@ -2784,18 +3494,21 @@ async function initializeStorefront() {
 
     renderProducts();
 
+    renderFlashSales();
+
     updateCart();
 
 
-    // Load categories and products independently.
-    // A category-loading problem should not prevent products
-    // from being displayed.
+    // Load products, categories and promotions independently.
+    // A problem loading one collection should not stop the others.
 
     await Promise.allSettled([
 
         loadCategories(),
 
-        loadProducts()
+        loadProducts(),
+
+        loadFlashSales()
 
     ]);
 
@@ -2806,7 +3519,25 @@ async function initializeStorefront() {
 
     renderProducts();
 
+    renderFlashSales();
+
     updateCart();
+
+
+    // Refresh countdowns every second.
+    // Also detect promotions that have just started or expired.
+
+    if (flashSaleTimer) {
+
+        clearInterval(flashSaleTimer);
+
+    }
+
+    flashSaleTimer = setInterval(() => {
+
+        updateFlashSaleCountdowns();
+
+    }, 1000);
 
 
     console.log(
@@ -2814,6 +3545,7 @@ async function initializeStorefront() {
         {
             productCount: products.length,
             categoryCount: categories.length,
+            flashSaleCount: flashSales.length,
             productSource: productsSource
         }
     );

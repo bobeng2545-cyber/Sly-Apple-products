@@ -1042,8 +1042,10 @@ async function loadFlashSales() {
         );
 
         renderFlashSales();
-
+       
         renderProducts();
+       
+        renderNewArrivals();
 
     } catch (error) {
 
@@ -3637,6 +3639,7 @@ document.addEventListener("keydown", event => {
 });
 
 
+
 /* =========================================================
    45. LOAD PRODUCTS FROM FIRESTORE
 ========================================================= */
@@ -3645,9 +3648,7 @@ async function loadProducts() {
 
     try {
 
-        console.log(
-            "Loading products from Firestore..."
-        );
+        console.log("Loading products from Firestore...");
 
         const snapshot = await getDocs(
             collection(db, "products")
@@ -3655,25 +3656,32 @@ async function loadProducts() {
 
         products = snapshot.docs
             .map(convertFirebaseProduct)
-            .filter(product => {
-
-                return product.isActive;
-
-            });
+            .filter(product => product.isActive);
 
         productsSource = "firebase";
 
         synchronizeCartWithProducts();
 
+        // Refresh all product sections.
         renderProducts();
 
+        // IMPORTANT: Refresh New Arrivals after Firestore loads.
+        renderNewArrivals();
+
+        // Refresh Flash Sales.
         renderFlashSales();
 
+        // Refresh shopping cart.
         updateCart();
 
         console.log(
             "Active Firestore products loaded:",
             products.length
+        );
+
+        console.log(
+            "New Arrival products loaded:",
+            products.filter(product => product.isNewArrival).length
         );
 
         if (products.length === 0) {
@@ -3695,16 +3703,14 @@ async function loadProducts() {
 
         productsSource = "error";
 
-        // Do not delete the customer's saved cart when Firestore
-        // temporarily fails.
-       
-       renderProducts();
-       
-       renderNewArrivals();
-       
-       renderFlashSales();
-       
-       updateCart();
+        // Keep the storefront sections synchronized.
+        renderProducts();
+
+        renderNewArrivals();
+
+        renderFlashSales();
+
+        updateCart();
 
         showToast(
             "Products could not be loaded. Check your Firestore connection and product permissions."
@@ -3713,6 +3719,7 @@ async function loadProducts() {
     }
 
 }
+
 
 
 /* =========================================================
@@ -3758,6 +3765,8 @@ async function initializeStorefront() {
     renderCategories();
 
     renderProducts();
+
+    renderNewArrivals();
 
     renderFlashSales();
 

@@ -3,150 +3,64 @@
 
 /* =========================================================
    MR.SLY'S IPHONE CENTRE
-   FIREBASE-POWERED PREMIUM STOREFRONT
+   MULTI-CATEGORY FIREBASE STOREFRONT
+
+   Firebase:
+   - Firestore products
+   - Firestore categories
+
+   Features:
+   - Dynamic categories
+   - Multi-category products
+   - Product search and filtering
+   - iPhone-specific condition filters
+   - Product details
+   - Persistent shopping cart
+   - Checkout interface
+   - Mobile navigation
+
+   Firebase Storage is not used.
 ========================================================= */
 
 import { db } from "./firebase-config.js";
 
 import {
     collection,
-    getDocs,
-    query,
-    where
+    getDocs
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 
 /* =========================================================
-   1. DEMONSTRATION PRODUCT INVENTORY
-
-   These products are temporary examples.
-   Actual products will eventually come from Firestore.
+   1. CONFIGURATION
 ========================================================= */
 
-const demoProducts = [
+const STORAGE_KEY = "mr_slys_iphone_cart_v1";
 
-    {
-        id: "demo-1",
-        name: "iPhone 13",
-        model: "iPhone 13",
-        condition: "UK-used",
-        storage: "128GB",
-        price: 4200,
-        availability: "Available",
-        battery: "Ask us for the current battery health",
-        warranty: "Confirm available warranty before purchase",
-        description: "A stylish iPhone with a powerful camera system, smooth performance and a premium Apple experience.",
-        image: "https://images.unsplash.com/photo-1632633173522-6b5b3f5f2d7b?auto=format&fit=crop&w=700&q=85"
-    },
+const FALLBACK_IMAGE =
+    "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=800&q=80";
 
-    {
-        id: "demo-2",
-        name: "iPhone 14",
-        model: "iPhone 14",
-        condition: "Brand-new",
-        storage: "128GB",
-        price: 5900,
-        availability: "Available",
-        battery: "Brand-new device",
-        warranty: "Confirm available warranty before purchase",
-        description: "Enjoy an elegant design, impressive camera capabilities and reliable everyday performance.",
-        image: "https://images.unsplash.com/photo-1663499482523-1c0c1cae5b0b?auto=format&fit=crop&w=700&q=85"
-    },
-
-    {
-        id: "demo-3",
-        name: "iPhone 14 Pro",
-        model: "iPhone 14 Pro",
-        condition: "UK-used",
-        storage: "256GB",
-        price: 6100,
-        availability: "Available",
-        battery: "Ask us for the current battery health",
-        warranty: "Confirm available warranty before purchase",
-        description: "A premium iPhone featuring advanced camera capabilities, a refined design and generous storage.",
-        image: "https://images.unsplash.com/photo-1663499482523-1c0c1cae5b0b?auto=format&fit=crop&w=700&q=85"
-    },
-
-    {
-        id: "demo-4",
-        name: "iPhone 15",
-        model: "iPhone 15",
-        condition: "Brand-new",
-        storage: "128GB",
-        price: 7600,
-        availability: "Available",
-        battery: "Brand-new device",
-        warranty: "Confirm available warranty before purchase",
-        description: "A modern iPhone combining an attractive design, excellent photography and smooth everyday use.",
-        image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=700&q=85"
-    },
-
-    {
-        id: "demo-5",
-        name: "iPhone 15 Pro",
-        model: "iPhone 15 Pro",
-        condition: "UK-used",
-        storage: "256GB",
-        price: 7900,
-        availability: "Available",
-        battery: "Ask us for the current battery health",
-        warranty: "Confirm available warranty before purchase",
-        description: "A premium Pro model designed for demanding users who value performance, photography and storage.",
-        image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=700&q=85"
-    },
-
-    {
-        id: "demo-6",
-        name: "iPhone 15 Pro Max",
-        model: "iPhone 15 Pro Max",
-        condition: "Brand-new",
-        storage: "256GB",
-        price: 10500,
-        availability: "Available",
-        battery: "Brand-new device",
-        warranty: "Confirm available warranty before purchase",
-        description: "A premium large-screen iPhone offering an advanced camera experience and powerful performance.",
-        image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=700&q=85"
-    },
-
-    {
-        id: "demo-7",
-        name: "iPhone 16",
-        model: "iPhone 16",
-        condition: "Brand-new",
-        storage: "128GB",
-        price: 9900,
-        availability: "Available",
-        battery: "Brand-new device",
-        warranty: "Confirm available warranty before purchase",
-        description: "A modern Apple smartphone with powerful everyday performance, an advanced camera and a refined design.",
-        image: "https://images.unsplash.com/photo-1727190064583-9a4e7b3b9c9b?auto=format&fit=crop&w=700&q=85"
-    },
-
-    {
-        id: "demo-8",
-        name: "iPhone 16 Pro Max",
-        model: "iPhone 16 Pro Max",
-        condition: "UK-used",
-        storage: "256GB",
-        price: 11800,
-        availability: "Available",
-        battery: "Ask us for the current battery health",
-        warranty: "Confirm available warranty before purchase",
-        description: "A high-end iPhone designed for users who want a large display, advanced features and premium performance.",
-        image: "https://images.unsplash.com/photo-1727190064583-9a4e7b3b9c9b?auto=format&fit=crop&w=700&q=85"
-    }
-
-];
+const MAX_CART_QUANTITY = 99;
 
 
 /* =========================================================
-   2. LIVE PRODUCT STATE
+   2. APPLICATION STATE
 ========================================================= */
 
-let products = [...demoProducts];
+let products = [];
 
-let productsSource = "demo";
+let categories = [];
+
+let cart = loadCart();
+
+let activeCategory = "all";
+
+let activeCondition = "all";
+
+let activeModalProduct = null;
+
+let productsSource = "loading";
+
+let toastTimer = null;
 
 
 /* =========================================================
@@ -154,90 +68,112 @@ let productsSource = "demo";
 ========================================================= */
 
 const productGrid = document.getElementById("productGrid");
+
 const searchInput = document.getElementById("searchInput");
+
 const sortSelect = document.getElementById("sortSelect");
 
+const categoryFilters = document.getElementById("categoryFilters");
+
+const conditionFilters = document.getElementById("conditionFilters");
+
 const cartCount = document.getElementById("cartCount");
+
 const cartTotal = document.getElementById("cartTotal");
+
 const cartItemsContainer = document.getElementById("cartItems");
+
 const checkoutButton = document.getElementById("checkoutButton");
 
 const cartDrawer = document.getElementById("cartDrawer");
+
 const openCartButton = document.getElementById("openCart");
+
 const closeCartButton = document.getElementById("closeCart");
+
 const cartBackdrop = document.getElementById("cartBackdrop");
 
-const conditionFilters = document.getElementById("conditionFilters");
 const searchFocusButton = document.getElementById("searchFocus");
 
 const menuToggle = document.getElementById("menuToggle");
+
 const mainNav = document.getElementById("mainNav");
 
 const contactButton = document.getElementById("contactButton");
+
 const yearElement = document.getElementById("year");
 
 
-/* CHECKOUT ELEMENTS */
+/* =========================================================
+   4. CHECKOUT ELEMENTS
+========================================================= */
 
 const checkoutModal = document.getElementById("checkoutModal");
+
 const checkoutBackdrop = document.getElementById("checkoutBackdrop");
+
 const closeCheckoutButton = document.getElementById("closeCheckout");
+
 const checkoutForm = document.getElementById("checkoutForm");
 
 const checkoutDelivery = document.getElementById("checkoutDelivery");
+
 const checkoutDeliveryFields = document.getElementById("checkoutDeliveryFields");
 
 const checkoutRegion = document.getElementById("checkoutRegion");
+
 const checkoutCity = document.getElementById("checkoutCity");
+
 const checkoutAddress = document.getElementById("checkoutAddress");
 
 const checkoutPayment = document.getElementById("checkoutPayment");
 
 const checkoutOrderItems = document.getElementById("checkoutOrderItems");
+
 const checkoutSubtotal = document.getElementById("checkoutSubtotal");
+
 const checkoutDeliveryFee = document.getElementById("checkoutDeliveryFee");
+
 const checkoutGrandTotal = document.getElementById("checkoutGrandTotal");
 
 const placeOrderButton = document.getElementById("placeOrderButton");
 
 
-/* PRODUCT DETAILS MODAL ELEMENTS */
+/* =========================================================
+   5. PRODUCT DETAILS MODAL ELEMENTS
+========================================================= */
 
 const productModal = document.getElementById("productModal");
+
 const productModalBackdrop = document.getElementById("productModalBackdrop");
+
 const closeProductModalButton = document.getElementById("closeProductModal");
 
 const modalProductImage = document.getElementById("modalProductImage");
+
 const modalProductCondition = document.getElementById("modalProductCondition");
+
 const modalProductName = document.getElementById("modalProductName");
+
 const modalProductPrice = document.getElementById("modalProductPrice");
+
 const modalProductDescription = document.getElementById("modalProductDescription");
 
 const modalProductConditionText = document.getElementById("modalProductConditionText");
+
 const modalProductStorage = document.getElementById("modalProductStorage");
+
 const modalProductBattery = document.getElementById("modalProductBattery");
+
 const modalProductWarranty = document.getElementById("modalProductWarranty");
+
 const modalProductAvailability = document.getElementById("modalProductAvailability");
 
 const modalAddToCart = document.getElementById("modalAddToCart");
 
 
 /* =========================================================
-   4. STORAGE AND STATE
-========================================================= */
-
-const STORAGE_KEY = "mr_slys_iphone_cart_v1";
-
-let activeCondition = "all";
-let activeModalProduct = null;
-
-let cart = loadCart();
-
-let toastTimer = null;
-
-
-/* =========================================================
-   5. GENERAL HELPERS
+   6. GENERAL HELPERS
 ========================================================= */
 
 function formatMoney(amount) {
@@ -269,6 +205,16 @@ function escapeHTML(value) {
 }
 
 
+function normalizeText(value) {
+
+    return String(value ?? "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, " ");
+
+}
+
+
 function findProduct(productId) {
 
     return products.find(product => {
@@ -280,79 +226,347 @@ function findProduct(productId) {
 }
 
 
-/* =========================================================
-   6. CART STORAGE
-========================================================= */
+function showToast(message) {
 
-function loadCart() {
+    const toast = document.getElementById("toast");
 
-    try {
+    if (!toast) {
 
-        const savedCart = localStorage.getItem(STORAGE_KEY);
+        console.log(message);
 
-        if (!savedCart) {
-            return [];
-        }
-
-        const parsedCart = JSON.parse(savedCart);
-
-        if (!Array.isArray(parsedCart)) {
-            return [];
-        }
-
-        return parsedCart.filter(item => {
-
-            return (
-                demoProducts.some(product =>
-                    String(product.id) === String(item.id)
-                ) &&
-                Number.isInteger(item.qty) &&
-                item.qty > 0
-            );
-
-        }).map(item => {
-
-            const product = demoProducts.find(product =>
-                String(product.id) === String(item.id)
-            );
-
-            return {
-                ...product,
-                qty: Math.min(item.qty, 99)
-            };
-
-        });
-
-    } catch (error) {
-
-        console.error("Could not load saved cart:", error);
-
-        return [];
+        return;
 
     }
+
+    toast.textContent = message;
+
+    toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+
+        toast.classList.remove("show");
+
+    }, 3000);
 
 }
 
 
-function saveCart() {
+function isIPhone(product) {
+
+    const name = normalizeText(product.name);
+
+    const model = normalizeText(product.model);
+
+    const category = normalizeText(product.category);
+
+    const brand = normalizeText(product.brand);
+
+    return (
+        name.includes("iphone") ||
+        model.includes("iphone") ||
+        (
+            brand === "apple" &&
+            (name.includes("phone") || model.includes("phone"))
+        ) ||
+        category.includes("iphone")
+    );
+
+}
+
+
+function isProductAvailable(product) {
+
+    const availability = normalizeText(product.availability);
+
+    if (
+        availability.includes("out of stock") ||
+        availability.includes("unavailable") ||
+        availability === "sold out" ||
+        availability === "inactive"
+    ) {
+
+        return false;
+
+    }
+
+    if (
+        typeof product.stock === "number" &&
+        product.stock <= 0
+    ) {
+
+        return false;
+
+    }
+
+    return true;
+
+}
+
+
+function getProductCategoryName(product) {
+
+    return (
+        product.categoryName ||
+        product.category ||
+        product.categoryTitle ||
+        "Uncategorised"
+    );
+
+}
+
+
+function getProductImage(product) {
+
+    return (
+        product.image ||
+        product.imageUrl ||
+        product.image_url ||
+        (
+            Array.isArray(product.images)
+                ? product.images[0]
+                : ""
+        ) ||
+        FALLBACK_IMAGE
+    );
+
+}
+
+
+/* =========================================================
+   7. FIRESTORE PRODUCT CONVERSION
+========================================================= */
+
+function convertFirebaseProduct(documentSnapshot) {
+
+    const data = documentSnapshot.data();
+
+    const price = Number(data.price ?? 0);
+
+    const categoryValue =
+        typeof data.category === "string"
+            ? data.category
+            : "";
+
+    const categoryName =
+        data.categoryName ||
+        data.categoryTitle ||
+        categoryValue ||
+        data.category_name ||
+        "";
+
+    const stockValue = Number(data.stock);
+
+    const stock = Number.isFinite(stockValue)
+        ? stockValue
+        : null;
+
+    let availability = data.availability;
+
+    if (!availability && stock !== null) {
+
+        availability = stock > 0
+            ? "Available"
+            : "Out of stock";
+
+    }
+
+    if (!availability) {
+
+        availability = "Available";
+
+    }
+
+    return {
+
+        id: documentSnapshot.id,
+
+        name:
+            data.name ||
+            data.model ||
+            "Unnamed Product",
+
+        model:
+            data.model ||
+            data.name ||
+            "",
+
+        brand:
+            data.brand ||
+            "",
+
+        category:
+            categoryValue ||
+            categoryName,
+
+        categoryId:
+            data.categoryId ||
+            data.category_id ||
+            "",
+
+        categoryName,
+
+        subcategory:
+            data.subcategory ||
+            data.subcategoryName ||
+            "",
+
+        price:
+            Number.isFinite(price) && price >= 0
+                ? price
+                : 0,
+
+        image:
+            getProductImage(data),
+
+        description:
+            data.description ||
+            "Contact us for more product information.",
+
+        condition:
+            data.condition ||
+            "",
+
+        storage:
+            data.storage ||
+            "",
+
+        battery:
+            data.battery ||
+            data.batteryHealth ||
+            data.battery_health ||
+            "",
+
+        warranty:
+            data.warranty ||
+            "",
+
+        availability,
+
+        stock,
+
+        specifications:
+            data.specifications ||
+            data.specs ||
+            "",
+
+        size:
+            data.size ||
+            "",
+
+        colour:
+            data.colour ||
+            data.color ||
+            "",
+
+        material:
+            data.material ||
+            "",
+
+        ingredients:
+            data.ingredients ||
+            "",
+
+        isNewArrival:
+            data.isNewArrival === true ||
+            data.is_new_arrival === true,
+
+        isActive:
+            data.isActive !== false
+
+    };
+
+}
+
+
+/* =========================================================
+   8. CATEGORY CONVERSION
+========================================================= */
+
+function convertFirebaseCategory(documentSnapshot) {
+
+    const data = documentSnapshot.data();
+
+    return {
+
+        id: documentSnapshot.id,
+
+        name:
+            data.name ||
+            data.title ||
+            data.categoryName ||
+            "Unnamed Category",
+
+        description:
+            data.description ||
+            "",
+
+        isActive:
+            data.isActive !== false &&
+            data.active !== false,
+
+        order:
+            Number(data.order ?? data.sortOrder ?? 9999)
+
+    };
+
+}
+
+
+/* =========================================================
+   9. LOAD CATEGORIES FROM FIRESTORE
+========================================================= */
+
+async function loadCategories() {
 
     try {
 
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(
-                cart.map(item => ({
-                    id: item.id,
-                    qty: item.qty
-                }))
-            )
+        const snapshot = await getDocs(
+            collection(db, "categories")
+        );
+
+        categories = snapshot.docs
+            .map(convertFirebaseCategory)
+            .filter(category => {
+
+                return (
+                    category.isActive &&
+                    category.name !== "Unnamed Category"
+                );
+
+            });
+
+        categories.sort((a, b) => {
+
+            return (
+                a.order - b.order ||
+                a.name.localeCompare(b.name)
+            );
+
+        });
+
+        renderCategories();
+
+        console.log(
+            "Categories successfully loaded:",
+            categories.length
         );
 
     } catch (error) {
 
-        console.error("Could not save cart:", error);
+        console.error(
+            "Could not load Firestore categories:",
+            error
+        );
 
-        showToast("Your cart could not be saved in this browser.");
+        categories = [];
+
+        renderCategories();
+
+        showToast(
+            "Categories could not be loaded. Check Firestore category permissions."
+        );
 
     }
 
@@ -360,33 +574,225 @@ function saveCart() {
 
 
 /* =========================================================
-   7. PRODUCT FILTERING
+   10. CATEGORY DISPLAY
+========================================================= */
+
+function renderCategories() {
+
+    if (!categoryFilters) {
+        return;
+    }
+
+    const allButton = `
+
+        <button
+            type="button"
+            class="filter-tab ${activeCategory === "all" ? "active" : ""}"
+            data-category="all"
+        >
+            All Products
+        </button>
+
+    `;
+
+    const categoryButtons = categories.map(category => {
+
+        const isActive =
+            activeCategory === String(category.id);
+
+        return `
+
+            <button
+                type="button"
+                class="filter-tab ${isActive ? "active" : ""}"
+                data-category="${escapeHTML(category.id)}"
+                aria-pressed="${isActive}"
+                title="${escapeHTML(category.description)}"
+            >
+                ${escapeHTML(category.name)}
+            </button>
+
+        `;
+
+    }).join("");
+
+
+    categoryFilters.innerHTML = allButton + categoryButtons;
+
+
+    categoryFilters.querySelectorAll("[data-category]").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            activeCategory = button.dataset.category;
+
+            activeCondition = "all";
+
+            updateConditionFilterButtons();
+
+            renderCategories();
+
+            renderProducts();
+
+        });
+
+    });
+
+}
+
+
+/* =========================================================
+   11. PRODUCT CATEGORY MATCHING
+========================================================= */
+
+function matchesCategory(product) {
+
+    if (activeCategory === "all") {
+        return true;
+    }
+
+    const selectedCategory = categories.find(category => {
+
+        return String(category.id) === String(activeCategory);
+
+    });
+
+    if (!selectedCategory) {
+        return false;
+    }
+
+    const productCategoryId = String(
+        product.categoryId || ""
+    );
+
+    const productCategoryName = normalizeText(
+        getProductCategoryName(product)
+    );
+
+    const selectedCategoryName = normalizeText(
+        selectedCategory.name
+    );
+
+    return (
+        productCategoryId === String(selectedCategory.id) ||
+        productCategoryName === selectedCategoryName ||
+        productCategoryName === normalizeText(selectedCategory.id)
+    );
+
+}
+
+
+/* =========================================================
+   12. CONDITION FILTER VISIBILITY
+========================================================= */
+
+function updateConditionFilterButtons() {
+
+    if (!conditionFilters) {
+        return;
+    }
+
+    const categoryProducts = products.filter(matchesCategory);
+
+    const hasIPhones = categoryProducts.some(isIPhone);
+
+    const hasOtherProducts = categoryProducts.some(product => {
+
+        return !isIPhone(product);
+
+    });
+
+    // Only show iPhone condition filters when the selected
+    // category contains iPhones and no unrelated products.
+
+    const shouldShowFilters =
+        hasIPhones && !hasOtherProducts;
+
+    conditionFilters.hidden = !shouldShowFilters;
+
+    if (!shouldShowFilters) {
+
+        activeCondition = "all";
+
+    }
+
+    conditionFilters.querySelectorAll("[data-condition]").forEach(button => {
+
+        button.classList.toggle(
+            "active",
+            button.dataset.condition === activeCondition
+        );
+
+    });
+
+}
+
+
+/* =========================================================
+   13. PRODUCT FILTERING
 ========================================================= */
 
 function getFilteredProducts() {
 
     const searchTerm = searchInput
-        ? searchInput.value.trim().toLowerCase()
+        ? normalizeText(searchInput.value)
         : "";
 
     let filtered = products.filter(product => {
 
-        const matchesCondition =
-            activeCondition === "all" ||
-            product.condition === activeCondition;
+        if (!product.isActive) {
+            return false;
+        }
+
+        if (!matchesCategory(product)) {
+            return false;
+        }
+
+        if (
+            activeCondition !== "all" &&
+            (
+                !isIPhone(product) ||
+                normalizeText(product.condition) !== normalizeText(activeCondition)
+            )
+        ) {
+
+            return false;
+
+        }
 
         const searchableContent = [
+
             product.name,
+
             product.model,
+
+            product.brand,
+
+            product.category,
+
+            product.categoryName,
+
+            product.subcategory,
+
+            product.description,
+
             product.storage,
+
             product.condition,
-            product.availability
+
+            product.availability,
+
+            product.specifications,
+
+            product.size,
+
+            product.colour,
+
+            product.material
+
         ].join(" ").toLowerCase();
 
-        const matchesSearch =
-            searchableContent.includes(searchTerm);
-
-        return matchesCondition && matchesSearch;
+        return searchableContent.includes(searchTerm);
 
     });
 
@@ -407,7 +813,7 @@ function getFilteredProducts() {
 
 
 /* =========================================================
-   8. PRODUCT DISPLAY
+   14. PRODUCT CARD DISPLAY
 ========================================================= */
 
 function renderProducts() {
@@ -415,6 +821,8 @@ function renderProducts() {
     if (!productGrid) {
         return;
     }
+
+    updateConditionFilterButtons();
 
     const filteredProducts = getFilteredProducts();
 
@@ -426,11 +834,10 @@ function renderProducts() {
 
                 <span>⌕</span>
 
-                <h3>No matching iPhones found</h3>
+                <h3>No matching products found</h3>
 
                 <p>
-                    Try another search or select a different
-                    product condition.
+                    Try another search or select a different category.
                 </p>
 
             </div>
@@ -444,18 +851,55 @@ function renderProducts() {
 
     productGrid.innerHTML = filteredProducts.map(product => {
 
+        const iphone = isIPhone(product);
+
         const conditionClass =
-            product.condition === "UK-used" ? "used" : "";
+            product.condition === "UK-used"
+                ? "used"
+                : "";
+
+        const conditionBadge = iphone && product.condition
+            ? `
+                <span class="condition-badge ${conditionClass}">
+                    ${escapeHTML(product.condition)}
+                </span>
+            `
+            : "";
+
+        const productLabel = iphone
+            ? "APPLE IPHONE"
+            : escapeHTML(product.brand || product.categoryName || "PRODUCT");
+
+        const metaParts = [];
+
+        if (product.storage) {
+            metaParts.push(product.storage);
+        }
+
+        if (product.size) {
+            metaParts.push(product.size);
+        }
+
+        if (product.colour) {
+            metaParts.push(product.colour);
+        }
+
+        const meta = metaParts.length
+            ? metaParts.join(" · ")
+            : escapeHTML(getProductCategoryName(product));
+
+        const unavailable = !isProductAvailable(product);
 
         return `
 
-            <article class="product-card" data-product="${escapeHTML(product.id)}">
+            <article
+                class="product-card"
+                data-product="${escapeHTML(product.id)}"
+            >
 
                 <div class="product-image">
 
-                    <span class="condition-badge ${conditionClass}">
-                        ${escapeHTML(product.condition)}
-                    </span>
+                    ${conditionBadge}
 
                     <img
                         src="${escapeHTML(product.image)}"
@@ -468,7 +912,7 @@ function renderProducts() {
                 <div class="product-info">
 
                     <span class="model">
-                        APPLE IPHONE
+                        ${productLabel}
                     </span>
 
                     <h3>
@@ -476,9 +920,7 @@ function renderProducts() {
                     </h3>
 
                     <div class="product-meta">
-                        ${escapeHTML(product.storage)}
-                        ·
-                        ${escapeHTML(product.condition)}
+                        ${meta}
                     </div>
 
                     <div class="product-meta">
@@ -496,6 +938,7 @@ function renderProducts() {
                             type="button"
                             data-add="${escapeHTML(product.id)}"
                             aria-label="Add ${escapeHTML(product.name)} to cart"
+                            ${unavailable ? "disabled" : ""}
                         >
                             +
                         </button>
@@ -523,9 +966,7 @@ function renderProducts() {
 
         image.addEventListener("error", () => {
 
-            image.style.visibility = "hidden";
-
-            image.alt = "Product photograph unavailable";
+            image.src = FALLBACK_IMAGE;
 
         }, { once: true });
 
@@ -535,8 +976,23 @@ function renderProducts() {
 
 
 /* =========================================================
-   9. PRODUCT DETAILS MODAL
+   15. PRODUCT DETAILS MODAL
 ========================================================= */
+
+function setSpecificationVisibility(element, visible) {
+
+    if (!element) {
+        return;
+    }
+
+    const row = element.closest(".specification-item");
+
+    if (row) {
+        row.hidden = !visible;
+    }
+
+}
+
 
 function openProductModal(productId) {
 
@@ -547,6 +1003,8 @@ function openProductModal(productId) {
     }
 
     activeModalProduct = product;
+
+    const iphone = isIPhone(product);
 
 
     if (modalProductImage) {
@@ -561,7 +1019,9 @@ function openProductModal(productId) {
 
     if (modalProductCondition) {
 
-        modalProductCondition.textContent = product.condition;
+        modalProductCondition.textContent = product.condition || "";
+
+        modalProductCondition.hidden = !iphone || !product.condition;
 
         modalProductCondition.classList.toggle(
             "used",
@@ -571,42 +1031,107 @@ function openProductModal(productId) {
     }
 
     if (modalProductName) {
+
         modalProductName.textContent = product.name;
+
     }
 
     if (modalProductPrice) {
+
         modalProductPrice.textContent = formatMoney(product.price);
+
     }
 
     if (modalProductDescription) {
+
         modalProductDescription.textContent = product.description;
+
     }
+
 
     if (modalProductConditionText) {
-        modalProductConditionText.textContent = product.condition;
+
+        modalProductConditionText.textContent =
+            iphone ? product.condition || "Not specified" : "Not applicable";
+
+        setSpecificationVisibility(
+            modalProductConditionText,
+            iphone
+        );
+
     }
+
 
     if (modalProductStorage) {
-        modalProductStorage.textContent = product.storage;
+
+        modalProductStorage.textContent =
+            product.storage || "Not specified";
+
+        setSpecificationVisibility(
+            modalProductStorage,
+            Boolean(product.storage)
+        );
+
     }
+
 
     if (modalProductBattery) {
-        modalProductBattery.textContent = product.battery;
+
+        modalProductBattery.textContent =
+            product.battery || "Not specified";
+
+        setSpecificationVisibility(
+            modalProductBattery,
+            iphone && Boolean(product.battery)
+        );
+
     }
+
 
     if (modalProductWarranty) {
-        modalProductWarranty.textContent = product.warranty;
+
+        modalProductWarranty.textContent =
+            product.warranty || "Not specified";
+
+        setSpecificationVisibility(
+            modalProductWarranty,
+            Boolean(product.warranty)
+        );
+
     }
 
+
     if (modalProductAvailability) {
-        modalProductAvailability.textContent = product.availability;
+
+        modalProductAvailability.textContent =
+            product.availability;
+
     }
+
+
+    // Display general specifications where available.
+    // The existing HTML does not have a separate specifications
+    // field, so include it in the product description.
+
+    if (
+        modalProductDescription &&
+        product.specifications
+    ) {
+
+        modalProductDescription.textContent +=
+            "\n\nSpecifications: " + product.specifications;
+
+    }
+
 
     if (modalAddToCart) {
 
-        modalAddToCart.disabled = false;
+        modalAddToCart.disabled = !isProductAvailable(product);
 
-        modalAddToCart.textContent = "Add to Cart";
+        modalAddToCart.textContent =
+            isProductAvailable(product)
+                ? "Add to Shopping Cart"
+                : "Currently Unavailable";
 
     }
 
@@ -616,14 +1141,6 @@ function openProductModal(productId) {
     document.body.classList.add("product-modal-open");
 
     productModal.setAttribute("aria-hidden", "false");
-
-    if (modalProductName) {
-
-        modalProductName.setAttribute("tabindex", "-1");
-
-        modalProductName.focus();
-
-    }
 
 }
 
@@ -647,14 +1164,20 @@ function closeProductModal() {
 
 if (productModalBackdrop) {
 
-    productModalBackdrop.addEventListener("click", closeProductModal);
+    productModalBackdrop.addEventListener(
+        "click",
+        closeProductModal
+    );
 
 }
 
 
 if (closeProductModalButton) {
 
-    closeProductModalButton.addEventListener("click", closeProductModal);
+    closeProductModalButton.addEventListener(
+        "click",
+        closeProductModal
+    );
 
 }
 
@@ -663,9 +1186,7 @@ if (modalProductImage) {
 
     modalProductImage.addEventListener("error", () => {
 
-        modalProductImage.style.visibility = "hidden";
-
-        modalProductImage.alt = "Product photograph unavailable";
+        modalProductImage.src = FALLBACK_IMAGE;
 
     });
 
@@ -673,8 +1194,162 @@ if (modalProductImage) {
 
 
 /* =========================================================
-   10. CART TOTALS
+   16. CART STORAGE
 ========================================================= */
+
+function loadCart() {
+
+    try {
+
+        const savedCart = localStorage.getItem(STORAGE_KEY);
+
+        if (!savedCart) {
+            return [];
+        }
+
+        const parsedCart = JSON.parse(savedCart);
+
+        if (!Array.isArray(parsedCart)) {
+            return [];
+        }
+
+        return parsedCart
+            .filter(item => {
+
+                return (
+                    item &&
+                    item.id !== undefined &&
+                    Number.isInteger(Number(item.qty)) &&
+                    Number(item.qty) > 0
+                );
+
+            })
+            .map(item => ({
+
+                id: String(item.id),
+
+                qty: Math.min(
+                    Number(item.qty),
+                    MAX_CART_QUANTITY
+                )
+
+            }));
+
+    } catch (error) {
+
+        console.error(
+            "Could not load saved cart:",
+            error
+        );
+
+        return [];
+
+    }
+
+}
+
+
+function saveCart() {
+
+    try {
+
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(
+                cart.map(item => ({
+
+                    id: String(item.id),
+
+                    qty: item.qty
+
+                }))
+            )
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Could not save cart:",
+            error
+        );
+
+        showToast(
+            "Your cart could not be saved in this browser."
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   17. CART SYNCHRONIZATION
+========================================================= */
+
+function synchronizeCartWithProducts() {
+
+    const updatedCart = [];
+
+    cart.forEach(cartItem => {
+
+        const latestProduct = findProduct(cartItem.id);
+
+        if (!latestProduct) {
+            return;
+        }
+
+        if (!isProductAvailable(latestProduct)) {
+            return;
+        }
+
+        updatedCart.push({
+
+            id: String(latestProduct.id),
+
+            qty: Math.min(
+                Math.max(1, Number(cartItem.qty) || 1),
+                MAX_CART_QUANTITY
+            )
+
+        });
+
+    });
+
+    cart = updatedCart;
+
+    saveCart();
+
+}
+
+
+/* =========================================================
+   18. CART PRODUCT RESOLUTION
+========================================================= */
+
+function getResolvedCart() {
+
+    return cart
+        .map(item => {
+
+            const product = findProduct(item.id);
+
+            if (!product) {
+                return null;
+            }
+
+            return {
+
+                ...product,
+
+                qty: item.qty
+
+            };
+
+        })
+        .filter(Boolean);
+
+}
+
 
 function getCartQuantity() {
 
@@ -689,7 +1364,7 @@ function getCartQuantity() {
 
 function getCartSubtotal() {
 
-    return cart.reduce((total, item) => {
+    return getResolvedCart().reduce((total, item) => {
 
         return total + (item.price * item.qty);
 
@@ -699,26 +1374,35 @@ function getCartSubtotal() {
 
 
 /* =========================================================
-   11. UPDATE CART DISPLAY
+   19. CART DISPLAY
 ========================================================= */
 
 function updateCart() {
 
     const quantity = getCartQuantity();
 
+    const resolvedCart = getResolvedCart();
+
     const subtotal = getCartSubtotal();
 
 
     if (cartCount) {
+
         cartCount.textContent = quantity;
+
     }
 
     if (cartTotal) {
+
         cartTotal.textContent = formatMoney(subtotal);
+
     }
 
     if (checkoutButton) {
-        checkoutButton.disabled = cart.length === 0;
+
+        checkoutButton.disabled =
+            resolvedCart.length === 0;
+
     }
 
 
@@ -731,7 +1415,7 @@ function updateCart() {
     }
 
 
-    if (cart.length === 0) {
+    if (resolvedCart.length === 0) {
 
         cartItemsContainer.innerHTML = `
 
@@ -742,8 +1426,7 @@ function updateCart() {
                 <h3>Your cart is empty</h3>
 
                 <p>
-                    Explore our collection and add an iPhone
-                    you love.
+                    Explore our products and add something you love.
                 </p>
 
             </div>
@@ -757,7 +1440,7 @@ function updateCart() {
     }
 
 
-    cartItemsContainer.innerHTML = cart.map(item => `
+    cartItemsContainer.innerHTML = resolvedCart.map(item => `
 
         <div class="cart-line">
 
@@ -771,9 +1454,7 @@ function updateCart() {
                 <h4>${escapeHTML(item.name)}</h4>
 
                 <small>
-                    ${escapeHTML(item.condition)}
-                    ·
-                    ${escapeHTML(item.storage)}
+                    ${escapeHTML(getProductCategoryName(item))}
                 </small>
 
                 <br>
@@ -787,7 +1468,7 @@ function updateCart() {
                     <button
                         type="button"
                         data-quantity-minus="${escapeHTML(item.id)}"
-                        aria-label="Decrease ${escapeHTML(item.name)} quantity"
+                        aria-label="Decrease quantity"
                     >
                         −
                     </button>
@@ -797,7 +1478,7 @@ function updateCart() {
                     <button
                         type="button"
                         data-quantity-plus="${escapeHTML(item.id)}"
-                        aria-label="Increase ${escapeHTML(item.name)} quantity"
+                        aria-label="Increase quantity"
                     >
                         +
                     </button>
@@ -810,7 +1491,7 @@ function updateCart() {
                 class="remove-item"
                 type="button"
                 data-remove="${escapeHTML(item.id)}"
-                aria-label="Remove ${escapeHTML(item.name)}"
+                aria-label="Remove product"
             >
                 ×
             </button>
@@ -820,13 +1501,24 @@ function updateCart() {
     `).join("");
 
 
+    cartItemsContainer.querySelectorAll("img").forEach(image => {
+
+        image.addEventListener("error", () => {
+
+            image.src = FALLBACK_IMAGE;
+
+        }, { once: true });
+
+    });
+
+
     saveCart();
 
 }
 
 
 /* =========================================================
-   12. ADD PRODUCT TO CART
+   20. ADD TO CART
 ========================================================= */
 
 function addToCart(productId) {
@@ -841,7 +1533,7 @@ function addToCart(productId) {
 
     }
 
-    if (product.availability !== "Available") {
+    if (!isProductAvailable(product)) {
 
         showToast("This product is currently unavailable.");
 
@@ -859,7 +1551,7 @@ function addToCart(productId) {
 
     if (existingItem) {
 
-        if (existingItem.qty >= 99) {
+        if (existingItem.qty >= MAX_CART_QUANTITY) {
 
             showToast("Maximum quantity reached.");
 
@@ -872,8 +1564,11 @@ function addToCart(productId) {
     } else {
 
         cart.push({
-            ...product,
+
+            id: String(product.id),
+
             qty: 1
+
         });
 
     }
@@ -888,7 +1583,9 @@ function addToCart(productId) {
 }
 
 
-/* PRODUCT GRID CLICK HANDLING */
+/* =========================================================
+   21. PRODUCT GRID EVENTS
+========================================================= */
 
 if (productGrid) {
 
@@ -910,7 +1607,9 @@ if (productGrid) {
 
         if (detailsButton) {
 
-            openProductModal(detailsButton.dataset.viewDetails);
+            openProductModal(
+                detailsButton.dataset.viewDetails
+            );
 
             return;
 
@@ -921,7 +1620,9 @@ if (productGrid) {
 
         if (productCard) {
 
-            openProductModal(productCard.dataset.product);
+            openProductModal(
+                productCard.dataset.product
+            );
 
         }
 
@@ -930,7 +1631,9 @@ if (productGrid) {
 }
 
 
-/* ADD TO CART FROM PRODUCT DETAILS MODAL */
+/* =========================================================
+   22. PRODUCT MODAL ADD TO CART
+========================================================= */
 
 if (modalAddToCart) {
 
@@ -943,7 +1646,9 @@ if (modalAddToCart) {
         const added = addToCart(activeModalProduct.id);
 
         if (added) {
+
             closeProductModal();
+
         }
 
     });
@@ -952,18 +1657,21 @@ if (modalAddToCart) {
 
 
 /* =========================================================
-   13. CART QUANTITY AND REMOVAL
+   23. CART QUANTITY AND REMOVAL
 ========================================================= */
 
 if (cartItemsContainer) {
 
     cartItemsContainer.addEventListener("click", event => {
 
-        const plusButton = event.target.closest("[data-quantity-plus]");
+        const plusButton =
+            event.target.closest("[data-quantity-plus]");
 
-        const minusButton = event.target.closest("[data-quantity-minus]");
+        const minusButton =
+            event.target.closest("[data-quantity-minus]");
 
-        const removeButton = event.target.closest("[data-remove]");
+        const removeButton =
+            event.target.closest("[data-remove]");
 
 
         if (plusButton) {
@@ -976,7 +1684,7 @@ if (cartItemsContainer) {
 
             });
 
-            if (item && item.qty < 99) {
+            if (item && item.qty < MAX_CART_QUANTITY) {
 
                 item.qty += 1;
 
@@ -1048,7 +1756,7 @@ if (cartItemsContainer) {
 
 
 /* =========================================================
-   14. CONDITION FILTERS
+   24. IPHONE CONDITION FILTERS
 ========================================================= */
 
 if (conditionFilters) {
@@ -1063,13 +1771,7 @@ if (conditionFilters) {
 
         activeCondition = button.dataset.condition;
 
-
-        conditionFilters.querySelectorAll("[data-condition]").forEach(tab => {
-
-            tab.classList.toggle("active", tab === button);
-
-        });
-
+        updateConditionFilterButtons();
 
         renderProducts();
 
@@ -1079,7 +1781,7 @@ if (conditionFilters) {
 
 
 /* =========================================================
-   15. SEARCH AND SORT
+   25. SEARCH AND SORT
 ========================================================= */
 
 if (searchInput) {
@@ -1097,7 +1799,7 @@ if (sortSelect) {
 
 
 /* =========================================================
-   16. SEARCH BUTTON
+   26. SEARCH BUTTON
 ========================================================= */
 
 if (searchFocusButton) {
@@ -1128,38 +1830,7 @@ if (searchFocusButton) {
 
 
 /* =========================================================
-   17. TOAST NOTIFICATIONS
-========================================================= */
-
-function showToast(message) {
-
-    const toast = document.getElementById("toast");
-
-    if (!toast) {
-
-        console.log(message);
-
-        return;
-
-    }
-
-    toast.textContent = message;
-
-    toast.classList.add("show");
-
-    clearTimeout(toastTimer);
-
-    toastTimer = setTimeout(() => {
-
-        toast.classList.remove("show");
-
-    }, 2600);
-
-}
-
-
-/* =========================================================
-   18. OPEN AND CLOSE CART
+   27. CART OPEN AND CLOSE
 ========================================================= */
 
 function openCart() {
@@ -1212,77 +1883,201 @@ if (cartBackdrop) {
 
 
 /* =========================================================
-   19. KEYBOARD SUPPORT
+   28. CHECKOUT SUMMARY
 ========================================================= */
 
-document.addEventListener("keydown", event => {
+function renderCheckoutSummary() {
 
-    if (event.key === "Escape") {
+    if (!checkoutOrderItems) {
+        return;
+    }
 
-        closeCart();
+    const resolvedCart = getResolvedCart();
 
-        closeProductModal();
+    if (resolvedCart.length === 0) {
 
-        closeCheckout();
+        checkoutOrderItems.innerHTML = `
+            <p>Your shopping cart is empty.</p>
+        `;
 
-        if (mainNav) {
-            mainNav.classList.remove("open");
+        if (checkoutSubtotal) {
+            checkoutSubtotal.textContent = formatMoney(0);
         }
 
-        if (menuToggle) {
-
-            menuToggle.setAttribute("aria-expanded", "false");
-
+        if (checkoutDeliveryFee) {
+            checkoutDeliveryFee.textContent = formatMoney(0);
         }
+
+        if (checkoutGrandTotal) {
+            checkoutGrandTotal.textContent = formatMoney(0);
+        }
+
+        return;
 
     }
 
-});
+
+    checkoutOrderItems.innerHTML = resolvedCart.map(item => `
+
+        <div class="checkout-order-item">
+
+            <div>
+
+                <div class="checkout-order-item-name">
+                    ${escapeHTML(item.name)}
+                </div>
+
+                <div class="checkout-order-item-details">
+                    ${escapeHTML(getProductCategoryName(item))}
+                    · Quantity: ${item.qty}
+                </div>
+
+            </div>
+
+            <div class="checkout-order-item-price">
+                ${formatMoney(item.price * item.qty)}
+            </div>
+
+        </div>
+
+    `).join("");
 
 
-/* =========================================================
-   20. MOBILE NAVIGATION
-========================================================= */
-
-if (menuToggle && mainNav) {
-
-    menuToggle.addEventListener("click", () => {
-
-        const isOpen = mainNav.classList.toggle("open");
-
-        menuToggle.setAttribute(
-            "aria-expanded",
-            String(isOpen)
-        );
-
-    });
-
-
-    mainNav.querySelectorAll("a").forEach(link => {
-
-        link.addEventListener("click", () => {
-
-            mainNav.classList.remove("open");
-
-            menuToggle.setAttribute("aria-expanded", "false");
-
-        });
-
-    });
+    updateCheckoutSummary();
 
 }
 
 
 /* =========================================================
-   21. CUSTOMER CHECKOUT SYSTEM
+   29. CHECKOUT TOTALS
 ========================================================= */
 
+function updateCheckoutSummary() {
 
-/* OPEN CHECKOUT */
+    const subtotal = getCartSubtotal();
+
+    const deliveryMethod = checkoutDelivery
+        ? checkoutDelivery.value
+        : "";
+
+    if (checkoutSubtotal) {
+
+        checkoutSubtotal.textContent = formatMoney(subtotal);
+
+    }
+
+
+    if (deliveryMethod === "pickup") {
+
+        if (checkoutDeliveryFee) {
+
+            checkoutDeliveryFee.textContent = formatMoney(0);
+
+        }
+
+        if (checkoutGrandTotal) {
+
+            checkoutGrandTotal.textContent =
+                formatMoney(subtotal);
+
+        }
+
+    } else {
+
+        if (checkoutDeliveryFee) {
+
+            checkoutDeliveryFee.textContent = "To be confirmed";
+
+        }
+
+        if (checkoutGrandTotal) {
+
+            checkoutGrandTotal.textContent = "To be confirmed";
+
+        }
+
+    }
+
+}
+
+
+/* =========================================================
+   30. CHECKOUT DELIVERY FIELDS
+========================================================= */
+
+function updateCheckoutDeliveryFields() {
+
+    if (!checkoutDeliveryFields || !checkoutDelivery) {
+        return;
+    }
+
+    const isDelivery =
+        checkoutDelivery.value === "delivery";
+
+    const isPickup =
+        checkoutDelivery.value === "pickup";
+
+    checkoutDeliveryFields.hidden = !isDelivery;
+
+
+    if (checkoutRegion) {
+
+        checkoutRegion.required = isDelivery;
+
+    }
+
+    if (checkoutCity) {
+
+        checkoutCity.required = isDelivery;
+
+    }
+
+    if (checkoutAddress) {
+
+        checkoutAddress.required = isDelivery;
+
+    }
+
+
+    if (isPickup) {
+
+        if (checkoutRegion) {
+            checkoutRegion.value = "";
+        }
+
+        if (checkoutCity) {
+            checkoutCity.value = "";
+        }
+
+        if (checkoutAddress) {
+            checkoutAddress.value = "";
+        }
+
+    }
+
+
+    updateCheckoutSummary();
+
+}
+
+
+if (checkoutDelivery) {
+
+    checkoutDelivery.addEventListener(
+        "change",
+        updateCheckoutDeliveryFields
+    );
+
+}
+
+
+/* =========================================================
+   31. OPEN AND CLOSE CHECKOUT
+========================================================= */
 
 function openCheckout() {
 
-    if (cart.length === 0) {
+    if (getResolvedCart().length === 0) {
 
         showToast("Your shopping cart is empty.");
 
@@ -1310,8 +2105,6 @@ function openCheckout() {
 
 }
 
-
-/* CLOSE CHECKOUT */
 
 function closeCheckout() {
 
@@ -1349,194 +2142,27 @@ if (checkoutBackdrop) {
 }
 
 
-/* RENDER ORDER SUMMARY */
-
-function renderCheckoutSummary() {
-
-    if (!checkoutOrderItems) {
-        return;
-    }
-
-    if (cart.length === 0) {
-
-        checkoutOrderItems.innerHTML = `
-            <p>Your shopping cart is empty.</p>
-        `;
-
-        if (checkoutSubtotal) {
-            checkoutSubtotal.textContent = formatMoney(0);
-        }
-
-        if (checkoutDeliveryFee) {
-            checkoutDeliveryFee.textContent = formatMoney(0);
-        }
-
-        if (checkoutGrandTotal) {
-            checkoutGrandTotal.textContent = formatMoney(0);
-        }
-
-        return;
-
-    }
-
-
-    checkoutOrderItems.innerHTML = cart.map(item => `
-
-        <div class="checkout-order-item">
-
-            <div>
-
-                <div class="checkout-order-item-name">
-                    ${escapeHTML(item.name)}
-                </div>
-
-                <div class="checkout-order-item-details">
-                    ${escapeHTML(item.condition)}
-                    ·
-                    ${escapeHTML(item.storage)}
-                    ·
-                    Quantity: ${item.qty}
-                </div>
-
-            </div>
-
-            <div class="checkout-order-item-price">
-                ${formatMoney(item.price * item.qty)}
-            </div>
-
-        </div>
-
-    `).join("");
-
-
-    updateCheckoutSummary();
-
-}
-
-
-/* CALCULATE CHECKOUT TOTAL */
-
-function updateCheckoutSummary() {
-
-    const subtotal = getCartSubtotal();
-
-    const deliveryMethod = checkoutDelivery
-        ? checkoutDelivery.value
-        : "";
-
-    if (checkoutSubtotal) {
-
-        checkoutSubtotal.textContent = formatMoney(subtotal);
-
-    }
-
-
-    if (deliveryMethod === "pickup") {
-
-        if (checkoutDeliveryFee) {
-            checkoutDeliveryFee.textContent = formatMoney(0);
-        }
-
-        if (checkoutGrandTotal) {
-            checkoutGrandTotal.textContent = formatMoney(subtotal);
-        }
-
-    } else {
-
-        if (checkoutDeliveryFee) {
-            checkoutDeliveryFee.textContent = "To be confirmed";
-        }
-
-        if (checkoutGrandTotal) {
-            checkoutGrandTotal.textContent = "To be confirmed";
-        }
-
-    }
-
-}
-
-
-/* DELIVERY METHOD HANDLING */
-
-function updateCheckoutDeliveryFields() {
-
-    if (!checkoutDeliveryFields || !checkoutDelivery) {
-        return;
-    }
-
-    const isDelivery = checkoutDelivery.value === "delivery";
-
-    const isPickup = checkoutDelivery.value === "pickup";
-
-    checkoutDeliveryFields.hidden = !isDelivery;
-
-
-    if (checkoutRegion) {
-        checkoutRegion.required = isDelivery;
-    }
-
-    if (checkoutCity) {
-        checkoutCity.required = isDelivery;
-    }
-
-    if (checkoutAddress) {
-        checkoutAddress.required = isDelivery;
-    }
-
-
-    if (isPickup) {
-
-        if (checkoutRegion) {
-            checkoutRegion.value = "";
-        }
-
-        if (checkoutCity) {
-            checkoutCity.value = "";
-        }
-
-        if (checkoutAddress) {
-            checkoutAddress.value = "";
-        }
-
-    }
-
-    updateCheckoutSummary();
-
-}
-
-
-if (checkoutDelivery) {
-
-    checkoutDelivery.addEventListener("change", () => {
-
-        updateCheckoutDeliveryFields();
-
-    });
-
-}
-
-
-/* PAYMENT METHOD SELECTION */
+/* =========================================================
+   32. PAYMENT METHOD
+========================================================= */
 
 if (checkoutPayment) {
 
     checkoutPayment.addEventListener("change", () => {
 
-        if (checkoutPayment.value) {
-
-            console.log(
-                "Selected payment method:",
-                checkoutPayment.value
-            );
-
-        }
+        console.log(
+            "Selected payment method:",
+            checkoutPayment.value
+        );
 
     });
 
 }
 
 
-/* CHECKOUT FORM SUBMISSION */
+/* =========================================================
+   33. CHECKOUT FORM SUBMISSION
+========================================================= */
 
 if (checkoutForm) {
 
@@ -1544,15 +2170,13 @@ if (checkoutForm) {
 
         event.preventDefault();
 
-
-        if (cart.length === 0) {
+        if (getResolvedCart().length === 0) {
 
             showToast("Your shopping cart is empty.");
 
             return;
 
         }
-
 
         if (!checkoutForm.reportValidity()) {
             return;
@@ -1589,7 +2213,7 @@ if (checkoutForm) {
         if (deliveryMethod === "delivery") {
 
             showToast(
-                "Your delivery details are ready. Contact the shop to confirm the delivery fee."
+                "Delivery details are ready. Delivery pricing and order submission still need to be connected."
             );
 
             return;
@@ -1598,7 +2222,7 @@ if (checkoutForm) {
 
 
         showToast(
-            "Your checkout details are valid. Order submission and payment processing are not connected yet."
+            "Your details are valid. Order submission and payment processing are not connected yet."
         );
 
     });
@@ -1607,16 +2231,56 @@ if (checkoutForm) {
 
 
 /* =========================================================
-   22. WHATSAPP CONTACT
+   34. MOBILE NAVIGATION
+========================================================= */
+
+if (menuToggle && mainNav) {
+
+    menuToggle.addEventListener("click", () => {
+
+        const isOpen = mainNav.classList.toggle("open");
+
+        menuToggle.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
+
+    });
+
+
+    mainNav.querySelectorAll("a").forEach(link => {
+
+        link.addEventListener("click", () => {
+
+            mainNav.classList.remove("open");
+
+            menuToggle.setAttribute(
+                "aria-expanded",
+                "false"
+            );
+
+        });
+
+    });
+
+}
+
+
+/* =========================================================
+   35. WHATSAPP CONTACT
 ========================================================= */
 
 if (contactButton) {
 
     contactButton.addEventListener("click", event => {
 
-        const link = contactButton.getAttribute("href") || "";
+        const link =
+            contactButton.getAttribute("href") || "";
 
-        if (link === "https://wa.me/" || link.endsWith("wa.me/")) {
+        if (
+            link === "https://wa.me/" ||
+            link.endsWith("wa.me/")
+        ) {
 
             event.preventDefault();
 
@@ -1632,174 +2296,76 @@ if (contactButton) {
 
 
 /* =========================================================
-   23. FOOTER YEAR
+   36. FOOTER YEAR
 ========================================================= */
 
 if (yearElement) {
 
-    yearElement.textContent = new Date().getFullYear();
+    yearElement.textContent =
+        new Date().getFullYear();
 
 }
 
 
 /* =========================================================
-   24. FIREBASE PRODUCT DATA CONVERSION
+   37. KEYBOARD SUPPORT
 ========================================================= */
 
-function convertFirebaseProduct(documentSnapshot) {
+document.addEventListener("keydown", event => {
 
-    const data = documentSnapshot.data();
+    if (event.key !== "Escape") {
+        return;
+    }
 
-    const price = Number(data.price);
+    closeCart();
 
-    return {
+    closeProductModal();
 
-        id: documentSnapshot.id,
+    closeCheckout();
 
-        name: data.name || "iPhone",
+    if (mainNav) {
 
-        model: data.model || data.name || "iPhone",
+        mainNav.classList.remove("open");
 
-        condition: data.condition || "UK-used",
+    }
 
-        storage: data.storage || "Not specified",
+    if (menuToggle) {
 
-        price: Number.isFinite(price) && price >= 0
-            ? price
-            : 0,
+        menuToggle.setAttribute(
+            "aria-expanded",
+            "false"
+        );
 
-        availability: data.availability || "Available",
+    }
 
-        battery: data.battery || "Contact the shop for details",
-
-        warranty: data.warranty || "Contact the shop for details",
-
-        description: data.description || "Contact us for more product information.",
-
-        image: data.image || data.imageUrl || data.image_url || ""
-
-    };
-
-}
+});
 
 
 /* =========================================================
-   25. SYNCHRONIZE CART WITH LIVE PRODUCTS
+   38. LOAD PRODUCTS FROM FIRESTORE
 ========================================================= */
 
-function synchronizeCartWithProducts() {
-
-    const updatedCart = [];
-
-    cart.forEach(cartItem => {
-
-        const latestProduct = findProduct(cartItem.id);
-
-        if (!latestProduct) {
-            return;
-        }
-
-        if (latestProduct.availability !== "Available") {
-            return;
-        }
-
-        updatedCart.push({
-
-            ...latestProduct,
-
-            qty: Math.min(
-                Math.max(1, Number(cartItem.qty) || 1),
-                99
-            )
-
-        });
-
-    });
-
-    cart = updatedCart;
-
-    saveCart();
-
-}
-
-
-/* =========================================================
-   26. LOAD PRODUCTS FROM FIREBASE FIRESTORE
-========================================================= */
-
-async function loadProductsFromFirebase() {
+async function loadProducts() {
 
     try {
 
-        console.log("Connecting to Firebase products...");
-
-        const productsQuery = query(
-            collection(db, "products"),
-            where("isActive", "==", true)
+        console.log(
+            "Loading products from Firestore..."
         );
 
-        const snapshot = await getDocs(productsQuery);
+        const snapshot = await getDocs(
+            collection(db, "products")
+        );
 
-
-        if (snapshot.empty) {
-
-            console.log(
-                "No active Firebase products found. Using demonstration products."
-            );
-
-            products = [...demoProducts];
-
-            productsSource = "demo";
-
-            synchronizeCartWithProducts();
-
-            renderProducts();
-
-            updateCart();
-
-            return;
-
-        }
-
-
-        const firebaseProducts = snapshot.docs
+        products = snapshot.docs
             .map(convertFirebaseProduct)
             .filter(product => {
 
-                return (
-                    product.name &&
-                    product.price > 0 &&
-                    product.image
-                );
+                return product.isActive;
 
             });
 
-
-        if (firebaseProducts.length === 0) {
-
-            console.warn(
-                "Firebase contains no valid active products. Using demonstration products."
-            );
-
-            products = [...demoProducts];
-
-            productsSource = "demo";
-
-            synchronizeCartWithProducts();
-
-            renderProducts();
-
-            updateCart();
-
-            return;
-
-        }
-
-
-        products = firebaseProducts;
-
         productsSource = "firebase";
-
 
         synchronizeCartWithProducts();
 
@@ -1807,31 +2373,41 @@ async function loadProductsFromFirebase() {
 
         updateCart();
 
-
         console.log(
-            "Firebase products successfully loaded:",
+            "Active Firestore products loaded:",
             products.length
         );
+
+
+        if (products.length === 0) {
+
+            console.log(
+                "There are currently no active products in Firestore."
+            );
+
+        }
 
     } catch (error) {
 
         console.error(
-            "Firebase product loading failed:",
+            "Firestore product loading failed:",
             error
         );
 
-        products = [...demoProducts];
+        products = [];
 
-        productsSource = "demo";
+        productsSource = "error";
 
-        synchronizeCartWithProducts();
+        cart = [];
+
+        saveCart();
 
         renderProducts();
 
         updateCart();
 
         showToast(
-            "Could not load live products. Showing demonstration products."
+            "Products could not be loaded. Please check your Firestore connection and product permissions."
         );
 
     }
@@ -1840,15 +2416,50 @@ async function loadProductsFromFirebase() {
 
 
 /* =========================================================
-   27. INITIALIZE STOREFRONT
+   39. INITIALIZE STOREFRONT
 ========================================================= */
 
-renderProducts();
+async function initializeStorefront() {
 
-updateCart();
+    if (yearElement) {
 
-loadProductsFromFirebase();
+        yearElement.textContent =
+            new Date().getFullYear();
 
-console.log(
-    "Mr.Sly's Iphone Centre storefront initialized."
-);
+    }
+
+    renderCategories();
+
+    renderProducts();
+
+    updateCart();
+
+    await Promise.allSettled([
+
+        loadCategories(),
+
+        loadProducts()
+
+    ]);
+
+    updateConditionFilterButtons();
+
+    renderCategories();
+
+    renderProducts();
+
+    updateCart();
+
+    console.log(
+        "Mr.Sly's multi-category storefront initialized.",
+        {
+            productCount: products.length,
+            categoryCount: categories.length,
+            productSource: productsSource
+        }
+    );
+
+}
+
+
+initializeStorefront();

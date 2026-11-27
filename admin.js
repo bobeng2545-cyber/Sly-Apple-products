@@ -18,7 +18,16 @@
    Firebase Storage is NOT used.
 ========================================================= */
 
-import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+
+/* =========================================================
+   1. FIREBASE IMPORTS
+========================================================= */
+
+import {
+    initializeApp,
+    getApps,
+    getApp
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 
 import {
     getAuth,
@@ -42,7 +51,7 @@ import {
 
 
 /* =========================================================
-   1. FIREBASE CONFIGURATION
+   2. FIREBASE CONFIGURATION
 ========================================================= */
 
 const firebaseConfig = {
@@ -64,7 +73,7 @@ const db = getFirestore(app);
 
 
 /* =========================================================
-   2. CLOUDINARY CONFIGURATION
+   3. CLOUDINARY CONFIGURATION
 ========================================================= */
 
 const CLOUDINARY_CLOUD_NAME = "q3gpx421";
@@ -85,12 +94,13 @@ const ALLOWED_IMAGE_TYPES = [
 
 
 /* =========================================================
-   3. GENERAL HELPERS
+   4. GENERAL HELPERS AND ELEMENTS
 ========================================================= */
 
 const $ = id => document.getElementById(id);
 
 const el = {
+
     loginScreen: $("loginScreen"),
     dashboardScreen: $("dashboardScreen"),
 
@@ -164,8 +174,6 @@ const el = {
 
     productImage: $("productImage"),
     productIsActive: $("productIsActive"),
-
-    // NEW ARRIVALS
     productIsNewArrival: $("productIsNewArrival"),
 
     imagePreview: $("imagePreview"),
@@ -212,6 +220,7 @@ const el = {
     categoryList: $("categoryList"),
 
     // FLASH SALES
+
     totalFlashSales: $("totalFlashSales"),
     liveFlashSales: $("liveFlashSales"),
     scheduledFlashSales: $("scheduledFlashSales"),
@@ -234,8 +243,13 @@ const el = {
     cancelFlashSaleButton: $("cancelFlashSaleButton"),
     saveFlashSaleButton: $("saveFlashSaleButton"),
     flashSalesList: $("flashSalesList")
+
 };
 
+
+/* =========================================================
+   5. DASHBOARD SECTIONS
+========================================================= */
 
 const sectionIds = [
     "overview",
@@ -251,74 +265,83 @@ const sectionIds = [
 ];
 
 const sectionTitles = Object.fromEntries(
-    sectionIds.map(s => [
-        s,
-        s === "staff"
+    sectionIds.map(section => [
+        section,
+        section === "staff"
             ? "Staff & Permissions"
-            : s === "flashSales"
+            : section === "flashSales"
                 ? "Flash Sales"
-                : s[0].toUpperCase() + s.slice(1)
+                : section[0].toUpperCase() + section.slice(1)
     ])
 );
 
 const sections = Object.fromEntries(
-    sectionIds.map(s => [
-        s,
-        $(`${s}Section`)
+    sectionIds.map(section => [
+        section,
+        $(`${section}Section`)
     ])
 );
 
 
 /* =========================================================
-   4. APPLICATION STATE
+   6. APPLICATION STATE
 ========================================================= */
 
 let products = [];
 let categories = [];
+let flashSales = [];
 
 let currentAdmin = null;
 
 let savingProduct = false;
 let savingCategory = false;
+let savingFlashSale = false;
 
 let loadingProducts = false;
 let loadingCategories = false;
+let loadingFlashSales = false;
 
 let toastTimer = null;
 let previewObjectURL = null;
 
 let selectedProductIds = new Set();
 
-let flashSales = [];
-let savingFlashSale = false;
-let loadingFlashSales = false;
-
 
 /* =========================================================
-   5. GENERAL UTILITIES
+   7. GENERAL UTILITIES
 ========================================================= */
 
 function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, c => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    }[c]));
+
+    return String(value ?? "").replace(
+        /[&<>"']/g,
+        character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[character])
+    );
+
 }
 
 
 function formatMoney(value) {
+
     return new Intl.NumberFormat("en-GH", {
         style: "currency",
         currency: "GHS",
         maximumFractionDigits: 2
     }).format(Number(value) || 0);
+
 }
 
 
 function toast(message, type = "success") {
+
+    if (!el.toast) return;
+
     clearTimeout(toastTimer);
 
     el.toast.textContent = message;
@@ -327,15 +350,20 @@ function toast(message, type = "success") {
         `toast show ${type === "error" ? "error" : ""}`;
 
     toastTimer = setTimeout(() => {
+
         el.toast.className = "toast";
+
     }, 3500);
+
 }
 
 
 function errorMessage(error) {
+
     const code = error?.code || "";
 
     const known = {
+
         "auth/invalid-credential":
             "The email or password is incorrect.",
 
@@ -359,41 +387,56 @@ function errorMessage(error) {
 
         "firestore/permission-denied":
             "Access denied. Check your Firestore security rules."
+
     };
 
     return known[code] ||
         error?.message ||
         "Something went wrong.";
+
 }
 
 
 function setMessage(node, message = "", isError = false) {
+
+    if (!node) return;
+
     node.textContent = message;
 
     node.className =
         `message ${message && isError ? "error-message" : ""}`;
+
 }
 
 
 function safeImageURL(value) {
-    if (typeof value !== "string" || !value.trim()) {
+
+    if (
+        typeof value !== "string" ||
+        !value.trim()
+    ) {
         return "";
     }
 
     try {
-        const u = new URL(value.trim());
 
-        return ["https:", "http:"].includes(u.protocol)
-            ? u.href
+        const url = new URL(value.trim());
+
+        return ["https:", "http:"].includes(url.protocol)
+            ? url.href
             : "";
 
     } catch {
+
         return "";
+
     }
+
 }
 
 
 function timestamp(value) {
+
     if (!value) return 0;
 
     if (typeof value.toMillis === "function") {
@@ -407,10 +450,12 @@ function timestamp(value) {
     return typeof value === "number"
         ? value
         : 0;
+
 }
 
 
 function quantity(product) {
+
     if (
         product.stockQuantity === null ||
         product.stockQuantity === undefined ||
@@ -419,48 +464,58 @@ function quantity(product) {
         return null;
     }
 
-    const n = Number(product.stockQuantity);
+    const number = Number(product.stockQuantity);
 
-    return Number.isFinite(n) && n >= 0
-        ? n
+    return Number.isFinite(number) && number >= 0
+        ? number
         : null;
+
 }
 
 
 function threshold(product) {
-    const n = Number(product.lowStockThreshold);
 
-    return Number.isInteger(n) && n >= 0
-        ? n
+    const number = Number(product.lowStockThreshold);
+
+    return Number.isInteger(number) && number >= 0
+        ? number
         : 2;
+
 }
 
 
 function stockStatus(product) {
-    const q = quantity(product);
 
-    if (q === null) {
+    const stock = quantity(product);
+
+    if (stock === null) {
+
         return {
             label: "Not tracked",
             className: "",
             type: "untracked"
         };
+
     }
 
-    if (q === 0) {
+    if (stock === 0) {
+
         return {
             label: "Out of stock",
             className: "inactive",
             type: "out"
         };
+
     }
 
-    if (q <= threshold(product)) {
+    if (stock <= threshold(product)) {
+
         return {
             label: "Low stock",
             className: "warning",
             type: "low"
         };
+
     }
 
     return {
@@ -468,63 +523,75 @@ function stockStatus(product) {
         className: "",
         type: "good"
     };
+
 }
 
 
 function categoryFor(product) {
+
+    if (!product) return null;
+
     return categories.find(
-        c => c.id === product.categoryId
-    ) || categories.find(c =>
-        c.name.toLowerCase() ===
+        category => category.id === product.categoryId
+    ) || categories.find(category =>
+        category.name.toLowerCase() ===
         String(
             product.categoryName ||
             product.category ||
             ""
         ).toLowerCase()
     ) || null;
+
 }
 
 
 function isIPhone(product) {
+
     const category = categoryFor(product);
 
-    const categoryText = `
+    const text = `
         ${category?.name || product.categoryName || product.category || ""}
         ${product.name || ""}
         ${product.model || ""}
     `.toLowerCase();
 
-    return categoryText.includes("iphone") ||
-        categoryText.includes("phone") ||
-        categoryText.includes("mobile");
+    return text.includes("iphone") ||
+        text.includes("phone") ||
+        text.includes("mobile");
+
 }
 
 
 function isIPhoneCategory(category) {
+
     return /iphone|phone|mobile|tablet/i.test(
         category?.name || ""
     );
+
 }
 
 
 /* =========================================================
-   6. CATEGORY DROPDOWNS
+   8. CATEGORY DROPDOWNS
 ========================================================= */
 
 function updateCategorySelects(selectedId = "") {
+
     const active = categories
-        .filter(c => c.isActive !== false)
+        .filter(category => category.isActive !== false)
         .sort((a, b) => a.name.localeCompare(b.name));
 
     el.productCategory.innerHTML =
         `<option value="">Select a category</option>` +
-        active.map(c =>
-            `<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}</option>`
-        ).join("");
+        active.map(category => `
+            <option value="${escapeHTML(category.id)}">
+                ${escapeHTML(category.name)}
+            </option>
+        `).join("");
 
     if (
         selectedId &&
-        active.some(c => c.id === selectedId)
+        active.some(category => category.id === selectedId)
     ) {
         el.productCategory.value = selectedId;
     }
@@ -534,53 +601,60 @@ function updateCategorySelects(selectedId = "") {
 
     el.categoryFilter.innerHTML =
         `<option value="all">All categories</option>` +
-        categories.map(c =>
-            `<option value="${escapeHTML(c.id)}">
-                ${escapeHTML(c.name)}
-                ${c.isActive === false ? " (Inactive)" : ""}
-            </option>`
-        ).join("");
+        categories.map(category => `
+            <option value="${escapeHTML(category.id)}">
+                ${escapeHTML(category.name)}
+                ${category.isActive === false ? " (Inactive)" : ""}
+            </option>
+        `).join("");
 
     if (
         [...el.categoryFilter.options].some(
-            o => o.value === currentFilter
+            option => option.value === currentFilter
         )
     ) {
         el.categoryFilter.value = currentFilter;
     }
 
     refreshSubcategoryOptions();
+
 }
 
 
 function refreshSubcategoryOptions(selected = "") {
+
     const category = categories.find(
-        c => c.id === el.productCategory.value
+        item => item.id === el.productCategory.value
     );
 
-    const subs = Array.isArray(category?.subcategories)
-        ? category.subcategories
-        : [];
+    const subcategories =
+        Array.isArray(category?.subcategories)
+            ? category.subcategories
+            : [];
 
     el.productSubcategory.innerHTML =
         `<option value="">Select subcategory (optional)</option>` +
-        subs.map(s =>
-            `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`
-        ).join("");
+        subcategories.map(subcategory => `
+            <option value="${escapeHTML(subcategory)}">
+                ${escapeHTML(subcategory)}
+            </option>
+        `).join("");
 
-    if (selected && subs.includes(selected)) {
+    if (selected && subcategories.includes(selected)) {
         el.productSubcategory.value = selected;
     }
+
 }
 
 
 /* =========================================================
-   7. DYNAMIC PRODUCT FIELDS
+   9. DYNAMIC PRODUCT FIELDS
 ========================================================= */
 
 function applyCategoryFields() {
+
     const category = categories.find(
-        c => c.id === el.productCategory.value
+        item => item.id === el.productCategory.value
     );
 
     const name = category?.name || "";
@@ -598,6 +672,7 @@ function applyCategoryFields() {
     const gaming = /gaming|game/i.test(name);
 
     const show = {
+
         condition: phoneTablet,
 
         storage:
@@ -619,14 +694,17 @@ function applyCategoryFields() {
             /home|kitchen/i.test(name),
 
         platform: gaming
+
     };
 
     document.querySelectorAll(
         "[data-field-group]"
     ).forEach(field => {
+
         const key = field.dataset.fieldGroup;
 
         field.hidden = !show[key];
+
     });
 
     el.productCondition.required = false;
@@ -634,17 +712,21 @@ function applyCategoryFields() {
     el.productBattery.required = false;
 
     if (iphone) {
+
         el.productCondition.required = true;
         el.productStorage.required = true;
+
     }
+
 }
 
 
 /* =========================================================
-   8. IMAGE PREVIEW AND CLOUDINARY UPLOAD
+   10. IMAGE PREVIEW AND CLOUDINARY UPLOAD
 ========================================================= */
 
 function clearPreview() {
+
     if (previewObjectURL) {
         URL.revokeObjectURL(previewObjectURL);
     }
@@ -657,31 +739,39 @@ function clearPreview() {
     el.imagePreview.hidden = true;
 
     el.imagePreview.removeAttribute("src");
+
 }
 
 
 function showImage(url) {
+
     clearPreview();
 
-    const valid = safeImageURL(url);
+    const validURL = safeImageURL(url);
 
-    if (!valid) return;
+    if (!validURL) return;
 
     el.imagePreview.onload = () => {
+
         el.imagePreview.hidden = false;
+
     };
 
     el.imagePreview.onerror = () => {
+
         el.imagePreview.hidden = true;
 
         el.imagePreview.removeAttribute("src");
+
     };
 
-    el.imagePreview.src = valid;
+    el.imagePreview.src = validURL;
+
 }
 
 
 function validateImage(file) {
+
     if (!file) {
         return "Choose an image.";
     }
@@ -695,10 +785,12 @@ function validateImage(file) {
     }
 
     return "";
+
 }
 
 
 async function uploadImage(file) {
+
     const issue = validateImage(file);
 
     if (issue) {
@@ -727,49 +819,58 @@ async function uploadImage(file) {
     );
 
     if (!response.ok) {
+
         throw new Error(
             result?.error?.message ||
             "Cloudinary image upload failed."
         );
+
     }
 
     const url = safeImageURL(result.secure_url);
 
     if (!url || !url.startsWith("https://")) {
+
         throw new Error(
             "Cloudinary did not return a secure image URL."
         );
+
     }
 
     return url;
+
 }
 
 
 /* =========================================================
-   9. ADMIN AUTHORIZATION
+   11. ADMIN AUTHORIZATION
 ========================================================= */
 
 async function verifyAdministrator(user) {
+
     if (!user) return false;
 
-    const snap = await getDoc(
+    const snapshot = await getDoc(
         doc(db, "admins", user.uid)
     );
 
-    if (!snap.exists()) return false;
+    if (!snapshot.exists()) return false;
 
-    const data = snap.data();
+    const data = snapshot.data();
 
     return data.role === "admin" &&
         data.active !== false;
+
 }
 
 
 function showLogin() {
+
     currentAdmin = null;
 
     products = [];
     categories = [];
+    flashSales = [];
 
     selectedProductIds.clear();
 
@@ -777,10 +878,12 @@ function showLogin() {
     el.loginScreen.hidden = false;
 
     el.sidebar.classList.remove("mobile-open");
+
 }
 
 
 function showDashboard(user) {
+
     currentAdmin = user;
 
     el.loginScreen.hidden = true;
@@ -801,16 +904,18 @@ function showDashboard(user) {
     showSection("overview");
 
     loadAllData();
+
 }
 
 
 /* =========================================================
-   10. LOGIN AND LOGOUT
+   12. LOGIN AND LOGOUT
 ========================================================= */
 
 el.loginForm.addEventListener(
     "submit",
     async event => {
+
         event.preventDefault();
 
         setMessage(el.loginError, "");
@@ -820,6 +925,7 @@ el.loginForm.addEventListener(
         el.loginButton.textContent = "Signing in...";
 
         try {
+
             await signInWithEmailAndPassword(
                 auth,
                 el.loginEmail.value.trim(),
@@ -827,6 +933,7 @@ el.loginForm.addEventListener(
             );
 
         } catch (error) {
+
             console.error(
                 "Admin login error:",
                 error
@@ -839,23 +946,32 @@ el.loginForm.addEventListener(
             );
 
         } finally {
+
             el.loginButton.disabled = false;
 
             el.loginButton.textContent =
                 "Sign in securely";
+
         }
+
     }
 );
 
 
 onAuthStateChanged(auth, async user => {
+
     if (!user) {
+
         showLogin();
+
         return;
+
     }
 
     try {
+
         if (!(await verifyAdministrator(user))) {
+
             await signOut(auth);
 
             showLogin();
@@ -867,11 +983,13 @@ onAuthStateChanged(auth, async user => {
             );
 
             return;
+
         }
 
         showDashboard(user);
 
     } catch (error) {
+
         console.error(
             "Administrator verification failed:",
             error
@@ -879,8 +997,8 @@ onAuthStateChanged(auth, async user => {
 
         try {
             await signOut(auth);
-        } catch (e) {
-            console.error(e);
+        } catch (signOutError) {
+            console.error(signOutError);
         }
 
         showLogin();
@@ -890,45 +1008,56 @@ onAuthStateChanged(auth, async user => {
             "Could not verify administrator access. Check your connection and Firebase rules.",
             true
         );
+
     }
+
 });
 
 
 el.logoutButton.addEventListener(
     "click",
     async () => {
+
         el.logoutButton.disabled = true;
 
         try {
+
             await signOut(auth);
 
             toast("You have signed out.");
 
         } catch (error) {
+
             toast(
                 errorMessage(error),
                 "error"
             );
 
         } finally {
+
             el.logoutButton.disabled = false;
+
         }
+
     }
 );
 
 
 /* =========================================================
-   11. DASHBOARD NAVIGATION
+   13. DASHBOARD NAVIGATION
 ========================================================= */
 
 function showSection(key) {
+
     if (!sections[key]) return;
 
     Object.entries(sections).forEach(
         ([name, node]) => {
+
             if (node) {
                 node.hidden = name !== key;
             }
+
         }
     );
 
@@ -938,10 +1067,12 @@ function showSection(key) {
     document.querySelectorAll(
         ".side-link"
     ).forEach(button => {
+
         button.classList.toggle(
             "active",
             button.dataset.section === key
         );
+
     });
 
     el.sidebar.classList.remove("mobile-open");
@@ -961,51 +1092,62 @@ function showSection(key) {
     if (key === "flashSales") {
         renderFlashSales();
     }
+
 }
 
 
 document.querySelectorAll(
     ".side-link"
 ).forEach(button => {
+
     button.addEventListener(
         "click",
         () => {
+
             const section = button.dataset.section;
 
             if (section) {
                 showSection(section);
             }
+
         }
     );
+
 });
 
 
 document.querySelectorAll(
     "[data-open-products]"
 ).forEach(button => {
+
     button.addEventListener(
         "click",
         () => showSection("products")
     );
+
 });
 
 
 document.querySelectorAll(
     "[data-open-inventory]"
 ).forEach(button => {
+
     button.addEventListener(
         "click",
         () => showSection("inventory")
     );
+
 });
 
 
 el.mobileMenuButton.addEventListener(
     "click",
     () => {
+
         el.sidebar.classList.toggle(
             "mobile-open"
         );
+
     }
 );
 
@@ -1013,16 +1155,20 @@ el.mobileMenuButton.addEventListener(
 document.addEventListener(
     "click",
     event => {
+
         if (
             window.innerWidth <= 760 &&
             el.sidebar.classList.contains("mobile-open") &&
             !el.sidebar.contains(event.target) &&
             !el.mobileMenuButton.contains(event.target)
         ) {
+
             el.sidebar.classList.remove(
                 "mobile-open"
             );
+
         }
+
     }
 );
 
@@ -1037,20 +1183,23 @@ el.currentDate.textContent =
 
 
 /* =========================================================
-   12. LOAD DATABASE DATA
+   14. LOAD DATABASE DATA
 ========================================================= */
 
 async function loadAllData() {
+
     await Promise.all([
         loadCategories(),
         loadProducts()
     ]);
 
     await loadFlashSales();
+
 }
 
 
 async function loadCategories() {
+
     if (!currentAdmin || loadingCategories) return;
 
     loadingCategories = true;
@@ -1059,15 +1208,18 @@ async function loadCategories() {
         '<p class="empty-state">Loading categories...</p>';
 
     try {
-        const snap = await getDocs(
+
+        const snapshot = await getDocs(
             collection(db, "categories")
         );
 
-        categories = snap.docs.map(d => {
-            const data = d.data();
+        categories = snapshot.docs.map(document => {
+
+            const data = document.data();
 
             return {
-                id: d.id,
+
+                id: document.id,
 
                 name: String(data.name || ""),
 
@@ -1084,9 +1236,10 @@ async function loadCategories() {
                 createdAt: data.createdAt || null,
 
                 updatedAt: data.updatedAt || null
+
             };
 
-        }).filter(c => c.name.trim());
+        }).filter(category => category.name.trim());
 
         categories.sort(
             (a, b) => a.name.localeCompare(b.name)
@@ -1099,16 +1252,18 @@ async function loadCategories() {
         renderProducts();
 
     } catch (error) {
+
         console.error(
             "Category loading error:",
             error
         );
 
-        el.categoryList.innerHTML =
-            `<p class="empty-state">
+        el.categoryList.innerHTML = `
+            <p class="empty-state">
                 Could not load categories.
                 ${escapeHTML(errorMessage(error))}
-            </p>`;
+            </p>
+        `;
 
         toast(
             errorMessage(error),
@@ -1116,12 +1271,16 @@ async function loadCategories() {
         );
 
     } finally {
+
         loadingCategories = false;
+
     }
+
 }
 
 
 async function loadProducts() {
+
     if (!currentAdmin || loadingProducts) return;
 
     loadingProducts = true;
@@ -1133,89 +1292,118 @@ async function loadProducts() {
         '<p class="empty-state">Loading inventory...</p>';
 
     try {
-        const snap = await getDocs(
+
+        const snapshot = await getDocs(
             collection(db, "products")
         );
 
-        products = snap.docs.map(d => {
-            const x = d.data();
+        products = snapshot.docs.map(document => {
+
+            const data = document.data();
 
             const legacyCategory =
-                x.categoryName ||
-                x.category ||
+                data.categoryName ||
+                data.category ||
                 (
-                    x.condition || x.storage
+                    data.condition || data.storage
                         ? "Phones & Tablets"
                         : "Uncategorised"
                 );
 
             return {
-                id: d.id,
 
-                name: x.name || x.model || "Unnamed product",
+                id: document.id,
 
-                model: x.model || x.name || "",
+                name:
+                    data.name ||
+                    data.model ||
+                    "Unnamed product",
 
-                categoryId: x.categoryId || "",
-
-                categoryName: legacyCategory,
-
-                subcategory: x.subcategory || "",
-
-                brand: x.brand || "",
-
-                condition: x.condition || "",
-
-                storage: x.storage || "",
-
-                price: Number(x.price) || 0,
-
-                availability:
-                    x.availability || "In Stock",
-
-                battery: x.battery || "",
-
-                warranty: x.warranty || "",
-
-                size: x.size || "",
-
-                colour: x.colour || "",
-
-                material: x.material || "",
-
-                platform: x.platform || "",
-
-                specifications: x.specifications || "",
-
-                description: x.description || "",
-
-                image:
-                    x.image ||
-                    x.imageUrl ||
-                    x.image_url ||
+                model:
+                    data.model ||
+                    data.name ||
                     "",
 
-                isActive: x.isActive !== false,
+                categoryId:
+                    data.categoryId || "",
 
-                // NEW ARRIVALS SUPPORT
+                categoryName:
+                    legacyCategory,
+
+                subcategory:
+                    data.subcategory || "",
+
+                brand:
+                    data.brand || "",
+
+                condition:
+                    data.condition || "",
+
+                storage:
+                    data.storage || "",
+
+                price:
+                    Number(data.price) || 0,
+
+                availability:
+                    data.availability || "In Stock",
+
+                battery:
+                    data.battery || "",
+
+                warranty:
+                    data.warranty || "",
+
+                size:
+                    data.size || "",
+
+                colour:
+                    data.colour || "",
+
+                material:
+                    data.material || "",
+
+                platform:
+                    data.platform || "",
+
+                specifications:
+                    data.specifications || "",
+
+                description:
+                    data.description || "",
+
+                image:
+                    data.image ||
+                    data.imageUrl ||
+                    data.image_url ||
+                    "",
+
+                isActive:
+                    data.isActive !== false,
+
+                // NEW ARRIVALS
                 isNewArrival:
-                    x.isNewArrival === true ||
-                    x.is_new_arrival === true,
+                    data.isNewArrival === true ||
+                    data.is_new_arrival === true,
 
                 stockQuantity:
-                    x.stockQuantity !== undefined
-                        ? x.stockQuantity
+                    data.stockQuantity !== undefined
+                        ? data.stockQuantity
                         : null,
 
                 lowStockThreshold:
-                    x.lowStockThreshold !== undefined
-                        ? x.lowStockThreshold
+                    data.lowStockThreshold !== undefined
+                        ? data.lowStockThreshold
                         : 2,
 
-                createdAt: x.createdAt || null,
+                createdAt:
+                    data.createdAt || null,
 
-                updatedAt: x.updatedAt || null
+                updatedAt:
+                    data.updatedAt || null
+
             };
+
         });
 
         products.sort(
@@ -1235,16 +1423,18 @@ async function loadProducts() {
         renderInventory();
 
     } catch (error) {
+
         console.error(
             "Product loading error:",
             error
         );
 
-        el.productList.innerHTML =
-            `<p class="empty-state">
+        el.productList.innerHTML = `
+            <p class="empty-state">
                 Could not load products.
                 ${escapeHTML(errorMessage(error))}
-            </p>`;
+            </p>
+        `;
 
         el.recentProducts.innerHTML =
             '<p class="empty-state">Inventory could not be loaded.</p>';
@@ -1258,50 +1448,54 @@ async function loadProducts() {
         );
 
     } finally {
+
         loadingProducts = false;
+
     }
+
 }
 
 
 /* =========================================================
-   13. OVERVIEW STATISTICS
+   15. OVERVIEW STATISTICS
 ========================================================= */
 
 function renderStatistics() {
+
     el.totalProducts.textContent =
         products.length;
 
     el.newProducts.textContent =
         products.filter(
-            p =>
-                isIPhone(p) &&
-                p.condition === "Brand-new"
+            product =>
+                isIPhone(product) &&
+                product.condition === "Brand-new"
         ).length;
 
     el.usedProducts.textContent =
         products.filter(
-            p =>
-                isIPhone(p) &&
-                p.condition === "UK-used"
+            product =>
+                isIPhone(product) &&
+                product.condition === "UK-used"
         ).length;
 
     el.activeProducts.textContent =
         products.filter(
-            p => p.isActive
+            product => product.isActive
         ).length;
 
     const tracked = products.filter(
-        p => quantity(p) !== null
+        product => quantity(product) !== null
     );
 
     el.lowStockCount.textContent =
         products.filter(
-            p => stockStatus(p).type === "low"
+            product => stockStatus(product).type === "low"
         ).length;
 
     el.outOfStockCount.textContent =
         products.filter(
-            p => stockStatus(p).type === "out"
+            product => stockStatus(product).type === "out"
         ).length;
 
     el.trackedStockCount.textContent =
@@ -1312,102 +1506,128 @@ function renderStatistics() {
 
     el.inventoryLow.textContent =
         products.filter(
-            p => stockStatus(p).type === "low"
+            product => stockStatus(product).type === "low"
         ).length;
 
     el.inventoryOut.textContent =
         products.filter(
-            p => stockStatus(p).type === "out"
+            product => stockStatus(product).type === "out"
         ).length;
 
     el.inventoryUntracked.textContent =
         products.length - tracked.length;
+
 }
 
 
 function renderRecentProducts() {
+
     if (!products.length) {
+
         el.recentProducts.innerHTML =
             '<p class="empty-state">No products have been added yet.</p>';
 
         return;
+
     }
 
     el.recentProducts.innerHTML =
-        products.slice(0, 5).map(p => `
-            <div class="recent-item">
+        products.slice(0, 5).map(product => {
 
-                ${
-                    safeImageURL(p.image)
-                        ? `<img
-                            src="${escapeHTML(safeImageURL(p.image))}"
-                            alt="${escapeHTML(p.name)}"
-                        >`
-                        : '<span class="product-image-placeholder">IMG</span>'
-                }
+            const image = safeImageURL(product.image);
 
-                <div>
-                    <strong>${escapeHTML(p.name)}</strong>
+            return `
+                <div class="recent-item">
 
-                    <small>
-                        ${escapeHTML(p.categoryName)}
-                        ·
-                        ${formatMoney(p.price)}
-                    </small>
+                    ${
+                        image
+                            ? `<img
+                                src="${escapeHTML(image)}"
+                                alt="${escapeHTML(product.name)}"
+                            >`
+                            : '<span class="product-image-placeholder">IMG</span>'
+                    }
+
+                    <div>
+
+                        <strong>
+                            ${escapeHTML(product.name)}
+                        </strong>
+
+                        <small>
+                            ${escapeHTML(product.categoryName)}
+                            ·
+                            ${formatMoney(product.price)}
+                        </small>
+
+                    </div>
+
                 </div>
+            `;
 
-            </div>
-        `).join("");
+        }).join("");
+
 }
 
 
 /* =========================================================
-   14. PRODUCT FILTERING
+   16. PRODUCT FILTERING
 ========================================================= */
 
 function filteredProducts() {
+
     const term =
         el.productSearch.value.trim().toLowerCase();
 
-    const cat = el.categoryFilter.value;
+    const categoryId =
+        el.categoryFilter.value;
 
-    const cond = el.conditionFilter.value;
+    const condition =
+        el.conditionFilter.value;
 
-    const avail = el.availabilityFilter.value;
+    const availability =
+        el.availabilityFilter.value;
 
-    let list = products.filter(p => {
-        const text = [
-            p.name,
-            p.model,
-            p.brand,
-            p.categoryName,
-            p.subcategory,
-            p.condition,
-            p.storage,
-            p.availability,
-            p.isNewArrival ? "new arrival featured" : ""
+    let list = products.filter(product => {
+
+        const searchableText = [
+
+            product.name,
+            product.model,
+            product.brand,
+            product.categoryName,
+            product.subcategory,
+            product.condition,
+            product.storage,
+            product.availability,
+
+            product.isNewArrival
+                ? "new arrival featured"
+                : ""
+
         ].join(" ").toLowerCase();
 
-        return text.includes(term) &&
+        return searchableText.includes(term) &&
 
             (
-                cat === "all" ||
-                p.categoryId === cat ||
+                categoryId === "all" ||
+                product.categoryId === categoryId ||
                 (
-                    !p.categoryId &&
-                    categoryFor(p)?.id === cat
+                    !product.categoryId &&
+                    categoryFor(product)?.id === categoryId
                 )
             ) &&
 
             (
-                cond === "all" ||
-                p.condition === cond
+                condition === "all" ||
+                product.condition === condition
             ) &&
 
             (
-                avail === "all" ||
-                p.availability === avail
+                availability === "all" ||
+                product.availability === availability
             );
+
     });
 
     list = [...list];
@@ -1415,6 +1635,7 @@ function filteredProducts() {
     const sort = el.productSort.value;
 
     if (sort === "oldest") {
+
         list.sort(
             (a, b) =>
                 timestamp(a.createdAt) -
@@ -1422,151 +1643,175 @@ function filteredProducts() {
         );
 
     } else if (sort === "price-high") {
+
         list.sort(
             (a, b) => b.price - a.price
         );
 
     } else if (sort === "price-low") {
+
         list.sort(
             (a, b) => a.price - b.price
         );
 
     } else if (sort === "name") {
+
         list.sort(
             (a, b) => a.name.localeCompare(b.name)
         );
 
     } else {
+
         list.sort(
             (a, b) =>
                 timestamp(b.createdAt) -
                 timestamp(a.createdAt)
         );
+
     }
 
     return list;
+
 }
 
 
 /* =========================================================
-   15. PRODUCT DISPLAY
+   17. PRODUCT DISPLAY
 ========================================================= */
 
 function renderProducts() {
+
     const list = filteredProducts();
 
     if (!list.length) {
+
         el.productList.innerHTML =
             '<p class="empty-state">No matching products found. Add a category first if this is a new store.</p>';
 
         updateSelection(list);
 
         return;
+
     }
 
-    el.productList.innerHTML = list.map(p => {
-        const stock = stockStatus(p);
+    el.productList.innerHTML =
+        list.map(product => {
 
-        const img = safeImageURL(p.image);
+            const stock = stockStatus(product);
 
-        return `
-            <article class="product-row">
+            const image = safeImageURL(product.image);
 
-                <div class="product-info">
+            return `
+                <article class="product-row">
 
-                    <input
-                        class="product-select"
-                        type="checkbox"
-                        data-select-product="${escapeHTML(p.id)}"
-                        ${selectedProductIds.has(p.id) ? "checked" : ""}
-                        aria-label="Select ${escapeHTML(p.name)}"
-                    >
+                    <div class="product-info">
 
-                    ${
-                        img
-                            ? `<img
-                                src="${escapeHTML(img)}"
-                                alt="${escapeHTML(p.name)}"
-                            >`
-                            : '<span class="product-image-placeholder">IMG</span>'
-                    }
+                        <input
+                            class="product-select"
+                            type="checkbox"
+                            data-select-product="${escapeHTML(product.id)}"
+                            ${selectedProductIds.has(product.id) ? "checked" : ""}
+                            aria-label="Select ${escapeHTML(product.name)}"
+                        >
 
-                    <div>
-                        <strong>${escapeHTML(p.name)}</strong>
+                        ${
+                            image
+                                ? `<img
+                                    src="${escapeHTML(image)}"
+                                    alt="${escapeHTML(product.name)}"
+                                >`
+                                : '<span class="product-image-placeholder">IMG</span>'
+                        }
 
-                        <small>
-                            ${escapeHTML(p.categoryName)}
+                        <div>
 
-                            ${
-                                p.subcategory
-                                    ? " · " + escapeHTML(p.subcategory)
-                                    : ""
-                            }
+                            <strong>
+                                ${escapeHTML(product.name)}
+                            </strong>
 
-                            ${
-                                p.brand
-                                    ? " · " + escapeHTML(p.brand)
-                                    : ""
-                            }
+                            <small>
 
-                            ${
-                                p.isNewArrival
-                                    ? ' · <span class="new-arrival-badge">NEW ARRIVAL</span>'
-                                    : ""
-                            }
-                        </small>
+                                ${escapeHTML(product.categoryName)}
+
+                                ${
+                                    product.subcategory
+                                        ? " · " + escapeHTML(product.subcategory)
+                                        : ""
+                                }
+
+                                ${
+                                    product.brand
+                                        ? " · " + escapeHTML(product.brand)
+                                        : ""
+                                }
+
+                                ${
+                                    product.isNewArrival
+                                        ? ' · <span class="new-arrival-badge">NEW ARRIVAL</span>'
+                                        : ""
+                                }
+
+                            </small>
+
+                        </div>
+
                     </div>
 
-                </div>
+                    <div class="product-meta">
+                        ${formatMoney(product.price)}
+                    </div>
 
-                <div class="product-meta">
-                    ${formatMoney(p.price)}
-                </div>
+                    <div class="product-meta">
 
-                <div class="product-meta">
-                    <span class="status-pill ${p.isActive ? "" : "inactive"}">
-                        ${p.isActive ? "Active" : "Inactive"}
-                    </span>
-                </div>
+                        <span class="status-pill ${product.isActive ? "" : "inactive"}">
+                            ${product.isActive ? "Active" : "Inactive"}
+                        </span>
 
-                <div class="product-meta availability-cell">
-                    <span class="status-pill ${stock.className}">
-                        ${escapeHTML(stock.label)}
-                    </span>
-                </div>
+                    </div>
 
-                <div class="row-actions">
+                    <div class="product-meta availability-cell">
 
-                    <button
-                        type="button"
-                        data-edit="${escapeHTML(p.id)}"
-                    >Edit</button>
+                        <span class="status-pill ${stock.className}">
+                            ${escapeHTML(stock.label)}
+                        </span>
 
-                    <button
-                        type="button"
-                        data-toggle="${escapeHTML(p.id)}"
-                    >
-                        ${p.isActive ? "Deactivate" : "Activate"}
-                    </button>
+                    </div>
 
-                    <button
-                        type="button"
-                        class="delete-button"
-                        data-delete="${escapeHTML(p.id)}"
-                    >Delete</button>
+                    <div class="row-actions">
 
-                </div>
+                        <button
+                            type="button"
+                            data-edit="${escapeHTML(product.id)}"
+                        >Edit</button>
 
-            </article>
-        `;
-    }).join("");
+                        <button
+                            type="button"
+                            data-toggle="${escapeHTML(product.id)}"
+                        >
+                            ${product.isActive ? "Deactivate" : "Activate"}
+                        </button>
+
+                        <button
+                            type="button"
+                            class="delete-button"
+                            data-delete="${escapeHTML(product.id)}"
+                        >Delete</button>
+
+                    </div>
+
+                </article>
+            `;
+
+        }).join("");
 
     updateSelection(list);
+
 }
 
 
 function updateSelection(visible) {
-    const ids = visible.map(p => p.id);
+
+    const ids = visible.map(product => product.id);
 
     const selected = ids.filter(
         id => selectedProductIds.has(id)
@@ -1583,18 +1828,20 @@ function updateSelection(visible) {
         selected.length > 0 &&
         selected.length < ids.length;
 
-    const has = selectedProductIds.size > 0;
+    const hasSelection =
+        selectedProductIds.size > 0;
 
-    el.bulkActivateButton.disabled = !has;
+    el.bulkActivateButton.disabled = !hasSelection;
 
-    el.bulkDeactivateButton.disabled = !has;
+    el.bulkDeactivateButton.disabled = !hasSelection;
 
-    el.bulkDeleteButton.disabled = !has;
+    el.bulkDeleteButton.disabled = !hasSelection;
+
 }
 
 
 /* =========================================================
-   16. PRODUCT FILTER EVENTS
+   18. PRODUCT FILTER EVENTS
 ========================================================= */
 
 [
@@ -1604,25 +1851,31 @@ function updateSelection(visible) {
     el.availabilityFilter,
     el.productSort
 ].forEach(node => {
+
     node.addEventListener(
         node === el.productSearch
             ? "input"
             : "change",
         renderProducts
     );
+
 });
 
 
 el.selectAllProducts.addEventListener(
     "change",
     () => {
-        filteredProducts().forEach(p => {
+
+        filteredProducts().forEach(product => {
+
             el.selectAllProducts.checked
-                ? selectedProductIds.add(p.id)
-                : selectedProductIds.delete(p.id);
+                ? selectedProductIds.add(product.id)
+                : selectedProductIds.delete(product.id);
+
         });
 
         renderProducts();
+
     }
 );
 
@@ -1630,35 +1883,40 @@ el.selectAllProducts.addEventListener(
 el.productList.addEventListener(
     "change",
     event => {
-        const cb = event.target.closest(
+
+        const checkbox = event.target.closest(
             "[data-select-product]"
         );
 
-        if (!cb) return;
+        if (!checkbox) return;
 
-        cb.checked
+        checkbox.checked
             ? selectedProductIds.add(
-                cb.dataset.selectProduct
+                checkbox.dataset.selectProduct
             )
             : selectedProductIds.delete(
-                cb.dataset.selectProduct
+                checkbox.dataset.selectProduct
             );
 
         updateSelection(filteredProducts());
+
     }
 );
 
 
 /* =========================================================
-   17. INVENTORY DISPLAY
+   19. INVENTORY DISPLAY
 ========================================================= */
 
 function renderInventory() {
+
     if (!products.length) {
+
         el.inventoryList.innerHTML =
             '<p class="empty-state">No products are available.</p>';
 
         return;
+
     }
 
     const rank = {
@@ -1675,6 +1933,7 @@ function renderInventory() {
     );
 
     el.inventoryList.innerHTML = `
+
         <div class="inventory-row inventory-heading">
             <span>Product</span>
             <span>Quantity</span>
@@ -1683,15 +1942,16 @@ function renderInventory() {
             <span>Action</span>
         </div>
 
-    ` + list.map(p => {
-        const q = quantity(p);
+    ` + list.map(product => {
 
-        const s = stockStatus(p);
+        const stock = quantity(product);
 
-        const cls =
-            s.type === "low"
+        const status = stockStatus(product);
+
+        const className =
+            status.type === "low"
                 ? "stock-warning"
-                : s.type === "out"
+                : status.type === "out"
                     ? "stock-danger"
                     : "stock-good";
 
@@ -1699,70 +1959,80 @@ function renderInventory() {
             <div class="inventory-row">
 
                 <strong>
-                    ${escapeHTML(p.name)}
+
+                    ${escapeHTML(product.name)}
 
                     ${
-                        p.isNewArrival
+                        product.isNewArrival
                             ? '<span class="new-arrival-badge">NEW ARRIVAL</span>'
                             : ""
                     }
+
                 </strong>
 
-                <span class="${cls}">
-                    ${q === null ? "Not recorded" : q}
+                <span class="${className}">
+                    ${stock === null ? "Not recorded" : stock}
                 </span>
 
                 <span class="inventory-extra">
-                    ${q === null ? "—" : threshold(p)}
+                    ${stock === null ? "—" : threshold(product)}
                 </span>
 
-                <span class="${cls}">
-                    ${escapeHTML(s.label)}
+                <span class="${className}">
+                    ${escapeHTML(status.label)}
                 </span>
 
                 <button
                     type="button"
-                    data-inventory-edit="${escapeHTML(p.id)}"
+                    data-inventory-edit="${escapeHTML(product.id)}"
                 >Edit</button>
 
             </div>
         `;
+
     }).join("");
+
 }
 
 
 el.inventoryList.addEventListener(
     "click",
     event => {
-        const b = event.target.closest(
+
+        const button = event.target.closest(
             "[data-inventory-edit]"
         );
 
-        if (!b) return;
+        if (!button) return;
 
-        const p = products.find(
-            x => x.id === b.dataset.inventoryEdit
+        const product = products.find(
+            item => item.id === button.dataset.inventoryEdit
         );
 
-        if (p) {
+        if (product) {
+
             showSection("products");
 
-            openProductForm(p);
+            openProductForm(product);
+
         }
+
     }
 );
 
 
 /* =========================================================
-   18. PRODUCT FORM
+   20. PRODUCT FORM
 ========================================================= */
 
 function openProductForm(product = null) {
+
     if (
         !categories.some(
-            c => c.isActive !== false
+            category => category.isActive !== false
         )
     ) {
+
         toast(
             "Create and activate a category before adding products.",
             "error"
@@ -1771,6 +2041,7 @@ function openProductForm(product = null) {
         showSection("categories");
 
         return;
+
     }
 
     el.productForm.reset();
@@ -1786,11 +2057,12 @@ function openProductForm(product = null) {
 
     updateCategorySelects(
         product?.categoryId ||
-        categoryFor(product || {})?.id ||
+        categoryFor(product)?.id ||
         ""
     );
 
     if (product) {
+
         el.productFormTitle.textContent =
             "Edit product";
 
@@ -1806,11 +2078,14 @@ function openProductForm(product = null) {
             product.subcategory
         );
 
-        el.productName.value = product.name;
+        el.productName.value =
+            product.name;
 
-        el.productModel.value = product.model;
+        el.productModel.value =
+            product.model;
 
-        el.productBrand.value = product.brand;
+        el.productBrand.value =
+            product.brand;
 
         el.productCondition.value =
             product.condition;
@@ -1851,11 +2126,10 @@ function openProductForm(product = null) {
         el.productIsActive.checked =
             product.isActive;
 
-        // RESTORE NEW ARRIVAL STATUS WHEN EDITING
-        if (el.productIsNewArrival) {
-            el.productIsNewArrival.checked =
-                product.isNewArrival === true;
-        }
+        // RESTORE NEW ARRIVAL STATUS
+
+        el.productIsNewArrival.checked =
+            product.isNewArrival === true;
 
         el.productStockQuantity.value =
             quantity(product) ?? "";
@@ -1864,15 +2138,18 @@ function openProductForm(product = null) {
             threshold(product);
 
         if (product.image) {
+
             showImage(product.image);
 
             setMessage(
                 el.imageUploadStatus,
                 "Current image will be kept unless you select a new one."
             );
+
         }
 
     } else {
+
         el.productFormTitle.textContent =
             "Add a product";
 
@@ -1882,11 +2159,11 @@ function openProductForm(product = null) {
         el.productIsActive.checked = true;
 
         // NEW PRODUCTS ARE NOT NEW ARRIVALS BY DEFAULT
-        if (el.productIsNewArrival) {
-            el.productIsNewArrival.checked = false;
-        }
+
+        el.productIsNewArrival.checked = false;
 
         el.productLowStockThreshold.value = "2";
+
     }
 
     applyCategoryFields();
@@ -1897,11 +2174,18 @@ function openProductForm(product = null) {
         behavior: "smooth",
         block: "start"
     });
+
 }
 
 
-function closeProductForm() {
-    if (savingProduct) return;
+/*
+   The force argument allows successful saves to close
+   the form even while the save operation is finishing.
+*/
+
+function closeProductForm(force = false) {
+
+    if (savingProduct && !force) return;
 
     el.productFormPanel.hidden = true;
 
@@ -1922,6 +2206,7 @@ function closeProductForm() {
     setMessage(el.productFormMessage, "");
 
     setMessage(el.imageUploadStatus, "");
+
 }
 
 
@@ -1933,36 +2218,40 @@ el.showProductFormButton.addEventListener(
 
 el.cancelProductButton.addEventListener(
     "click",
-    closeProductForm
+    () => closeProductForm()
 );
 
 
 el.cancelProductButtonBottom.addEventListener(
     "click",
-    closeProductForm
+    () => closeProductForm()
 );
 
 
 el.productCategory.addEventListener(
     "change",
     () => {
+
         refreshSubcategoryOptions();
 
         applyCategoryFields();
+
     }
 );
 
 
 /* =========================================================
-   19. PRODUCT IMAGE SELECTION
+   21. PRODUCT IMAGE SELECTION
 ========================================================= */
 
 el.productImage.addEventListener(
     "change",
     () => {
+
         clearPreview();
 
-        const file = el.productImage.files?.[0];
+        const file =
+            el.productImage.files?.[0];
 
         setMessage(el.imageUploadStatus, "");
 
@@ -1971,6 +2260,7 @@ el.productImage.addEventListener(
         const issue = validateImage(file);
 
         if (issue) {
+
             el.productImage.value = "";
 
             setMessage(
@@ -1980,21 +2270,25 @@ el.productImage.addEventListener(
             );
 
             return;
+
         }
 
         previewObjectURL =
             URL.createObjectURL(file);
 
         el.imagePreview.onload = () => {
+
             el.imagePreview.hidden = false;
 
             setMessage(
                 el.imageUploadStatus,
                 "Image selected and ready to upload."
             );
+
         };
 
         el.imagePreview.onerror = () => {
+
             clearPreview();
 
             el.productImage.value = "";
@@ -2004,41 +2298,44 @@ el.productImage.addEventListener(
                 "Could not preview this image.",
                 true
             );
+
         };
 
         el.imagePreview.src = previewObjectURL;
+
     }
 );
 
 
 /* =========================================================
-   20. SAVE AND UPDATE PRODUCTS
+   22. SAVE AND UPDATE PRODUCTS
 ========================================================= */
 
 el.productForm.addEventListener(
     "submit",
     async event => {
+
         event.preventDefault();
 
         if (!currentAdmin || savingProduct) return;
 
         const category = categories.find(
-            c =>
-                c.id === el.productCategory.value &&
-                c.isActive !== false
+            item =>
+                item.id === el.productCategory.value &&
+                item.isActive !== false
         );
 
-        const name = el.productName.value.trim();
+        const name =
+            el.productName.value.trim();
 
-        const price = Number(
-            el.productPrice.value
-        );
+        const price =
+            Number(el.productPrice.value);
 
         const productId =
             el.editingProductId.value;
 
         const existing = productId
-            ? products.find(p => p.id === productId)
+            ? products.find(item => item.id === productId)
             : null;
 
         const file =
@@ -2051,6 +2348,7 @@ el.productForm.addEventListener(
             el.productLowStockThreshold.value.trim();
 
         if (!category) {
+
             setMessage(
                 el.productFormMessage,
                 "Select an active category.",
@@ -2058,12 +2356,14 @@ el.productForm.addEventListener(
             );
 
             return;
+
         }
 
         if (
             !name ||
             !el.productDescription.value.trim()
         ) {
+
             setMessage(
                 el.productFormMessage,
                 "Product name and description are required.",
@@ -2071,12 +2371,14 @@ el.productForm.addEventListener(
             );
 
             return;
+
         }
 
         if (
             !Number.isFinite(price) ||
             price < 0
         ) {
+
             setMessage(
                 el.productFormMessage,
                 "Enter a valid non-negative price.",
@@ -2084,6 +2386,7 @@ el.productForm.addEventListener(
             );
 
             return;
+
         }
 
         if (
@@ -2093,6 +2396,7 @@ el.productForm.addEventListener(
                 !el.productStorage.value.trim()
             )
         ) {
+
             setMessage(
                 el.productFormMessage,
                 "For iPhone products, select condition and enter storage.",
@@ -2100,9 +2404,11 @@ el.productForm.addEventListener(
             );
 
             return;
+
         }
 
         if (productId && !existing) {
+
             setMessage(
                 el.productFormMessage,
                 "Product not found. Reload the inventory and try again.",
@@ -2110,6 +2416,7 @@ el.productForm.addEventListener(
             );
 
             return;
+
         }
 
         let stock =
@@ -2133,6 +2440,7 @@ el.productForm.addEventListener(
                 stock < 0
             )
         ) {
+
             setMessage(
                 el.productFormMessage,
                 "Stock quantity must be a whole number of zero or more.",
@@ -2140,12 +2448,14 @@ el.productForm.addEventListener(
             );
 
             return;
+
         }
 
         if (
             !Number.isInteger(lowThreshold) ||
             lowThreshold < 0
         ) {
+
             setMessage(
                 el.productFormMessage,
                 "Low-stock threshold must be a whole number of zero or more.",
@@ -2153,12 +2463,15 @@ el.productForm.addEventListener(
             );
 
             return;
+
         }
 
         if (file) {
+
             const issue = validateImage(file);
 
             if (issue) {
+
                 setMessage(
                     el.imageUploadStatus,
                     issue,
@@ -2166,7 +2479,9 @@ el.productForm.addEventListener(
                 );
 
                 return;
+
             }
+
         }
 
         savingProduct = true;
@@ -2175,8 +2490,8 @@ el.productForm.addEventListener(
             el.saveProductButton,
             el.cancelProductButton,
             el.cancelProductButtonBottom
-        ].forEach(b => {
-            b.disabled = true;
+        ].forEach(button => {
+            button.disabled = true;
         });
 
         el.saveProductButton.textContent =
@@ -2185,18 +2500,23 @@ el.productForm.addEventListener(
                 : "Saving...";
 
         try {
-            let image = existing?.image || "";
+
+            let image =
+                existing?.image || "";
 
             if (file) {
+
                 setMessage(
                     el.imageUploadStatus,
                     "Uploading image to Cloudinary..."
                 );
 
                 image = await uploadImage(file);
+
             }
 
             const data = {
+
                 name,
 
                 model:
@@ -2205,11 +2525,14 @@ el.productForm.addEventListener(
                 brand:
                     el.productBrand.value.trim(),
 
-                categoryId: category.id,
+                categoryId:
+                    category.id,
 
-                categoryName: category.name,
+                categoryName:
+                    category.name,
 
-                category: category.name,
+                category:
+                    category.name,
 
                 subcategory:
                     el.productSubcategory.value,
@@ -2255,27 +2578,30 @@ el.productForm.addEventListener(
                     el.productIsActive.checked,
 
                 // SAVE NEW ARRIVAL STATUS
+
                 isNewArrival:
-                    el.productIsNewArrival
-                        ? el.productIsNewArrival.checked
-                        : (existing?.isNewArrival === true),
+                    el.productIsNewArrival.checked,
 
-                lowStockThreshold: lowThreshold,
+                lowStockThreshold:
+                    lowThreshold,
 
-                updatedAt: serverTimestamp()
+                updatedAt:
+                    serverTimestamp()
+
             };
 
             if (stock !== null) {
+
                 data.stockQuantity = stock;
 
-            } else if (
-                stockRaw !== "" ||
-                existing
-            ) {
+            } else {
+
                 data.stockQuantity = null;
+
             }
 
             if (productId) {
+
                 await updateDoc(
                     doc(db, "products", productId),
                     data
@@ -2286,7 +2612,9 @@ el.productForm.addEventListener(
                 );
 
             } else {
-                data.createdAt = serverTimestamp();
+
+                data.createdAt =
+                    serverTimestamp();
 
                 await addDoc(
                     collection(db, "products"),
@@ -2296,13 +2624,17 @@ el.productForm.addEventListener(
                 toast(
                     "Product added successfully."
                 );
+
             }
 
-            closeProductForm();
+            // FORCE CLOSE AFTER SUCCESSFUL SAVE
+
+            closeProductForm(true);
 
             await loadProducts();
 
         } catch (error) {
+
             console.error(
                 "Product save failed:",
                 error
@@ -2320,99 +2652,128 @@ el.productForm.addEventListener(
             );
 
         } finally {
+
             savingProduct = false;
 
             [
                 el.saveProductButton,
                 el.cancelProductButton,
                 el.cancelProductButtonBottom
-            ].forEach(b => {
-                b.disabled = false;
+            ].forEach(button => {
+                button.disabled = false;
             });
 
             el.saveProductButton.textContent =
                 el.editingProductId.value
                     ? "Update product"
                     : "Save product";
+
         }
+
     }
 );
 
 
 /* =========================================================
-   21. SINGLE PRODUCT ACTIONS
+   23. SINGLE PRODUCT ACTIONS
 ========================================================= */
 
 el.productList.addEventListener(
     "click",
     async event => {
+
         const button = event.target.closest("button");
 
-        if (!button) return;
+        if (!button || button.disabled) return;
 
         const edit = button.dataset.edit;
-
         const toggle = button.dataset.toggle;
-
         const del = button.dataset.delete;
 
+        // EDIT PRODUCT
+
         if (edit) {
-            const p = products.find(
-                x => x.id === edit
+
+            const product = products.find(
+                item => item.id === edit
             );
 
-            if (p) openProductForm(p);
+            if (product) {
+                openProductForm(product);
+            }
 
             return;
+
         }
 
+        // ACTIVATE / DEACTIVATE
+
         if (toggle) {
-            const p = products.find(
-                x => x.id === toggle
+
+            const product = products.find(
+                item => item.id === toggle
             );
 
-            if (!p) return;
+            if (!product) return;
 
             button.disabled = true;
 
             try {
+
+                const newStatus =
+                    !product.isActive;
+
                 await updateDoc(
                     doc(db, "products", toggle),
                     {
-                        isActive: !p.isActive,
-
+                        isActive: newStatus,
                         updatedAt: serverTimestamp()
                     }
                 );
 
                 toast(
-                    p.isActive
-                        ? "Product deactivated."
-                        : "Product activated."
+                    newStatus
+                        ? "Product activated successfully."
+                        : "Product deactivated successfully."
                 );
 
                 await loadProducts();
 
             } catch (error) {
+
+                console.error(
+                    "Product status update failed:",
+                    error
+                );
+
                 toast(
                     errorMessage(error),
                     "error"
                 );
+
+            } finally {
+
+                button.disabled = false;
+
             }
 
             return;
+
         }
 
+        // DELETE PRODUCT
+
         if (del) {
-            const p = products.find(
-                x => x.id === del
+
+            const product = products.find(
+                item => item.id === del
             );
 
-            if (!p) return;
+            if (!product) return;
 
             if (
                 !confirm(
-                    `Permanently delete "${p.name}"? This cannot be undone.`
+                    `Permanently delete "${product.name}"?\n\nThis action cannot be undone.`
                 )
             ) {
                 return;
@@ -2421,32 +2782,66 @@ el.productList.addEventListener(
             button.disabled = true;
 
             try {
+
                 await deleteDoc(
                     doc(db, "products", del)
                 );
 
                 selectedProductIds.delete(del);
 
-                toast("Product deleted.");
+                toast(
+                    "Product deleted successfully."
+                );
 
                 await loadProducts();
 
             } catch (error) {
+
+                console.error(
+                    "Product deletion failed:",
+                    error
+                );
+
                 toast(
                     errorMessage(error),
                     "error"
                 );
+
+            } finally {
+
+                button.disabled = false;
+
             }
+
         }
+
     }
 );
 
 
 /* =========================================================
-   22. BULK PRODUCT ACTIONS
+   24. BULK PRODUCT ACTIONS
 ========================================================= */
 
+function setBulkDisabled(disabled) {
+
+    [
+        el.bulkActivateButton,
+        el.bulkDeactivateButton,
+        el.bulkDeleteButton
+    ].forEach(button => {
+
+        button.disabled =
+            disabled ||
+            !selectedProductIds.size;
+
+    });
+
+}
+
+
 async function bulkUpdate(active) {
+
     if (
         !currentAdmin ||
         !selectedProductIds.size
@@ -2469,17 +2864,19 @@ async function bulkUpdate(active) {
     let failed = 0;
 
     for (const id of ids) {
+
         try {
+
             await updateDoc(
                 doc(db, "products", id),
                 {
                     isActive: active,
-
                     updatedAt: serverTimestamp()
                 }
             );
 
         } catch (error) {
+
             failed++;
 
             console.error(
@@ -2487,7 +2884,9 @@ async function bulkUpdate(active) {
                 id,
                 error
             );
+
         }
+
     }
 
     selectedProductIds.clear();
@@ -2502,19 +2901,7 @@ async function bulkUpdate(active) {
             : `${ids.length} product(s) updated.`,
         failed ? "error" : "success"
     );
-}
 
-
-function setBulkDisabled(disabled) {
-    [
-        el.bulkActivateButton,
-        el.bulkDeactivateButton,
-        el.bulkDeleteButton
-    ].forEach(b => {
-        b.disabled =
-            disabled ||
-            !selectedProductIds.size;
-    });
 }
 
 
@@ -2533,6 +2920,7 @@ el.bulkDeactivateButton.addEventListener(
 el.bulkDeleteButton.addEventListener(
     "click",
     async () => {
+
         if (
             !currentAdmin ||
             !selectedProductIds.size
@@ -2555,12 +2943,15 @@ el.bulkDeleteButton.addEventListener(
         let failed = 0;
 
         for (const id of ids) {
+
             try {
+
                 await deleteDoc(
                     doc(db, "products", id)
                 );
 
             } catch (error) {
+
                 failed++;
 
                 console.error(
@@ -2568,7 +2959,9 @@ el.bulkDeleteButton.addEventListener(
                     id,
                     error
                 );
+
             }
+
         }
 
         selectedProductIds.clear();
@@ -2583,15 +2976,17 @@ el.bulkDeleteButton.addEventListener(
                 : `${ids.length} product(s) deleted.`,
             failed ? "error" : "success"
         );
+
     }
 );
 
 
 /* =========================================================
-   23. CATEGORY FORM
+   25. CATEGORY FORM
 ========================================================= */
 
 function openCategoryForm(category = null) {
+
     el.categoryForm.reset();
 
     setMessage(
@@ -2603,6 +2998,7 @@ function openCategoryForm(category = null) {
         category?.id || "";
 
     if (category) {
+
         el.categoryFormTitle.textContent =
             "Edit category";
 
@@ -2622,6 +3018,7 @@ function openCategoryForm(category = null) {
             "Update category";
 
     } else {
+
         el.categoryFormTitle.textContent =
             "Add category";
 
@@ -2629,6 +3026,7 @@ function openCategoryForm(category = null) {
 
         el.saveCategoryButton.textContent =
             "Save category";
+
     }
 
     el.categoryFormPanel.hidden = false;
@@ -2637,11 +3035,13 @@ function openCategoryForm(category = null) {
         behavior: "smooth",
         block: "start"
     });
+
 }
 
 
-function closeCategoryForm() {
-    if (savingCategory) return;
+function closeCategoryForm(force = false) {
+
+    if (savingCategory && !force) return;
 
     el.categoryFormPanel.hidden = true;
 
@@ -2659,16 +3059,38 @@ function closeCategoryForm() {
 
     el.saveCategoryButton.textContent =
         "Save category";
+
 }
 
 
+el.showCategoryFormButton.addEventListener(
+    "click",
+    () => openCategoryForm()
+);
+
+
+el.cancelCategoryButton.addEventListener(
+    "click",
+    () => closeCategoryForm()
+);
+
+
+el.cancelCategoryButtonBottom.addEventListener(
+    "click",
+    () => closeCategoryForm()
+);
+
+
 /* =========================================================
-   24. CATEGORY DISPLAY
+   26. CATEGORY DISPLAY
 ========================================================= */
 
 function renderCategories() {
+
     if (!categories.length) {
+
         el.categoryList.innerHTML = `
+
             <div class="empty-state category-empty">
 
                 <h3>No categories created yet</h3>
@@ -2688,33 +3110,43 @@ function renderCategories() {
                 </p>
 
             </div>
+
         `;
 
         return;
+
     }
 
     el.categoryList.innerHTML =
-        categories.map(c => {
-            const count = products.filter(p =>
-                p.categoryId === c.id ||
+        categories.map(category => {
+
+            const count = products.filter(product =>
+
+                product.categoryId === category.id ||
+
                 (
-                    !p.categoryId &&
-                    String(p.categoryName).toLowerCase() ===
-                    c.name.toLowerCase()
+                    !product.categoryId &&
+                    String(product.categoryName).toLowerCase() ===
+                    category.name.toLowerCase()
                 )
+
             ).length;
 
             return `
+
                 <article class="category-card">
 
                     <div class="category-card-main">
 
                         <div>
-                            <h3>${escapeHTML(c.name)}</h3>
+
+                            <h3>
+                                ${escapeHTML(category.name)}
+                            </h3>
 
                             <p>
                                 ${escapeHTML(
-                                    c.description ||
+                                    category.description ||
                                     "No description added."
                                 )}
                             </p>
@@ -2722,12 +3154,13 @@ function renderCategories() {
                             <small>
                                 ${count} assigned product(s)
                                 ·
-                                ${c.subcategories.length} subcategory(s)
+                                ${category.subcategories.length} subcategory(s)
                             </small>
+
                         </div>
 
-                        <span class="status-pill ${c.isActive ? "" : "inactive"}">
-                            ${c.isActive ? "Active" : "Inactive"}
+                        <span class="status-pill ${category.isActive ? "" : "inactive"}">
+                            ${category.isActive ? "Active" : "Inactive"}
                         </span>
 
                     </div>
@@ -2735,9 +3168,9 @@ function renderCategories() {
                     <div class="subcategory-chips">
 
                         ${
-                            c.subcategories.length
-                                ? c.subcategories.map(s =>
-                                    `<span>${escapeHTML(s)}</span>`
+                            category.subcategories.length
+                                ? category.subcategories.map(subcategory =>
+                                    `<span>${escapeHTML(subcategory)}</span>`
                                 ).join("")
                                 : "<small>No subcategories</small>"
                         }
@@ -2748,67 +3181,44 @@ function renderCategories() {
 
                         <button
                             type="button"
-                            data-category-edit="${escapeHTML(c.id)}"
+                            data-category-edit="${escapeHTML(category.id)}"
                         >Edit</button>
 
                         <button
                             type="button"
-                            data-category-toggle="${escapeHTML(c.id)}"
+                            data-category-toggle="${escapeHTML(category.id)}"
                         >
-                            ${c.isActive ? "Deactivate" : "Activate"}
+                            ${category.isActive ? "Deactivate" : "Activate"}
                         </button>
 
                         <button
                             type="button"
                             class="delete-button"
-                            data-category-delete="${escapeHTML(c.id)}"
+                            data-category-delete="${escapeHTML(category.id)}"
                         >Delete</button>
 
                     </div>
 
                 </article>
+
             `;
+
         }).join("");
+
 }
 
 
 /* =========================================================
-   25. CATEGORY BUTTON EVENTS
-========================================================= */
-
-el.showCategoryFormButton.addEventListener(
-    "click",
-    () => openCategoryForm()
-);
-
-
-el.cancelCategoryButton.addEventListener(
-    "click",
-    closeCategoryForm
-);
-
-
-el.cancelCategoryButtonBottom.addEventListener(
-    "click",
-    closeCategoryForm
-);
-
-
-/* =========================================================
-   26. SAVE AND UPDATE CATEGORIES
+   27. SAVE AND UPDATE CATEGORIES
 ========================================================= */
 
 el.categoryForm.addEventListener(
     "submit",
     async event => {
+
         event.preventDefault();
 
-        if (
-            !currentAdmin ||
-            savingCategory
-        ) {
-            return;
-        }
+        if (!currentAdmin || savingCategory) return;
 
         const name =
             el.categoryName.value.trim();
@@ -2820,7 +3230,7 @@ el.categoryForm.addEventListener(
             ...new Set(
                 el.categorySubcategories.value
                     .split(/\r?\n/)
-                    .map(s => s.trim())
+                    .map(value => value.trim())
                     .filter(Boolean)
             )
         ];
@@ -2829,6 +3239,7 @@ el.categoryForm.addEventListener(
             el.editingCategoryId.value;
 
         if (!name) {
+
             setMessage(
                 el.categoryFormMessage,
                 "Enter a category name.",
@@ -2836,16 +3247,18 @@ el.categoryForm.addEventListener(
             );
 
             return;
+
         }
 
         const duplicate = categories.find(
-            c =>
-                c.name.toLowerCase() ===
+            category =>
+                category.name.toLowerCase() ===
                 name.toLowerCase() &&
-                c.id !== id
+                category.id !== id
         );
 
         if (duplicate) {
+
             setMessage(
                 el.categoryFormMessage,
                 "A category with this name already exists.",
@@ -2853,6 +3266,7 @@ el.categoryForm.addEventListener(
             );
 
             return;
+
         }
 
         savingCategory = true;
@@ -2860,7 +3274,9 @@ el.categoryForm.addEventListener(
         el.saveCategoryButton.disabled = true;
 
         try {
+
             const data = {
+
                 name,
 
                 description,
@@ -2870,25 +3286,33 @@ el.categoryForm.addEventListener(
                 isActive:
                     el.categoryIsActive.checked,
 
-                updatedAt: serverTimestamp()
+                updatedAt:
+                    serverTimestamp()
+
             };
 
             if (id) {
+
                 await updateDoc(
                     doc(db, "categories", id),
                     data
                 );
 
             } else {
-                data.createdAt = serverTimestamp();
+
+                data.createdAt =
+                    serverTimestamp();
 
                 await addDoc(
                     collection(db, "categories"),
                     data
                 );
+
             }
 
-            closeCategoryForm();
+            // FORCE CLOSE AFTER SUCCESSFUL SAVE
+
+            closeCategoryForm(true);
 
             await loadCategories();
 
@@ -2901,6 +3325,7 @@ el.categoryForm.addEventListener(
             );
 
         } catch (error) {
+
             console.error(
                 "Category save error:",
                 error
@@ -2918,56 +3343,66 @@ el.categoryForm.addEventListener(
             );
 
         } finally {
+
             savingCategory = false;
 
             el.saveCategoryButton.disabled = false;
+
         }
+
     }
 );
 
 
 /* =========================================================
-   27. CATEGORY EDIT, ACTIVATE, DEACTIVATE, DELETE
+   28. CATEGORY EDIT, ACTIVATE, DEACTIVATE, DELETE
 ========================================================= */
 
 el.categoryList.addEventListener(
     "click",
     async event => {
-        const b = event.target.closest("button");
 
-        if (!b) return;
+        const button = event.target.closest("button");
 
-        const edit = b.dataset.categoryEdit;
+        if (!button || button.disabled) return;
 
-        const toggle = b.dataset.categoryToggle;
-
-        const del = b.dataset.categoryDelete;
+        const edit = button.dataset.categoryEdit;
+        const toggle = button.dataset.categoryToggle;
+        const del = button.dataset.categoryDelete;
 
         if (edit) {
-            const c = categories.find(
-                x => x.id === edit
+
+            const category = categories.find(
+                item => item.id === edit
             );
 
-            if (c) openCategoryForm(c);
+            if (category) {
+                openCategoryForm(category);
+            }
 
             return;
+
         }
 
         if (toggle) {
-            const c = categories.find(
-                x => x.id === toggle
+
+            const category = categories.find(
+                item => item.id === toggle
             );
 
-            if (!c) return;
+            if (!category) return;
 
-            b.disabled = true;
+            button.disabled = true;
 
             try {
+
+                const newStatus =
+                    !category.isActive;
+
                 await updateDoc(
                     doc(db, "categories", toggle),
                     {
-                        isActive: !c.isActive,
-
+                        isActive: newStatus,
                         updatedAt: serverTimestamp()
                     }
                 );
@@ -2975,57 +3410,76 @@ el.categoryList.addEventListener(
                 await loadCategories();
 
                 toast(
-                    c.isActive
-                        ? "Category deactivated."
-                        : "Category activated."
+                    newStatus
+                        ? "Category activated."
+                        : "Category deactivated."
                 );
 
             } catch (error) {
+
+                console.error(
+                    "Category status update failed:",
+                    error
+                );
+
                 toast(
                     errorMessage(error),
                     "error"
                 );
+
+            } finally {
+
+                button.disabled = false;
+
             }
 
             return;
+
         }
 
         if (del) {
-            const c = categories.find(
-                x => x.id === del
+
+            const category = categories.find(
+                item => item.id === del
             );
 
-            if (!c) return;
+            if (!category) return;
 
-            const assigned = products.filter(p =>
-                p.categoryId === c.id ||
+            const assigned = products.filter(product =>
+
+                product.categoryId === category.id ||
+
                 (
-                    !p.categoryId &&
-                    String(p.categoryName).toLowerCase() ===
-                    c.name.toLowerCase()
+                    !product.categoryId &&
+                    String(product.categoryName).toLowerCase() ===
+                    category.name.toLowerCase()
                 )
+
             ).length;
 
             if (assigned) {
+
                 toast(
                     `Cannot delete: ${assigned} product(s) are assigned. Deactivate the category instead or reassign those products.`,
                     "error"
                 );
 
                 return;
+
             }
 
             if (
                 !confirm(
-                    `Delete category "${c.name}"? This cannot be undone.`
+                    `Delete category "${category.name}"? This cannot be undone.`
                 )
             ) {
                 return;
             }
 
-            b.disabled = true;
+            button.disabled = true;
 
             try {
+
                 await deleteDoc(
                     doc(db, "categories", del)
                 );
@@ -3035,36 +3489,55 @@ el.categoryList.addEventListener(
                 toast("Category deleted.");
 
             } catch (error) {
+
+                console.error(
+                    "Category deletion failed:",
+                    error
+                );
+
                 toast(
                     errorMessage(error),
                     "error"
                 );
+
+            } finally {
+
+                button.disabled = false;
+
             }
+
         }
+
     }
 );
 
 
 /* =========================================================
-   28. CSV EXPORT
+   29. CSV EXPORT
 ========================================================= */
 
 function csvCell(value) {
+
     return `"${String(value ?? "").replace(/"/g, '""')}"`;
+
 }
 
 
 function exportCSV() {
+
     if (!products.length) {
+
         toast(
             "There are no products to export.",
             "error"
         );
 
         return;
+
     }
 
     const headers = [
+
         "Product ID",
         "Product Name",
         "Category",
@@ -3088,32 +3561,35 @@ function exportCSV() {
         "New Arrival",
         "Image URL",
         "Description"
+
     ];
 
-    const rows = products.map(p => [
-        p.id,
-        p.name,
-        p.categoryName,
-        p.subcategory,
-        p.brand,
-        p.model,
-        p.condition,
-        p.storage,
-        p.price,
-        p.availability,
-        p.battery,
-        p.warranty,
-        p.size,
-        p.colour,
-        p.material,
-        p.platform,
-        p.specifications,
-        quantity(p) ?? "",
-        threshold(p),
-        p.isActive ? "Yes" : "No",
-        p.isNewArrival ? "Yes" : "No",
-        p.image,
-        p.description
+    const rows = products.map(product => [
+
+        product.id,
+        product.name,
+        product.categoryName,
+        product.subcategory,
+        product.brand,
+        product.model,
+        product.condition,
+        product.storage,
+        product.price,
+        product.availability,
+        product.battery,
+        product.warranty,
+        product.size,
+        product.colour,
+        product.material,
+        product.platform,
+        product.specifications,
+        quantity(product) ?? "",
+        threshold(product),
+        product.isActive ? "Yes" : "No",
+        product.isNewArrival ? "Yes" : "No",
+        product.image,
+        product.description
+
     ]);
 
     const csv = [
@@ -3132,18 +3608,18 @@ function exportCSV() {
 
     const url = URL.createObjectURL(blob);
 
-    const a = document.createElement("a");
+    const anchor = document.createElement("a");
 
-    a.href = url;
+    anchor.href = url;
 
-    a.download =
+    anchor.download =
         `mr-sly-products-${new Date().toISOString().slice(0, 10)}.csv`;
 
-    document.body.appendChild(a);
+    document.body.appendChild(anchor);
 
-    a.click();
+    anchor.click();
 
-    a.remove();
+    anchor.remove();
 
     setTimeout(
         () => URL.revokeObjectURL(url),
@@ -3151,6 +3627,7 @@ function exportCSV() {
     );
 
     toast("Product CSV exported.");
+
 }
 
 
@@ -3161,28 +3638,37 @@ el.exportProductsButton.addEventListener(
 
 
 /* =========================================================
-   28A. FLASH SALES MANAGEMENT
+   30. FLASH SALES HELPERS
 ========================================================= */
 
 function flashSaleProductById(productId) {
-    return products.find(p => p.id === productId) || null;
+
+    return products.find(
+        product => product.id === productId
+    ) || null;
+
 }
 
 
 function eligibleFlashSaleProducts() {
-    return products.filter(p => {
-        const stock = quantity(p);
 
-        return p.isActive === true &&
-            Number.isFinite(p.price) &&
-            p.price > 0 &&
-            p.availability !== "Out of Stock" &&
+    return products.filter(product => {
+
+        const stock = quantity(product);
+
+        return product.isActive === true &&
+            Number.isFinite(product.price) &&
+            product.price > 0 &&
+            product.availability !== "Out of Stock" &&
             stock !== 0;
+
     });
+
 }
 
 
 function flashSaleDate(value) {
+
     if (!value) return null;
 
     if (typeof value.toDate === "function") {
@@ -3198,10 +3684,12 @@ function flashSaleDate(value) {
     return Number.isNaN(date.getTime())
         ? null
         : date;
+
 }
 
 
 function formatFlashSaleDate(value) {
+
     const date = flashSaleDate(value);
 
     if (!date) return "Not set";
@@ -3213,57 +3701,73 @@ function formatFlashSaleDate(value) {
         hour: "numeric",
         minute: "2-digit"
     }).format(date);
+
 }
 
 
 function toDateTimeLocal(value) {
+
     const date = flashSaleDate(value);
 
     if (!date) return "";
 
     const local = new Date(
-        date.getTime() - date.getTimezoneOffset() * 60000
+        date.getTime() -
+        date.getTimezoneOffset() * 60000
     );
 
     return local.toISOString().slice(0, 16);
+
 }
 
 
 function flashSaleStatus(sale) {
+
     if (sale.isActive === false) {
+
         return {
             label: "Paused",
             className: "paused"
         };
+
     }
 
     const now = Date.now();
 
-    const start = flashSaleDate(sale.startAt)?.getTime() || 0;
-    const end = flashSaleDate(sale.endAt)?.getTime() || 0;
+    const start =
+        flashSaleDate(sale.startAt)?.getTime() || 0;
+
+    const end =
+        flashSaleDate(sale.endAt)?.getTime() || 0;
 
     if (now < start) {
+
         return {
             label: "Scheduled",
             className: "scheduled"
         };
+
     }
 
     if (now >= end) {
+
         return {
             label: "Expired",
             className: "expired"
         };
+
     }
 
     return {
         label: "Live",
         className: "live"
     };
+
 }
 
 
 function flashSaleDiscountPercentage(original, discounted) {
+
     const oldPrice = Number(original);
     const newPrice = Number(discounted);
 
@@ -3278,20 +3782,29 @@ function flashSaleDiscountPercentage(original, discounted) {
     return Math.round(
         ((oldPrice - newPrice) / oldPrice) * 100
     );
+
 }
 
 
+/* =========================================================
+   31. FLASH SALES PRODUCT DROPDOWN
+========================================================= */
+
 function updateFlashSaleProductOptions(selectedId = "") {
+
     const available = eligibleFlashSaleProducts();
 
     const currentSale = flashSales.find(
-        s => s.id === el.editingFlashSaleId.value
+        sale => sale.id === el.editingFlashSaleId.value
     );
 
     if (
         currentSale &&
-        !available.some(p => p.id === currentSale.productId)
+        !available.some(
+            product => product.id === currentSale.productId
+        )
     ) {
+
         const existingProduct = flashSaleProductById(
             currentSale.productId
         );
@@ -3299,13 +3812,14 @@ function updateFlashSaleProductOptions(selectedId = "") {
         if (existingProduct) {
             available.push(existingProduct);
         }
+
     }
 
     el.flashSaleProduct.innerHTML =
         `<option value="">Select a product</option>` +
-        available.map(p => `
-            <option value="${escapeHTML(p.id)}">
-                ${escapeHTML(p.name)} — ${formatMoney(p.price)}
+        available.map(product => `
+            <option value="${escapeHTML(product.id)}">
+                ${escapeHTML(product.name)} — ${formatMoney(product.price)}
             </option>
         `).join("");
 
@@ -3315,14 +3829,18 @@ function updateFlashSaleProductOptions(selectedId = "") {
             option => option.value === selectedId
         )
     ) {
+
         el.flashSaleProduct.value = selectedId;
+
     }
 
     updateFlashSaleOriginalPrice();
+
 }
 
 
 function updateFlashSaleOriginalPrice() {
+
     const product = flashSaleProductById(
         el.flashSaleProduct.value
     );
@@ -3330,10 +3848,16 @@ function updateFlashSaleOriginalPrice() {
     el.flashSaleOriginalPrice.value = product
         ? formatMoney(product.price)
         : "";
+
 }
 
 
+/* =========================================================
+   32. LOAD FLASH SALES
+========================================================= */
+
 async function loadFlashSales() {
+
     if (!currentAdmin || loadingFlashSales) return;
 
     loadingFlashSales = true;
@@ -3342,30 +3866,54 @@ async function loadFlashSales() {
         '<p class="empty-state">Loading flash sales...</p>';
 
     try {
-        const snap = await getDocs(
+
+        const snapshot = await getDocs(
             collection(db, "flash_sales")
         );
 
-        flashSales = snap.docs.map(d => {
-            const data = d.data();
+        flashSales = snapshot.docs.map(document => {
+
+            const data = document.data();
 
             return {
-                id: d.id,
-                productId: String(data.productId || ""),
-                discountedPrice: Number(data.discountedPrice) || 0,
-                startAt: data.startAt || null,
-                endAt: data.endAt || null,
-                isActive: data.isActive !== false,
-                createdAt: data.createdAt || null,
-                updatedAt: data.updatedAt || null
+
+                id: document.id,
+
+                productId:
+                    String(data.productId || ""),
+
+                discountedPrice:
+                    Number(data.discountedPrice) || 0,
+
+                startAt:
+                    data.startAt || null,
+
+                endAt:
+                    data.endAt || null,
+
+                isActive:
+                    data.isActive !== false,
+
+                createdAt:
+                    data.createdAt || null,
+
+                updatedAt:
+                    data.updatedAt || null
+
             };
+
         });
 
         flashSales.sort((a, b) => {
-            const aStart = flashSaleDate(a.startAt)?.getTime() || 0;
-            const bStart = flashSaleDate(b.startAt)?.getTime() || 0;
+
+            const aStart =
+                flashSaleDate(a.startAt)?.getTime() || 0;
+
+            const bStart =
+                flashSaleDate(b.startAt)?.getTime() || 0;
 
             return bStart - aStart;
+
         });
 
         updateFlashSaleProductOptions();
@@ -3373,7 +3921,11 @@ async function loadFlashSales() {
         renderFlashSales();
 
     } catch (error) {
-        console.error("Flash Sales loading error:", error);
+
+        console.error(
+            "Flash Sales loading error:",
+            error
+        );
 
         el.flashSalesList.innerHTML = `
             <p class="empty-state">
@@ -3382,181 +3934,242 @@ async function loadFlashSales() {
             </p>
         `;
 
-        toast(errorMessage(error), "error");
+        toast(
+            errorMessage(error),
+            "error"
+        );
 
     } finally {
+
         loadingFlashSales = false;
+
     }
+
 }
 
 
+/* =========================================================
+   33. FLASH SALES DISPLAY
+========================================================= */
+
 function renderFlashSales() {
+
     const now = Date.now();
 
-    const live = flashSales.filter(s => {
-        const start = flashSaleDate(s.startAt)?.getTime() || 0;
-        const end = flashSaleDate(s.endAt)?.getTime() || 0;
+    const live = flashSales.filter(sale => {
 
-        return s.isActive &&
+        const start =
+            flashSaleDate(sale.startAt)?.getTime() || 0;
+
+        const end =
+            flashSaleDate(sale.endAt)?.getTime() || 0;
+
+        return sale.isActive &&
             start <= now &&
             end > now;
+
     });
 
-    const scheduled = flashSales.filter(s => {
-        const start = flashSaleDate(s.startAt)?.getTime() || 0;
+    const scheduled = flashSales.filter(sale => {
 
-        return s.isActive && start > now;
+        const start =
+            flashSaleDate(sale.startAt)?.getTime() || 0;
+
+        return sale.isActive && start > now;
+
     });
 
-    el.totalFlashSales.textContent = flashSales.length;
-    el.liveFlashSales.textContent = live.length;
-    el.scheduledFlashSales.textContent = scheduled.length;
+    el.totalFlashSales.textContent =
+        flashSales.length;
+
+    el.liveFlashSales.textContent =
+        live.length;
+
+    el.scheduledFlashSales.textContent =
+        scheduled.length;
 
     if (!flashSales.length) {
+
         el.flashSalesList.innerHTML = `
+
             <div class="flash-sale-empty">
+
                 <h3>No flash sales yet</h3>
+
                 <p>
                     Create your first promotion to offer customers
                     special discounted prices.
                 </p>
+
             </div>
+
         `;
 
         return;
+
     }
 
-    el.flashSalesList.innerHTML = flashSales.map(sale => {
-        const product = flashSaleProductById(sale.productId);
-        const status = flashSaleStatus(sale);
+    el.flashSalesList.innerHTML =
+        flashSales.map(sale => {
 
-        const originalPrice = product?.price || 0;
-        const discountedPrice = sale.discountedPrice;
+            const product =
+                flashSaleProductById(sale.productId);
 
-        const discount = flashSaleDiscountPercentage(
-            originalPrice,
-            discountedPrice
-        );
+            const status =
+                flashSaleStatus(sale);
 
-        const image = safeImageURL(product?.image || "");
+            const originalPrice =
+                product?.price || 0;
 
-        return `
-            <article class="flash-sale-card">
+            const discountedPrice =
+                sale.discountedPrice;
 
-                ${
-                    image
-                        ? `<img
-                            class="flash-sale-image"
-                            src="${escapeHTML(image)}"
-                            alt="${escapeHTML(product?.name || "Product")}"
-                        >`
-                        : `<div class="flash-sale-image product-image-placeholder">
-                            IMG
-                        </div>`
-                }
+            const discount =
+                flashSaleDiscountPercentage(
+                    originalPrice,
+                    discountedPrice
+                );
 
-                <div class="flash-sale-info">
+            const image =
+                safeImageURL(product?.image || "");
 
-                    <h3>
-                        ${escapeHTML(product?.name || "Product no longer available")}
-                    </h3>
+            return `
 
-                    <small>
-                        ${
-                            product
-                                ? escapeHTML(product.categoryName)
-                                : "The original product has been deleted"
-                        }
-                    </small>
+                <article class="flash-sale-card">
 
-                    <div class="flash-sale-prices">
+                    ${
+                        image
+                            ? `<img
+                                class="flash-sale-image"
+                                src="${escapeHTML(image)}"
+                                alt="${escapeHTML(product?.name || "Product")}"
+                            >`
+                            : `<div class="flash-sale-image product-image-placeholder">
+                                IMG
+                            </div>`
+                    }
 
-                        <span class="flash-sale-original">
-                            ${formatMoney(originalPrice)}
-                        </span>
+                    <div class="flash-sale-info">
 
-                        <span class="flash-sale-discounted">
-                            ${formatMoney(discountedPrice)}
-                        </span>
+                        <h3>
+                            ${escapeHTML(
+                                product?.name ||
+                                "Product no longer available"
+                            )}
+                        </h3>
 
-                        <span class="flash-sale-discount">
-                            ${discount}% OFF
-                        </span>
+                        <small>
+                            ${
+                                product
+                                    ? escapeHTML(product.categoryName)
+                                    : "The original product has been deleted"
+                            }
+                        </small>
+
+                        <div class="flash-sale-prices">
+
+                            <span class="flash-sale-original">
+                                ${formatMoney(originalPrice)}
+                            </span>
+
+                            <span class="flash-sale-discounted">
+                                ${formatMoney(discountedPrice)}
+                            </span>
+
+                            <span class="flash-sale-discount">
+                                ${discount}% OFF
+                            </span>
+
+                        </div>
+
+                        <div class="flash-sale-dates">
+
+                            <span>
+                                Starts:
+                                ${escapeHTML(formatFlashSaleDate(sale.startAt))}
+                            </span>
+
+                            <span>
+                                Ends:
+                                ${escapeHTML(formatFlashSaleDate(sale.endAt))}
+                            </span>
+
+                        </div>
 
                     </div>
 
-                    <div class="flash-sale-dates">
+                    <div class="flash-sale-actions">
 
-                        <span>
-                            Starts: ${escapeHTML(formatFlashSaleDate(sale.startAt))}
+                        <span class="flash-sale-status ${status.className}">
+                            ${status.label}
                         </span>
 
-                        <span>
-                            Ends: ${escapeHTML(formatFlashSaleDate(sale.endAt))}
-                        </span>
+                        <button
+                            type="button"
+                            data-flash-edit="${escapeHTML(sale.id)}"
+                            ${!product ? "disabled" : ""}
+                        >
+                            Edit
+                        </button>
+
+                        <button
+                            type="button"
+                            data-flash-toggle="${escapeHTML(sale.id)}"
+                        >
+                            ${sale.isActive ? "Pause" : "Activate"}
+                        </button>
+
+                        <button
+                            type="button"
+                            class="delete-button"
+                            data-flash-delete="${escapeHTML(sale.id)}"
+                        >
+                            Delete
+                        </button>
 
                     </div>
 
-                </div>
+                </article>
 
-                <div class="flash-sale-actions">
+            `;
 
-                    <span class="flash-sale-status ${status.className}">
-                        ${status.label}
-                    </span>
+        }).join("");
 
-                    <button
-                        type="button"
-                        data-flash-edit="${escapeHTML(sale.id)}"
-                        ${!product ? "disabled" : ""}
-                    >
-                        Edit
-                    </button>
-
-                    <button
-                        type="button"
-                        data-flash-toggle="${escapeHTML(sale.id)}"
-                    >
-                        ${sale.isActive ? "Pause" : "Activate"}
-                    </button>
-
-                    <button
-                        type="button"
-                        class="delete-button"
-                        data-flash-delete="${escapeHTML(sale.id)}"
-                    >
-                        Delete
-                    </button>
-
-                </div>
-
-            </article>
-        `;
-    }).join("");
 }
 
 
+/* =========================================================
+   34. FLASH SALE FORM
+========================================================= */
+
 function openFlashSaleForm(sale = null) {
+
     if (savingFlashSale) return;
 
     el.flashSaleForm.reset();
 
-    setMessage(el.flashSaleFormMessage, "");
+    setMessage(
+        el.flashSaleFormMessage,
+        ""
+    );
 
-    el.editingFlashSaleId.value = sale?.id || "";
+    el.editingFlashSaleId.value =
+        sale?.id || "";
 
     updateFlashSaleProductOptions(
         sale?.productId || ""
     );
 
     if (sale) {
+
         el.flashSaleFormTitle.textContent =
             "Edit flash sale";
 
         el.saveFlashSaleButton.textContent =
             "Update flash sale";
 
-        el.flashSaleProduct.value = sale.productId;
+        el.flashSaleProduct.value =
+            sale.productId;
 
         updateFlashSaleOriginalPrice();
 
@@ -3573,6 +4186,7 @@ function openFlashSaleForm(sale = null) {
             sale.isActive;
 
     } else {
+
         el.flashSaleFormTitle.textContent =
             "Create flash sale";
 
@@ -3580,6 +4194,7 @@ function openFlashSaleForm(sale = null) {
             "Create flash sale";
 
         el.flashSaleActive.checked = true;
+
     }
 
     el.flashSaleFormPanel.hidden = false;
@@ -3588,11 +4203,13 @@ function openFlashSaleForm(sale = null) {
         behavior: "smooth",
         block: "start"
     });
+
 }
 
 
-function closeFlashSaleForm() {
-    if (savingFlashSale) return;
+function closeFlashSaleForm(force = false) {
+
+    if (savingFlashSale && !force) return;
 
     el.flashSaleFormPanel.hidden = true;
 
@@ -3606,15 +4223,30 @@ function closeFlashSaleForm() {
     el.saveFlashSaleButton.textContent =
         "Create flash sale";
 
-    setMessage(el.flashSaleFormMessage, "");
+    setMessage(
+        el.flashSaleFormMessage,
+        ""
+    );
+
 }
 
 
-function hasFlashSaleOverlap(productId, startAt, endAt, ignoredId = "") {
+/* =========================================================
+   35. FLASH SALE OVERLAP CHECK
+========================================================= */
+
+function hasFlashSaleOverlap(
+    productId,
+    startAt,
+    endAt,
+    ignoredId = ""
+) {
+
     const start = startAt.getTime();
     const end = endAt.getTime();
 
     return flashSales.some(sale => {
+
         if (
             sale.id === ignoredId ||
             sale.productId !== productId ||
@@ -3631,9 +4263,15 @@ function hasFlashSaleOverlap(productId, startAt, endAt, ignoredId = "") {
 
         return start < existingEnd &&
             end > existingStart;
+
     });
+
 }
 
+
+/* =========================================================
+   36. FLASH SALE BUTTON EVENTS
+========================================================= */
 
 el.addFlashSaleButton.addEventListener(
     "click",
@@ -3643,13 +4281,13 @@ el.addFlashSaleButton.addEventListener(
 
 el.closeFlashSaleForm.addEventListener(
     "click",
-    closeFlashSaleForm
+    () => closeFlashSaleForm()
 );
 
 
 el.cancelFlashSaleButton.addEventListener(
     "click",
-    closeFlashSaleForm
+    () => closeFlashSaleForm()
 );
 
 
@@ -3659,32 +4297,38 @@ el.flashSaleProduct.addEventListener(
 );
 
 
+/* =========================================================
+   37. SAVE AND UPDATE FLASH SALES
+========================================================= */
+
 el.flashSaleForm.addEventListener(
     "submit",
     async event => {
+
         event.preventDefault();
 
         if (!currentAdmin || savingFlashSale) return;
 
-        const productId = el.flashSaleProduct.value;
+        const productId =
+            el.flashSaleProduct.value;
 
-        const product = flashSaleProductById(productId);
+        const product =
+            flashSaleProductById(productId);
 
-        const discountedPrice = Number(
-            el.flashSaleDiscountedPrice.value
-        );
+        const discountedPrice =
+            Number(el.flashSaleDiscountedPrice.value);
 
-        const startAt = new Date(
-            el.flashSaleStart.value
-        );
+        const startAt =
+            new Date(el.flashSaleStart.value);
 
-        const endAt = new Date(
-            el.flashSaleEnd.value
-        );
+        const endAt =
+            new Date(el.flashSaleEnd.value);
 
-        const editingId = el.editingFlashSaleId.value;
+        const editingId =
+            el.editingFlashSaleId.value;
 
         if (!product || !product.isActive) {
+
             setMessage(
                 el.flashSaleFormMessage,
                 "Select an active product.",
@@ -3692,12 +4336,29 @@ el.flashSaleForm.addEventListener(
             );
 
             return;
+
+        }
+
+        if (
+            quantity(product) === 0 ||
+            product.availability === "Out of Stock"
+        ) {
+
+            setMessage(
+                el.flashSaleFormMessage,
+                "This product is out of stock and cannot be placed on Flash Sale.",
+                true
+            );
+
+            return;
+
         }
 
         if (
             !Number.isFinite(discountedPrice) ||
             discountedPrice <= 0
         ) {
+
             setMessage(
                 el.flashSaleFormMessage,
                 "Enter a valid discounted price greater than zero.",
@@ -3705,9 +4366,11 @@ el.flashSaleForm.addEventListener(
             );
 
             return;
+
         }
 
         if (discountedPrice >= product.price) {
+
             setMessage(
                 el.flashSaleFormMessage,
                 "The discounted price must be lower than the original product price.",
@@ -3715,6 +4378,7 @@ el.flashSaleForm.addEventListener(
             );
 
             return;
+
         }
 
         if (
@@ -3723,6 +4387,7 @@ el.flashSaleForm.addEventListener(
             Number.isNaN(startAt.getTime()) ||
             Number.isNaN(endAt.getTime())
         ) {
+
             setMessage(
                 el.flashSaleFormMessage,
                 "Enter valid start and end dates.",
@@ -3730,9 +4395,11 @@ el.flashSaleForm.addEventListener(
             );
 
             return;
+
         }
 
         if (endAt.getTime() <= startAt.getTime()) {
+
             setMessage(
                 el.flashSaleFormMessage,
                 "The end date and time must be later than the start date and time.",
@@ -3740,9 +4407,11 @@ el.flashSaleForm.addEventListener(
             );
 
             return;
+
         }
 
         if (
+            el.flashSaleActive.checked &&
             hasFlashSaleOverlap(
                 productId,
                 startAt,
@@ -3750,6 +4419,7 @@ el.flashSaleForm.addEventListener(
                 editingId
             )
         ) {
+
             setMessage(
                 el.flashSaleFormMessage,
                 "This product already has an active promotion during the selected period. Choose different dates.",
@@ -3757,6 +4427,7 @@ el.flashSaleForm.addEventListener(
             );
 
             return;
+
         }
 
         savingFlashSale = true;
@@ -3767,45 +4438,66 @@ el.flashSaleForm.addEventListener(
             "Saving promotion...";
 
         try {
+
             const data = {
+
                 productId,
 
                 discountedPrice,
 
-                startAt: Timestamp.fromDate(startAt),
+                startAt:
+                    Timestamp.fromDate(startAt),
 
-                endAt: Timestamp.fromDate(endAt),
+                endAt:
+                    Timestamp.fromDate(endAt),
 
-                isActive: el.flashSaleActive.checked,
+                isActive:
+                    el.flashSaleActive.checked,
 
-                updatedAt: serverTimestamp()
+                updatedAt:
+                    serverTimestamp()
+
             };
 
             if (editingId) {
+
                 await updateDoc(
                     doc(db, "flash_sales", editingId),
                     data
                 );
 
-                toast("Flash sale updated successfully.");
+                toast(
+                    "Flash sale updated successfully."
+                );
 
             } else {
-                data.createdAt = serverTimestamp();
+
+                data.createdAt =
+                    serverTimestamp();
 
                 await addDoc(
                     collection(db, "flash_sales"),
                     data
                 );
 
-                toast("Flash sale created successfully.");
+                toast(
+                    "Flash sale created successfully."
+                );
+
             }
 
-            closeFlashSaleForm();
+            // FORCE CLOSE AFTER SUCCESSFUL SAVE
+
+            closeFlashSaleForm(true);
 
             await loadFlashSales();
 
         } catch (error) {
-            console.error("Flash sale save error:", error);
+
+            console.error(
+                "Flash sale save error:",
+                error
+            );
 
             setMessage(
                 el.flashSaleFormMessage,
@@ -3813,9 +4505,13 @@ el.flashSaleForm.addEventListener(
                 true
             );
 
-            toast(errorMessage(error), "error");
+            toast(
+                errorMessage(error),
+                "error"
+            );
 
         } finally {
+
             savingFlashSale = false;
 
             el.saveFlashSaleButton.disabled = false;
@@ -3824,25 +4520,40 @@ el.flashSaleForm.addEventListener(
                 el.editingFlashSaleId.value
                     ? "Update flash sale"
                     : "Create flash sale";
+
         }
+
     }
 );
 
 
+/* =========================================================
+   38. FLASH SALE EDIT, PAUSE, ACTIVATE AND DELETE
+========================================================= */
+
 el.flashSalesList.addEventListener(
     "click",
     async event => {
+
         const button = event.target.closest("button");
 
-        if (!button) return;
+        if (!button || button.disabled) return;
 
-        const editId = button.dataset.flashEdit;
-        const toggleId = button.dataset.flashToggle;
-        const deleteId = button.dataset.flashDelete;
+        const editId =
+            button.dataset.flashEdit;
+
+        const toggleId =
+            button.dataset.flashToggle;
+
+        const deleteId =
+            button.dataset.flashDelete;
+
+        // EDIT
 
         if (editId) {
+
             const sale = flashSales.find(
-                s => s.id === editId
+                item => item.id === editId
             );
 
             if (sale) {
@@ -3850,11 +4561,15 @@ el.flashSalesList.addEventListener(
             }
 
             return;
+
         }
 
+        // PAUSE / ACTIVATE
+
         if (toggleId) {
+
             const sale = flashSales.find(
-                s => s.id === toggleId
+                item => item.id === toggleId
             );
 
             if (!sale) return;
@@ -3862,46 +4577,63 @@ el.flashSalesList.addEventListener(
             button.disabled = true;
 
             try {
+
+                const newStatus =
+                    !sale.isActive;
+
                 await updateDoc(
                     doc(db, "flash_sales", toggleId),
                     {
-                        isActive: !sale.isActive,
+                        isActive: newStatus,
                         updatedAt: serverTimestamp()
                     }
                 );
 
                 toast(
-                    sale.isActive
-                        ? "Flash sale paused."
-                        : "Flash sale activated."
+                    newStatus
+                        ? "Flash sale activated."
+                        : "Flash sale paused."
                 );
 
                 await loadFlashSales();
 
             } catch (error) {
-                console.error("Flash sale status update failed:", error);
 
-                toast(errorMessage(error), "error");
+                console.error(
+                    "Flash sale status update failed:",
+                    error
+                );
+
+                toast(
+                    errorMessage(error),
+                    "error"
+                );
 
             } finally {
+
                 button.disabled = false;
+
             }
 
             return;
+
         }
 
+        // DELETE
+
         if (deleteId) {
+
             const sale = flashSales.find(
-                s => s.id === deleteId
+                item => item.id === deleteId
             );
 
             if (!sale) return;
 
-            const product = flashSaleProductById(
-                sale.productId
-            );
+            const product =
+                flashSaleProductById(sale.productId);
 
-            const name = product?.name || "this promotion";
+            const name =
+                product?.name || "this promotion";
 
             if (
                 !confirm(
@@ -3914,6 +4646,7 @@ el.flashSalesList.addEventListener(
             button.disabled = true;
 
             try {
+
                 await deleteDoc(
                     doc(db, "flash_sales", deleteId)
                 );
@@ -3923,24 +4656,35 @@ el.flashSalesList.addEventListener(
                 await loadFlashSales();
 
             } catch (error) {
-                console.error("Flash sale deletion failed:", error);
 
-                toast(errorMessage(error), "error");
+                console.error(
+                    "Flash sale deletion failed:",
+                    error
+                );
+
+                toast(
+                    errorMessage(error),
+                    "error"
+                );
 
             } finally {
+
                 button.disabled = false;
+
             }
+
         }
+
     }
 );
 
 
 /* =========================================================
-   29. INITIALIZE ADMIN DASHBOARD
+   39. INITIALIZE ADMIN DASHBOARD
 ========================================================= */
 
 showLogin();
 
 console.log(
-    "Mr.Sly multi-category admin initialized. Firebase Auth, Firestore, Cloudinary, New Arrivals and Flash Sales configured; Firebase Storage is not used."
+    "Mr.Sly's iPhone Centre admin initialized successfully. Firebase Authentication, Firestore, Cloudinary, New Arrivals, Inventory and Flash Sales configured. Firebase Storage is not used."
 );

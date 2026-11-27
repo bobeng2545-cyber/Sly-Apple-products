@@ -1,29 +1,25 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101c2c">
+    <meta name="theme-color" content="#102b50">
 
     <title>Mr.Sly's iPhone Centre | Phones, Electronics & More in Ghana</title>
-
-    <meta name="description" content="Shop phones, iPhones, computers, electronics, fashion, home products and more at Mr.Sly's iPhone Centre. Explore our collection in Ghana.">
+    <meta name="description" content="Shop smartphones, iPhones, computers, electronics, fashion, home products and more at Mr.Sly's iPhone Centre in Ghana.">
     <meta name="keywords" content="Mr Sly, iPhone Ghana, smartphones Ghana, electronics Ghana, computers, fashion, online shopping Ghana">
     <meta name="author" content="Mr.Sly's iPhone Centre">
 
-    <meta property="og:title" content="Mr.Sly's iPhone Centre | Shop Online">
-    <meta property="og:description" content="Discover quality products across multiple categories at Mr.Sly's iPhone Centre.">
+    <meta property="og:title" content="Mr.Sly's iPhone Centre">
+    <meta property="og:description" content="Discover quality products across multiple categories.">
     <meta property="og:type" content="website">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="styles.css">
-
     <script type="module" src="script.js"></script>
 </head>
 
@@ -31,18 +27,14 @@
 
     <!-- ANNOUNCEMENT BAR -->
     <div class="announcement">
-        <p>
-            Welcome to Mr.Sly's iPhone Centre
-            <span>|</span>
-            Discover quality products for everyday living.
-        </p>
+        <p>WELCOME TO MR.SLY'S IPHONE CENTRE <span>•</span> QUALITY PRODUCTS, GREAT CHOICES</p>
     </div>
 
     <!-- HEADER -->
     <header class="site-header">
         <div class="header-container">
 
-            <a href="#home" class="brand" aria-label="Mr.Sly's iPhone Centre homepage">
+            <a href="#home" class="brand" aria-label="Mr.Sly's homepage">
                 <span class="brand-icon">S</span>
                 <span class="brand-text">
                     <strong>Mr.Sly's</strong>
@@ -55,30 +47,19 @@
                 <a href="#shop">Shop</a>
                 <a href="#categories">Categories</a>
                 <a href="#new-arrivals">New Arrivals</a>
-                <a href="#why-us">Why Choose Us</a>
+                <a href="#why-us">About Us</a>
                 <a href="#contact">Contact</a>
             </nav>
 
             <div class="header-actions">
-
-                <button
-                    class="header-search"
-                    id="searchFocus"
-                    type="button"
-                    aria-label="Search products"
-                >
+                <button class="header-search" id="searchFocus" type="button" aria-label="Search products">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <circle cx="11" cy="11" r="7"></circle>
                         <path d="m16 16 4 4"></path>
                     </svg>
                 </button>
 
-                <button
-                    class="cart-button"
-                    id="openCart"
-                    type="button"
-                    aria-label="Open shopping cart"
-                >
+                <button class="cart-button" id="openCart" type="button" aria-label="Open shopping cart">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21 8H6"></path>
                         <circle cx="10" cy="20" r="1"></circle>
@@ -88,167 +69,146 @@
                     <span class="cart-count" id="cartCount">0</span>
                 </button>
 
-                <button
-                    class="menu-toggle"
-                    id="menuToggle"
-                    type="button"
-                    aria-label="Toggle navigation menu"
-                    aria-expanded="false"
-                    aria-controls="mainNav"
-                >
-                    <span></span>
-                    <span></span>
-                    <span></span>
+                <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mainNav">
+                    <span></span><span></span><span></span>
                 </button>
-
             </div>
         </div>
     </header>
 
-    <main>
+    <main id="home">
 
-        <!-- HERO -->
-        <section class="hero" id="home">
-            <div class="hero-container">
-
-                <div class="hero-content">
-
-                    <span class="hero-eyebrow">
-                        WELCOME TO MR.SLY'S
-                    </span>
-
-                    <h1>
-                        Everything you need.
-                        <span>All in one place.</span>
-                    </h1>
-
-                    <p class="hero-description">
-                        Explore an exciting collection of smartphones,
-                        electronics, computers, fashion, home essentials
-                        and more. Find products that suit your needs
-                        and your budget.
-                    </p>
-
-                    <div class="hero-buttons">
-
-                        <a href="#shop" class="primary-button">
-                            Explore Our Store
-
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M5 12h14"></path>
-                                <path d="m13 6 6 6-6 6"></path>
-                            </svg>
-                        </a>
-
-                        <a href="#categories" class="secondary-button">
-                            Browse Categories
-                        </a>
-
-                    </div>
-
-                    <div class="hero-note">
-                        <span class="hero-note-icon">✦</span>
-                        <p>Discover products you'll love.</p>
-                    </div>
-
+        <!-- SEARCH BAR -->
+        <section class="search-section" aria-label="Find products">
+            <div class="search-section-inner">
+                <div class="search-intro">
+                    <span class="search-kicker">WELCOME TO OUR STORE</span>
+                    <h1>Find what you <span>love.</span></h1>
+                    <p>Explore phones, electronics, fashion and everyday essentials.</p>
                 </div>
 
-                <div class="hero-visual">
-
-                    <div class="hero-image-background"></div>
-
-                    <div class="hero-image-wrapper">
-                        <img
-                            src="https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=1100&q=90"
-                            alt="Premium smartphone"
-                            fetchpriority="high"
-                        >
-                    </div>
-
-                    <div class="hero-floating-card">
-                        <span class="floating-card-icon">✦</span>
-                        <div>
-                            <strong>Discover More</strong>
-                            <small>Explore our product collection</small>
-                        </div>
-                    </div>
-
+                <div class="search-box search-box-large">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <path d="m16 16 4 4"></path>
+                    </svg>
+                    <input
+                        type="search"
+                        id="searchInput"
+                        placeholder="Search for products, brands or models..."
+                        aria-label="Search products"
+                    >
+                    <span class="search-shortcut">SEARCH</span>
                 </div>
-
             </div>
         </section>
 
-        <!-- STORE BENEFITS -->
+        <!-- PROMOTIONAL HERO BANNERS -->
+        <section class="hero-banners" aria-label="Featured promotions">
+            <div class="hero-banner banner-primary">
+                <div class="banner-copy">
+                    <span class="banner-eyebrow">DISCOVER THE DIFFERENCE</span>
+                    <h2>Technology<br>made for you.</h2>
+                    <p>Explore smartphones, accessories and everyday technology.</p>
+                    <a href="#shop" class="banner-button">Shop Electronics <span>→</span></a>
+                </div>
+                <div class="banner-art banner-phone-art">
+                    <img
+                        src="https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=900&q=85"
+                        alt="Premium smartphone"
+                        fetchpriority="high"
+                    >
+                </div>
+                <span class="banner-decoration"></span>
+            </div>
+
+            <div class="hero-banner banner-secondary">
+                <div class="banner-copy">
+                    <span class="banner-eyebrow">MORE TO EXPLORE</span>
+                    <h2>Upgrade your<br>everyday style.</h2>
+                    <p>Discover lifestyle products and useful essentials.</p>
+                    <a href="#categories" class="banner-button">Explore Categories <span>→</span></a>
+                </div>
+                <div class="banner-art banner-lifestyle-art">
+                    <img
+                        src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=85"
+                        alt="Fashion and lifestyle collection"
+                        loading="lazy"
+                    >
+                </div>
+            </div>
+        </section>
+
+        <!-- SMALL PROMOTIONAL TILES -->
+        <section class="promo-tiles section-container" aria-label="Shop highlights">
+            <a href="#shop" class="promo-tile promo-tile-blue">
+                <div>
+                    <span>SMARTER CHOICES</span>
+                    <h3>Phones & Tablets</h3>
+                    <p>Explore mobile technology</p>
+                    <strong>Shop now →</strong>
+                </div>
+                <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=500&q=80" alt="" loading="lazy">
+            </a>
+
+            <a href="#shop" class="promo-tile promo-tile-light">
+                <div>
+                    <span>EVERYDAY ESSENTIALS</span>
+                    <h3>Home & Living</h3>
+                    <p>Useful products for your space</p>
+                    <strong>Discover more →</strong>
+                </div>
+                <img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=500&q=80" alt="" loading="lazy">
+            </a>
+
+            <a href="#shop" class="promo-tile promo-tile-dark">
+                <div>
+                    <span>EXPRESS YOUR STYLE</span>
+                    <h3>Fashion & Beauty</h3>
+                    <p>Find something you love</p>
+                    <strong>Explore now →</strong>
+                </div>
+                <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=500&q=80" alt="" loading="lazy">
+            </a>
+        </section>
+
+        <!-- BENEFITS STRIP -->
         <section class="trust-strip">
             <div class="trust-container">
-
                 <div class="trust-item">
                     <span class="trust-icon">✦</span>
-                    <div>
-                        <strong>Product Variety</strong>
-                        <small>Explore different categories</small>
-                    </div>
+                    <div><strong>Wide Product Selection</strong><small>Explore multiple categories</small></div>
                 </div>
-
-                <div class="trust-item">
-                    <span class="trust-icon">◈</span>
-                    <div>
-                        <strong>Multiple Choices</strong>
-                        <small>Find products for your needs</small>
-                    </div>
-                </div>
-
                 <div class="trust-item">
                     <span class="trust-icon">⌕</span>
-                    <div>
-                        <strong>Easy Shopping</strong>
-                        <small>Browse and discover products</small>
-                    </div>
+                    <div><strong>Easy Product Search</strong><small>Find what you need quickly</small></div>
                 </div>
-
                 <div class="trust-item">
                     <span class="trust-icon">♡</span>
-                    <div>
-                        <strong>Customer Assistance</strong>
-                        <small>We're here to help</small>
-                    </div>
+                    <div><strong>Customer Assistance</strong><small>We're here to help</small></div>
                 </div>
-
+                <div class="trust-item">
+                    <span class="trust-icon">◈</span>
+                    <div><strong>Convenient Shopping</strong><small>Shop from one place</small></div>
+                </div>
             </div>
         </section>
 
         <!-- CATEGORIES -->
-        <section class="shop-section" id="categories">
+        <section class="categories-section" id="categories">
             <div class="section-container">
-
                 <div class="section-heading">
                     <div>
-                        <span class="section-eyebrow">EXPLORE OUR STORE</span>
-                        <h2>Shop by category.</h2>
-                        <p>
-                            Discover different products from our
-                            growing collection.
-                        </p>
+                        <span class="section-eyebrow">EXPLORE OUR COLLECTION</span>
+                        <h2>Featured categories</h2>
+                        <p>Browse our growing collection and find products that fit your lifestyle.</p>
                     </div>
-
-                    <span class="collection-label">OUR CATEGORIES</span>
+                    <a href="#shop" class="heading-link">View all products <span>→</span></a>
                 </div>
 
-                <!-- Categories can be populated from Firestore -->
-                <div
-                    class="category-filters"
-                    id="categoryFilters"
-                    aria-label="Product categories"
-                >
-                    <button
-                        type="button"
-                        class="filter-tab active"
-                        data-category="all"
-                    >
-                        All Products
-                    </button>
+                <div class="category-filters" id="categoryFilters" aria-label="Product categories">
+                    <button type="button" class="filter-tab active" data-category="all">All Products</button>
                 </div>
-
             </div>
         </section>
 
@@ -258,120 +218,52 @@
 
                 <div class="section-heading">
                     <div>
-                        <span class="section-eyebrow">OUR COLLECTION</span>
-                        <h2>Find what you're looking for.</h2>
-                        <p>
-                            Browse our available products and discover
-                            something that suits your lifestyle.
-                        </p>
+                        <span class="section-eyebrow">HANDPICKED FOR YOU</span>
+                        <h2>Explore our products</h2>
+                        <p>Discover available products from across our store.</p>
                     </div>
-
                     <span class="collection-label">SHOP ONLINE</span>
                 </div>
 
-                <!-- IPHONE CONDITION FILTERS -->
-                <!-- Retained for compatibility with the existing script.js -->
-
-                <div
-                    class="condition-filters"
-                    id="conditionFilters"
-                >
-                    <button
-                        class="filter-tab active"
-                        type="button"
-                        data-condition="all"
-                    >
-                        All Products
-                    </button>
-
-                    <button
-                        class="filter-tab"
-                        type="button"
-                        data-condition="Brand-new"
-                    >
-                        Brand-new
-                    </button>
-
-                    <button
-                        class="filter-tab"
-                        type="button"
-                        data-condition="UK-used"
-                    >
-                        UK-used
-                    </button>
+                <div class="condition-filters" id="conditionFilters">
+                    <button class="filter-tab active" type="button" data-condition="all">All Products</button>
+                    <button class="filter-tab" type="button" data-condition="Brand-new">Brand-new</button>
+                    <button class="filter-tab" type="button" data-condition="UK-used">UK-used</button>
                 </div>
 
-                <!-- SEARCH AND SORT -->
                 <div class="shop-toolbar">
-
                     <div class="shop-controls">
-
                         <div class="search-box">
-
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <circle cx="11" cy="11" r="7"></circle>
                                 <path d="m16 16 4 4"></path>
                             </svg>
-
-                            <input
-                                type="search"
-                                id="searchInput"
-                                placeholder="Search products, brands or models..."
-                                aria-label="Search products"
-                            >
-
+                            <input type="search" id="searchInputSecondary" placeholder="Search products..." aria-label="Search products">
                         </div>
 
                         <select id="sortSelect" aria-label="Sort products">
-
                             <option value="default">Sort by</option>
                             <option value="low">Price: Low to High</option>
                             <option value="high">Price: High to Low</option>
-
                         </select>
-
                     </div>
-
                 </div>
 
-                <!-- PRODUCT GRID -->
-                <div
-                    class="product-grid"
-                    id="productGrid"
-                    aria-live="polite"
-                    aria-label="Available products"
-                >
-                    <!-- Products are loaded from Firestore by script.js -->
+                <div class="product-grid" id="productGrid" aria-live="polite" aria-label="Available products">
+                    <!-- Firestore products are rendered here by script.js -->
                 </div>
-
             </div>
         </section>
 
-        <!-- NEW ARRIVALS -->
+        <!-- FEATURE PROMOTION -->
         <section class="new-arrivals-section" id="new-arrivals">
-
             <div class="new-arrivals-container">
-
                 <div class="new-arrivals-content">
-
-                    <span class="section-eyebrow">
-                        THE LATEST COLLECTION
-                    </span>
-
-                    <h2>Discover something new.</h2>
-
-                    <p>
-                        Explore exciting additions to our collection.
-                        Find new products, discover different brands
-                        and choose what works for you.
-                    </p>
-
-                    <a href="#shop" class="light-button">
-                        Explore Products
-                    </a>
-
+                    <span class="section-eyebrow">FRESH FINDS, NEW POSSIBILITIES</span>
+                    <h2>Something new is waiting for you.</h2>
+                    <p>Keep exploring our store for new additions, useful products and exciting finds.</p>
+                    <a href="#shop" class="light-button">Discover Products <span>→</span></a>
                 </div>
-
                 <div class="new-arrivals-image">
                     <img
                         src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1000&q=85"
@@ -379,838 +271,286 @@
                         loading="lazy"
                     >
                 </div>
-
             </div>
-
         </section>
 
-        <!-- SHOPPING OPTIONS -->
-        <section class="condition-section">
-
-            <div class="section-container">
-
-                <div class="section-heading centered">
-
-                    <span class="section-eyebrow">
-                        EXPLORE MORE
-                    </span>
-
-                    <h2>Something for everyone.</h2>
-
-                    <p>
-                        Discover a wide selection of products
-                        across different categories.
-                    </p>
-
-                </div>
-
-                <div class="condition-cards">
-
-                    <article class="condition-card new-card">
-
-                        <div class="condition-card-image">
-                            <img
-                                src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=85"
-                                alt="Smartphones and mobile devices"
-                                loading="lazy"
-                            >
-                        </div>
-
-                        <div class="condition-card-content">
-
-                            <span>TECHNOLOGY</span>
-
-                            <h3>Phones & Electronics</h3>
-
-                            <p>
-                                Explore smartphones, computers,
-                                accessories and other electronic products.
-                            </p>
-
-                            <a href="#shop" class="text-link">
-                                Explore Technology →
-                            </a>
-
-                        </div>
-
-                    </article>
-
-                    <article class="condition-card used-card">
-
-                        <div class="condition-card-image">
-                            <img
-                                src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=85"
-                                alt="Fashion and lifestyle products"
-                                loading="lazy"
-                            >
-                        </div>
-
-                        <div class="condition-card-content">
-
-                            <span>LIFESTYLE</span>
-
-                            <h3>Fashion & Lifestyle</h3>
-
-                            <p>
-                                Discover fashion, beauty, home essentials
-                                and other everyday products.
-                            </p>
-
-                            <a href="#shop" class="text-link">
-                                Explore Lifestyle →
-                            </a>
-
-                        </div>
-
-                    </article>
-
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- WHY CHOOSE US -->
+        <!-- WHY SHOP WITH US -->
         <section class="why-section" id="why-us">
-
             <div class="section-container">
-
                 <div class="section-heading centered">
-
-                    <span class="section-eyebrow">
-                        THE MR.SLY'S EXPERIENCE
-                    </span>
-
-                    <h2>A convenient way to shop.</h2>
-
-                    <p>
-                        We want discovering and shopping for your
-                        preferred products to be simple and convenient.
-                    </p>
-
+                    <span class="section-eyebrow">THE MR.SLY'S EXPERIENCE</span>
+                    <h2>Shopping made convenient.</h2>
+                    <p>We make it easier to explore products, compare choices and prepare your order.</p>
                 </div>
 
                 <div class="why-grid">
-
                     <article class="why-card">
                         <div class="why-icon">◈</div>
-                        <h3>Product Variety</h3>
-                        <p>
-                            Explore different products and categories
-                            in one convenient place.
-                        </p>
+                        <h3>Different Categories</h3>
+                        <p>Explore a variety of products from one convenient online store.</p>
                     </article>
-
                     <article class="why-card">
                         <div class="why-icon">⌕</div>
                         <h3>Easy Discovery</h3>
-                        <p>
-                            Search, filter and browse products
-                            to find what you need.
-                        </p>
+                        <p>Search and browse to find products that suit your needs.</p>
                     </article>
-
                     <article class="why-card">
                         <div class="why-icon">♡</div>
-                        <h3>Customer Assistance</h3>
-                        <p>
-                            Get assistance when you need help
-                            choosing a product.
-                        </p>
+                        <h3>Customer Support</h3>
+                        <p>Contact us when you need assistance with a product or order.</p>
                     </article>
-
                     <article class="why-card">
                         <div class="why-icon">✦</div>
-                        <h3>Convenient Shopping</h3>
-                        <p>
-                            Add your preferred products to your
-                            shopping cart and prepare your order.
-                        </p>
+                        <h3>Simple Shopping</h3>
+                        <p>Add products to your cart and prepare your order with ease.</p>
                     </article>
-
                 </div>
-
             </div>
-
         </section>
 
-        <!-- CALL TO ACTION -->
+        <!-- CONTACT BANNER -->
         <section class="cta-section">
-
             <div class="cta-container">
-
                 <div class="cta-content">
-
-                    <span>
-                        YOUR NEXT PURCHASE STARTS HERE
-                    </span>
-
-                    <h2>Ready to discover something special?</h2>
-
-                    <p>
-                        Explore our collection and find products
-                        that suit your needs.
-                    </p>
-
-                    <a href="#shop" class="cta-button">
-                        Start Shopping
-                        <span>→</span>
-                    </a>
-
+                    <span>YOUR NEXT PURCHASE STARTS HERE</span>
+                    <h2>Find something worth taking home.</h2>
+                    <p>Explore our products and discover what is right for you.</p>
+                    <a href="#shop" class="cta-button">Start Shopping <span>→</span></a>
                 </div>
-
             </div>
-
         </section>
 
         <!-- CONTACT -->
         <section class="contact-section" id="contact">
-
-            <div class="section-container">
-
-                <div class="contact-grid">
-
-                    <div class="contact-content">
-
-                        <span class="section-eyebrow">
-                            WE ARE HERE TO HELP
-                        </span>
-
-                        <h2>Need assistance with your purchase?</h2>
-
-                        <p>
-                            Have questions about a product, its
-                            availability or your order? Contact us
-                            for assistance.
-                        </p>
-
-                        <a
-                            href="https://wa.me/"
-                            class="primary-button"
-                            id="contactButton"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            Contact Us on WhatsApp
-
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M5 12h14"></path>
-                                <path d="m13 6 6 6-6 6"></path>
-                            </svg>
-
-                        </a>
-
-                    </div>
-
-                    <div class="contact-card">
-
-                        <div class="contact-card-icon">S</div>
-
-                        <h3>Mr.Sly's iPhone Centre</h3>
-
-                        <p>
-                            Your destination for smartphones,
-                            electronics, fashion and more.
-                        </p>
-
-                        <div class="contact-divider"></div>
-
-                        <span>DISCOVER MORE. SHOP BETTER.</span>
-
-                    </div>
-
+            <div class="section-container contact-grid">
+                <div class="contact-content">
+                    <span class="section-eyebrow">NEED A HAND?</span>
+                    <h2>We're happy to help.</h2>
+                    <p>Have a question about a product, availability or your order? Get in touch with us.</p>
+                    <a href="https://wa.me/" class="primary-button" id="contactButton" target="_blank" rel="noopener noreferrer">
+                        Contact us on WhatsApp <span>→</span>
+                    </a>
                 </div>
 
+                <div class="contact-card">
+                    <div class="contact-card-icon">S</div>
+                    <h3>Mr.Sly's iPhone Centre</h3>
+                    <p>Your destination for smartphones, electronics, fashion and more.</p>
+                    <div class="contact-divider"></div>
+                    <span>DISCOVER MORE. SHOP BETTER.</span>
+                </div>
             </div>
-
         </section>
-
     </main>
 
     <!-- FOOTER -->
     <footer class="site-footer">
-
         <div class="footer-container">
-
             <div class="footer-main">
-
                 <div class="footer-brand">
-
                     <a href="#home" class="brand">
-
                         <span class="brand-icon">S</span>
-
-                        <span class="brand-text">
-                            <strong>Mr.Sly's</strong>
-                            <small>IPHONE CENTRE</small>
-                        </span>
-
+                        <span class="brand-text"><strong>Mr.Sly's</strong><small>IPHONE CENTRE</small></span>
                     </a>
-
-                    <p>
-                        Discover quality products across different
-                        categories at Mr.Sly's iPhone Centre.
-                    </p>
-
+                    <p>Discover quality products across different categories at Mr.Sly's iPhone Centre.</p>
                 </div>
 
                 <div class="footer-links">
-
                     <h4>Explore</h4>
-
                     <a href="#home">Home</a>
                     <a href="#shop">Shop</a>
                     <a href="#categories">Categories</a>
                     <a href="#new-arrivals">New Arrivals</a>
-
                 </div>
 
                 <div class="footer-links">
-
-                    <h4>Customer Support</h4>
-
+                    <h4>Customer Care</h4>
                     <a href="#contact">Contact Us</a>
                     <a href="#shop">Browse Products</a>
-
+                    <a href="#why-us">About Us</a>
                 </div>
 
                 <div class="footer-links">
-
                     <h4>Our Store</h4>
-
                     <a href="#shop">All Products</a>
                     <a href="#categories">Categories</a>
-                    <a href="#why-us">Why Choose Us</a>
-
+                    <a href="#contact">Get Assistance</a>
                 </div>
-
             </div>
 
             <div class="footer-bottom">
-
-                <p>
-                    © <span id="year"></span>
-                    Mr.Sly's iPhone Centre. All rights reserved.
-                </p>
-
-                <p>
-                    Independent retailer. Apple is a trademark
-                    of Apple Inc.
-                </p>
-
+                <p>© <span id="year"></span> Mr.Sly's iPhone Centre. All rights reserved.</p>
+                <p>Independent retailer. Apple is a trademark of Apple Inc.</p>
             </div>
-
         </div>
-
     </footer>
 
     <!-- CART BACKDROP -->
-    <div
-        class="cart-backdrop"
-        id="cartBackdrop"
-        aria-hidden="true"
-    ></div>
+    <div class="cart-backdrop" id="cartBackdrop" aria-hidden="true"></div>
 
     <!-- SHOPPING CART -->
-    <aside
-        class="cart-drawer"
-        id="cartDrawer"
-        aria-hidden="true"
-        aria-label="Shopping cart"
-    >
-
+    <aside class="cart-drawer" id="cartDrawer" aria-hidden="true" aria-label="Shopping cart">
         <div class="cart-header">
-
             <div>
                 <span class="section-eyebrow">YOUR SELECTION</span>
                 <h2>Your Shopping Cart</h2>
             </div>
-
-            <button
-                class="close-cart"
-                id="closeCart"
-                type="button"
-                aria-label="Close shopping cart"
-            >
-                ×
-            </button>
-
+            <button class="close-cart" id="closeCart" type="button" aria-label="Close cart">×</button>
         </div>
 
         <div class="cart-items" id="cartItems">
-
             <div class="empty-cart">
                 <span>⌑</span>
                 <h3>Your cart is empty</h3>
                 <p>Explore our products and add something you love.</p>
             </div>
-
         </div>
 
         <div class="cart-footer">
-
             <div class="cart-total-row">
                 <span>Subtotal</span>
                 <strong id="cartTotal">GH₵0.00</strong>
             </div>
-
-            <p class="cart-notice">
-                Delivery and payment details will be confirmed
-                during checkout.
-            </p>
-
-            <button
-                class="checkout-button"
-                id="checkoutButton"
-                type="button"
-                disabled
-            >
-                Continue to Checkout
-                <span>→</span>
-            </button>
-
-            <button
-                class="continue-shopping"
-                id="continueShopping"
-                type="button"
-            >
-                Continue Shopping
-            </button>
-
+            <p class="cart-notice">Delivery and payment details will be confirmed during checkout.</p>
+            <button class="checkout-button" id="checkoutButton" type="button" disabled>Continue to Checkout <span>→</span></button>
+            <button class="continue-shopping" id="continueShopping" type="button">Continue Shopping</button>
         </div>
-
     </aside>
 
-    <!-- CUSTOMER CHECKOUT MODAL -->
-    <div
-        class="checkout-modal"
-        id="checkoutModal"
-        aria-hidden="true"
-    >
+    <!-- CHECKOUT MODAL -->
+    <div class="checkout-modal" id="checkoutModal" aria-hidden="true">
+        <div class="checkout-backdrop" id="checkoutBackdrop"></div>
 
-        <div
-            class="checkout-backdrop"
-            id="checkoutBackdrop"
-        ></div>
-
-        <div
-            class="checkout-content"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="checkoutTitle"
-        >
-
-            <button
-                type="button"
-                class="checkout-close"
-                id="closeCheckout"
-                aria-label="Close checkout"
-            >
-                &times;
-            </button>
+        <div class="checkout-content" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+            <button type="button" class="checkout-close" id="closeCheckout" aria-label="Close checkout">&times;</button>
 
             <div class="checkout-header">
-
-                <span class="checkout-label">SECURE ORDER</span>
-
+                <span class="checkout-label">CUSTOMER ORDER</span>
                 <h2 id="checkoutTitle">Complete Your Order</h2>
-
-                <p>
-                    Provide your details to continue with
-                    your purchase.
-                </p>
-
+                <p>Provide your details to continue with your purchase.</p>
             </div>
 
             <form id="checkoutForm">
-
-                <!-- CUSTOMER DETAILS -->
                 <section class="checkout-section">
-
                     <h3>01. Customer Information</h3>
-
                     <div class="checkout-fields">
-
                         <div class="checkout-field">
-
-                            <label for="checkoutName">
-                                Full Name *
-                            </label>
-
-                            <input
-                                type="text"
-                                id="checkoutName"
-                                name="fullName"
-                                placeholder="Enter your full name"
-                                autocomplete="name"
-                                required
-                            >
-
+                            <label for="checkoutName">Full Name *</label>
+                            <input type="text" id="checkoutName" name="fullName" placeholder="Enter your full name" autocomplete="name" required>
                         </div>
-
                         <div class="checkout-field">
-
-                            <label for="checkoutPhone">
-                                Phone Number *
-                            </label>
-
-                            <input
-                                type="tel"
-                                id="checkoutPhone"
-                                name="phone"
-                                placeholder="e.g. 0241234567"
-                                autocomplete="tel"
-                                required
-                            >
-
+                            <label for="checkoutPhone">Phone Number *</label>
+                            <input type="tel" id="checkoutPhone" name="phone" placeholder="e.g. 0241234567" autocomplete="tel" required>
                         </div>
-
                         <div class="checkout-field">
-
-                            <label for="checkoutEmail">
-                                Email Address
-                            </label>
-
-                            <input
-                                type="email"
-                                id="checkoutEmail"
-                                name="email"
-                                placeholder="Enter your email address"
-                                autocomplete="email"
-                            >
-
+                            <label for="checkoutEmail">Email Address</label>
+                            <input type="email" id="checkoutEmail" name="email" placeholder="Enter your email address" autocomplete="email">
                         </div>
-
                     </div>
-
                 </section>
 
-                <!-- DELIVERY -->
                 <section class="checkout-section">
-
                     <h3>02. Delivery Method</h3>
-
                     <div class="checkout-field">
-
-                        <label for="checkoutDelivery">
-                            Choose Delivery Method *
-                        </label>
-
-                        <select
-                            id="checkoutDelivery"
-                            name="deliveryMethod"
-                            required
-                        >
-
-                            <option value="">
-                                Select delivery method
-                            </option>
-
-                            <option value="delivery">
-                                Home / Office Delivery
-                            </option>
-
-                            <option value="pickup">
-                                Shop Pickup
-                            </option>
-
+                        <label for="checkoutDelivery">Choose Delivery Method *</label>
+                        <select id="checkoutDelivery" name="deliveryMethod" required>
+                            <option value="">Select delivery method</option>
+                            <option value="delivery">Home / Office Delivery</option>
+                            <option value="pickup">Shop Pickup</option>
                         </select>
-
                     </div>
 
                     <div id="checkoutDeliveryFields">
-
                         <div class="checkout-fields">
-
                             <div class="checkout-field">
-
-                                <label for="checkoutRegion">
-                                    Region *
-                                </label>
-
-                                <input
-                                    type="text"
-                                    id="checkoutRegion"
-                                    name="region"
-                                    placeholder="Enter your region"
-                                >
-
+                                <label for="checkoutRegion">Region *</label>
+                                <input type="text" id="checkoutRegion" name="region" placeholder="Enter your region">
                             </div>
-
                             <div class="checkout-field">
-
-                                <label for="checkoutCity">
-                                    Town / City *
-                                </label>
-
-                                <input
-                                    type="text"
-                                    id="checkoutCity"
-                                    name="city"
-                                    placeholder="Enter your town or city"
-                                >
-
+                                <label for="checkoutCity">Town / City *</label>
+                                <input type="text" id="checkoutCity" name="city" placeholder="Enter your town or city">
                             </div>
-
                         </div>
-
                         <div class="checkout-field">
-
-                            <label for="checkoutAddress">
-                                Delivery Address *
-                            </label>
-
-                            <textarea
-                                id="checkoutAddress"
-                                name="address"
-                                rows="3"
-                                placeholder="Enter your house number, street, landmark or location details"
-                            ></textarea>
-
+                            <label for="checkoutAddress">Delivery Address *</label>
+                            <textarea id="checkoutAddress" name="address" rows="3" placeholder="House number, street, landmark or location details"></textarea>
                         </div>
-
                     </div>
-
                 </section>
 
-                <!-- PAYMENT -->
                 <section class="checkout-section">
-
                     <h3>03. Payment Method</h3>
-
                     <div class="checkout-field">
-
-                        <label for="checkoutPayment">
-                            Select Payment Method *
-                        </label>
-
-                        <select
-                            id="checkoutPayment"
-                            name="paymentMethod"
-                            required
-                        >
-
-                            <option value="">
-                                Choose payment method
-                            </option>
-
-                            <option value="mtn_momo">
-                                MTN Mobile Money
-                            </option>
-
-                            <option value="telecel_cash">
-                                Telecel Cash
-                            </option>
-
-                            <option value="at_money">
-                                AT Money
-                            </option>
-
-                            <option value="card">
-                                Visa / Mastercard
-                            </option>
-
-                            <option value="cash">
-                                Cash on Delivery / Pickup
-                            </option>
-
+                        <label for="checkoutPayment">Select Payment Method *</label>
+                        <select id="checkoutPayment" name="paymentMethod" required>
+                            <option value="">Choose payment method</option>
+                            <option value="mtn_momo">MTN Mobile Money</option>
+                            <option value="telecel_cash">Telecel Cash</option>
+                            <option value="at_money">AT Money</option>
+                            <option value="card">Visa / Mastercard</option>
+                            <option value="cash">Cash on Delivery / Pickup</option>
                         </select>
-
                     </div>
-
-                    <p class="checkout-payment-note">
-                        Payment must only be processed through
-                        an approved payment system. Never share
-                        your mobile money PIN.
-                    </p>
-
+                    <p class="checkout-payment-note">Payment must only be processed through an approved payment system. Never share your mobile money PIN.</p>
                 </section>
 
-                <!-- ORDER SUMMARY -->
                 <section class="checkout-section">
-
                     <h3>04. Order Summary</h3>
-
-                    <div
-                        id="checkoutOrderItems"
-                        class="checkout-order-items"
-                    ></div>
-
-                    <div class="checkout-summary-row">
-                        <span>Subtotal</span>
-                        <strong id="checkoutSubtotal">GH₵0.00</strong>
-                    </div>
-
-                    <div class="checkout-summary-row">
-                        <span>Delivery Fee</span>
-                        <strong id="checkoutDeliveryFee">To be confirmed</strong>
-                    </div>
-
-                    <div class="checkout-summary-total">
-                        <span>Total Amount</span>
-                        <strong id="checkoutGrandTotal">GH₵0.00</strong>
-                    </div>
-
+                    <div id="checkoutOrderItems" class="checkout-order-items"></div>
+                    <div class="checkout-summary-row"><span>Subtotal</span><strong id="checkoutSubtotal">GH₵0.00</strong></div>
+                    <div class="checkout-summary-row"><span>Delivery Fee</span><strong id="checkoutDeliveryFee">To be confirmed</strong></div>
+                    <div class="checkout-summary-total"><span>Total Amount</span><strong id="checkoutGrandTotal">GH₵0.00</strong></div>
                 </section>
 
-                <!-- TERMS -->
                 <div class="checkout-terms">
-
                     <label>
-
-                        <input
-                            type="checkbox"
-                            id="checkoutTerms"
-                            required
-                        >
-
-                        <span>
-                            I confirm that my order details are correct.
-                        </span>
-
+                        <input type="checkbox" id="checkoutTerms" required>
+                        <span>I confirm that my order details are correct.</span>
                     </label>
-
                 </div>
 
-                <!-- SUBMIT -->
-                <button
-                    type="submit"
-                    class="checkout-submit"
-                    id="placeOrderButton"
-                >
-                    Continue to Order Confirmation
-                </button>
-
-                <p class="checkout-security-note">
-                    Mr.Sly's iPhone Centre · Customer Order Checkout
-                </p>
-
+                <button type="submit" class="checkout-submit" id="placeOrderButton">Continue to Order Confirmation</button>
+                <p class="checkout-security-note">Mr.Sly's iPhone Centre · Customer Order Checkout</p>
             </form>
-
         </div>
-
     </div>
 
     <!-- PRODUCT DETAILS MODAL -->
-    <div
-        class="product-modal"
-        id="productModal"
-        aria-hidden="true"
-    >
+    <div class="product-modal" id="productModal" aria-hidden="true">
+        <div class="product-modal-backdrop" id="productModalBackdrop"></div>
 
-        <div
-            class="product-modal-backdrop"
-            id="productModalBackdrop"
-        ></div>
-
-        <div
-            class="product-modal-content"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="modalProductName"
-        >
-
-            <button
-                class="product-modal-close"
-                id="closeProductModal"
-                type="button"
-                aria-label="Close product details"
-            >
-                &times;
-            </button>
+        <div class="product-modal-content" role="dialog" aria-modal="true" aria-labelledby="modalProductName">
+            <button class="product-modal-close" id="closeProductModal" type="button" aria-label="Close product details">&times;</button>
 
             <div class="product-modal-grid">
-
                 <div class="product-modal-image">
-
-                    <img
-                        id="modalProductImage"
-                        src=""
-                        alt="Selected product"
-                    >
-
-                    <span
-                        id="modalProductCondition"
-                        class="condition-badge"
-                    ></span>
-
+                    <img id="modalProductImage" src="" alt="Selected product">
+                    <span id="modalProductCondition" class="condition-badge"></span>
                 </div>
 
                 <div class="product-modal-info">
-
-                    <span class="product-modal-label">
-                        MR.SLY'S IPHONE CENTRE
-                    </span>
-
+                    <span class="product-modal-label">MR.SLY'S IPHONE CENTRE</span>
                     <h2 id="modalProductName">Product Name</h2>
-
-                    <div
-                        class="product-modal-price"
-                        id="modalProductPrice"
-                    >
-                        GH₵0.00
-                    </div>
-
-                    <p id="modalProductDescription">
-                        Product description will appear here.
-                    </p>
+                    <div class="product-modal-price" id="modalProductPrice">GH₵0.00</div>
+                    <p id="modalProductDescription">Product description will appear here.</p>
 
                     <div class="product-specifications">
-
-                        <div class="specification-item">
-                            <span>Condition</span>
-                            <strong id="modalProductConditionText">-</strong>
-                        </div>
-
-                        <div class="specification-item">
-                            <span>Storage</span>
-                            <strong id="modalProductStorage">-</strong>
-                        </div>
-
-                        <div class="specification-item">
-                            <span>Battery Health</span>
-                            <strong id="modalProductBattery">-</strong>
-                        </div>
-
-                        <div class="specification-item">
-                            <span>Warranty</span>
-                            <strong id="modalProductWarranty">-</strong>
-                        </div>
-
-                        <div class="specification-item">
-                            <span>Availability</span>
-                            <strong id="modalProductAvailability">-</strong>
-                        </div>
-
+                        <div class="specification-item"><span>Condition</span><strong id="modalProductConditionText">-</strong></div>
+                        <div class="specification-item"><span>Storage</span><strong id="modalProductStorage">-</strong></div>
+                        <div class="specification-item"><span>Battery Health</span><strong id="modalProductBattery">-</strong></div>
+                        <div class="specification-item"><span>Warranty</span><strong id="modalProductWarranty">-</strong></div>
+                        <div class="specification-item"><span>Availability</span><strong id="modalProductAvailability">-</strong></div>
                     </div>
 
-                    <button
-                        class="modal-add-to-cart"
-                        id="modalAddToCart"
-                        type="button"
-                    >
-                        Add to Shopping Cart
-                    </button>
-
-                    <p class="product-modal-note">
-                        Thank you for shopping with Mr.Sly's.
-                    </p>
-
+                    <button class="modal-add-to-cart" id="modalAddToCart" type="button">Add to Shopping Cart</button>
+                    <p class="product-modal-note">Thank you for shopping with Mr.Sly's.</p>
                 </div>
-
             </div>
-
         </div>
-
     </div>
 
-    <!-- TOAST NOTIFICATION -->
-    <div
-        class="toast"
-        id="toast"
-        role="status"
-        aria-live="polite"
-    ></div>
+    <!-- TOAST -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 </body>
 </html>

@@ -12,14 +12,21 @@
    Features:
    - Dynamic categories
    - Multi-category products
-   - Product search and filtering
+   - Synchronized search fields
+   - Product filtering and sorting
    - iPhone-specific condition filters
-   - Product details
+   - Product details modal
    - Persistent shopping cart
    - Checkout interface
    - Mobile navigation
 
-   Firebase Storage is not used.
+   Image uploads: Cloudinary (admin dashboard only)
+   Firebase Storage is NOT used.
+
+   IMPORTANT:
+   Checkout is currently a front-end interface.
+   Real order submission and payment processing
+   have not yet been connected.
 ========================================================= */
 
 import { db } from "./firebase-config.js";
@@ -47,19 +54,14 @@ const MAX_CART_QUANTITY = 99;
 ========================================================= */
 
 let products = [];
-
 let categories = [];
-
 let cart = loadCart();
 
 let activeCategory = "all";
-
 let activeCondition = "all";
-
 let activeModalProduct = null;
 
 let productsSource = "loading";
-
 let toastTimer = null;
 
 
@@ -71,35 +73,48 @@ const productGrid = document.getElementById("productGrid");
 
 const searchInput = document.getElementById("searchInput");
 
+// Secondary search field in the homepage.
+const searchInputSecondary =
+    document.getElementById("searchInputSecondary");
+
 const sortSelect = document.getElementById("sortSelect");
 
-const categoryFilters = document.getElementById("categoryFilters");
+const categoryFilters =
+    document.getElementById("categoryFilters");
 
-const conditionFilters = document.getElementById("conditionFilters");
+const conditionFilters =
+    document.getElementById("conditionFilters");
 
 const cartCount = document.getElementById("cartCount");
 
 const cartTotal = document.getElementById("cartTotal");
 
-const cartItemsContainer = document.getElementById("cartItems");
+const cartItemsContainer =
+    document.getElementById("cartItems");
 
-const checkoutButton = document.getElementById("checkoutButton");
+const checkoutButton =
+    document.getElementById("checkoutButton");
 
 const cartDrawer = document.getElementById("cartDrawer");
 
-const openCartButton = document.getElementById("openCart");
+const openCartButton =
+    document.getElementById("openCart");
 
-const closeCartButton = document.getElementById("closeCart");
+const closeCartButton =
+    document.getElementById("closeCart");
 
-const cartBackdrop = document.getElementById("cartBackdrop");
+const cartBackdrop =
+    document.getElementById("cartBackdrop");
 
-const searchFocusButton = document.getElementById("searchFocus");
+const searchFocusButton =
+    document.getElementById("searchFocus");
 
 const menuToggle = document.getElementById("menuToggle");
 
 const mainNav = document.getElementById("mainNav");
 
-const contactButton = document.getElementById("contactButton");
+const contactButton =
+    document.getElementById("contactButton");
 
 const yearElement = document.getElementById("year");
 
@@ -108,68 +123,97 @@ const yearElement = document.getElementById("year");
    4. CHECKOUT ELEMENTS
 ========================================================= */
 
-const checkoutModal = document.getElementById("checkoutModal");
+const checkoutModal =
+    document.getElementById("checkoutModal");
 
-const checkoutBackdrop = document.getElementById("checkoutBackdrop");
+const checkoutBackdrop =
+    document.getElementById("checkoutBackdrop");
 
-const closeCheckoutButton = document.getElementById("closeCheckout");
+const closeCheckoutButton =
+    document.getElementById("closeCheckout");
 
-const checkoutForm = document.getElementById("checkoutForm");
+const checkoutForm =
+    document.getElementById("checkoutForm");
 
-const checkoutDelivery = document.getElementById("checkoutDelivery");
+const checkoutDelivery =
+    document.getElementById("checkoutDelivery");
 
-const checkoutDeliveryFields = document.getElementById("checkoutDeliveryFields");
+const checkoutDeliveryFields =
+    document.getElementById("checkoutDeliveryFields");
 
-const checkoutRegion = document.getElementById("checkoutRegion");
+const checkoutRegion =
+    document.getElementById("checkoutRegion");
 
-const checkoutCity = document.getElementById("checkoutCity");
+const checkoutCity =
+    document.getElementById("checkoutCity");
 
-const checkoutAddress = document.getElementById("checkoutAddress");
+const checkoutAddress =
+    document.getElementById("checkoutAddress");
 
-const checkoutPayment = document.getElementById("checkoutPayment");
+const checkoutPayment =
+    document.getElementById("checkoutPayment");
 
-const checkoutOrderItems = document.getElementById("checkoutOrderItems");
+const checkoutOrderItems =
+    document.getElementById("checkoutOrderItems");
 
-const checkoutSubtotal = document.getElementById("checkoutSubtotal");
+const checkoutSubtotal =
+    document.getElementById("checkoutSubtotal");
 
-const checkoutDeliveryFee = document.getElementById("checkoutDeliveryFee");
+const checkoutDeliveryFee =
+    document.getElementById("checkoutDeliveryFee");
 
-const checkoutGrandTotal = document.getElementById("checkoutGrandTotal");
+const checkoutGrandTotal =
+    document.getElementById("checkoutGrandTotal");
 
-const placeOrderButton = document.getElementById("placeOrderButton");
+const placeOrderButton =
+    document.getElementById("placeOrderButton");
 
 
 /* =========================================================
    5. PRODUCT DETAILS MODAL ELEMENTS
 ========================================================= */
 
-const productModal = document.getElementById("productModal");
+const productModal =
+    document.getElementById("productModal");
 
-const productModalBackdrop = document.getElementById("productModalBackdrop");
+const productModalBackdrop =
+    document.getElementById("productModalBackdrop");
 
-const closeProductModalButton = document.getElementById("closeProductModal");
+const closeProductModalButton =
+    document.getElementById("closeProductModal");
 
-const modalProductImage = document.getElementById("modalProductImage");
+const modalProductImage =
+    document.getElementById("modalProductImage");
 
-const modalProductCondition = document.getElementById("modalProductCondition");
+const modalProductCondition =
+    document.getElementById("modalProductCondition");
 
-const modalProductName = document.getElementById("modalProductName");
+const modalProductName =
+    document.getElementById("modalProductName");
 
-const modalProductPrice = document.getElementById("modalProductPrice");
+const modalProductPrice =
+    document.getElementById("modalProductPrice");
 
-const modalProductDescription = document.getElementById("modalProductDescription");
+const modalProductDescription =
+    document.getElementById("modalProductDescription");
 
-const modalProductConditionText = document.getElementById("modalProductConditionText");
+const modalProductConditionText =
+    document.getElementById("modalProductConditionText");
 
-const modalProductStorage = document.getElementById("modalProductStorage");
+const modalProductStorage =
+    document.getElementById("modalProductStorage");
 
-const modalProductBattery = document.getElementById("modalProductBattery");
+const modalProductBattery =
+    document.getElementById("modalProductBattery");
 
-const modalProductWarranty = document.getElementById("modalProductWarranty");
+const modalProductWarranty =
+    document.getElementById("modalProductWarranty");
 
-const modalProductAvailability = document.getElementById("modalProductAvailability");
+const modalProductAvailability =
+    document.getElementById("modalProductAvailability");
 
-const modalAddToCart = document.getElementById("modalAddToCart");
+const modalAddToCart =
+    document.getElementById("modalAddToCart");
 
 
 /* =========================================================
@@ -178,7 +222,11 @@ const modalAddToCart = document.getElementById("modalAddToCart");
 
 function formatMoney(amount) {
 
-    return "GH₵" + Number(amount || 0).toLocaleString("en-GH", {
+    const value = Number(amount);
+
+    return "GH₵" + (
+        Number.isFinite(value) ? value : 0
+    ).toLocaleString("en-GH", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
     });
@@ -253,23 +301,38 @@ function showToast(message) {
 }
 
 
+function getCategoryById(categoryId) {
+
+    return categories.find(category => {
+
+        return String(category.id) === String(categoryId);
+
+    }) || null;
+
+}
+
+
+/* =========================================================
+   7. PRODUCT HELPERS
+========================================================= */
+
 function isIPhone(product) {
 
     const name = normalizeText(product.name);
 
     const model = normalizeText(product.model);
 
-    const category = normalizeText(product.category);
+    const category = normalizeText(
+        getProductCategoryName(product)
+    );
 
-    const brand = normalizeText(product.brand);
+    // Only identify actual iPhone products.
+    // Other Apple products and Android phones are excluded.
 
     return (
         name.includes("iphone") ||
         model.includes("iphone") ||
-        (
-            brand === "apple" &&
-            (name.includes("phone") || model.includes("phone"))
-        ) ||
+        category === "iphone" ||
         category.includes("iphone")
     );
 
@@ -278,26 +341,31 @@ function isIPhone(product) {
 
 function isProductAvailable(product) {
 
-    const availability = normalizeText(product.availability);
-
-    if (
-        availability.includes("out of stock") ||
-        availability.includes("unavailable") ||
-        availability === "sold out" ||
-        availability === "inactive"
-    ) {
-
+    if (!product || product.isActive === false) {
         return false;
+    }
 
+    const availability = normalizeText(
+        product.availability
+    );
+
+    const unavailableStatuses = [
+        "out of stock",
+        "unavailable",
+        "sold out",
+        "inactive",
+        "not available"
+    ];
+
+    if (unavailableStatuses.includes(availability)) {
+        return false;
     }
 
     if (
         typeof product.stock === "number" &&
         product.stock <= 0
     ) {
-
         return false;
-
     }
 
     return true;
@@ -307,17 +375,59 @@ function isProductAvailable(product) {
 
 function getProductCategoryName(product) {
 
-    return (
-        product.categoryName ||
-        product.category ||
-        product.categoryTitle ||
-        "Uncategorised"
-    );
+    if (!product) {
+        return "Uncategorised";
+    }
+
+    if (product.categoryName) {
+        return product.categoryName;
+    }
+
+    const categoryId = product.categoryId;
+
+    if (categoryId) {
+
+        const category = getCategoryById(categoryId);
+
+        if (category) {
+            return category.name;
+        }
+
+    }
+
+    const categoryValue = product.category;
+
+    if (categoryValue) {
+
+        const matchingCategory = categories.find(category => {
+
+            return (
+                normalizeText(category.name) ===
+                normalizeText(categoryValue)
+            ) || (
+                String(category.id) === String(categoryValue)
+            );
+
+        });
+
+        if (matchingCategory) {
+            return matchingCategory.name;
+        }
+
+        return String(categoryValue);
+
+    }
+
+    return "Uncategorised";
 
 }
 
 
 function getProductImage(product) {
+
+    if (!product) {
+        return FALLBACK_IMAGE;
+    }
 
     return (
         product.image ||
@@ -334,8 +444,31 @@ function getProductImage(product) {
 }
 
 
+function getProductStockLabel(product) {
+
+    if (!product) {
+        return "Unavailable";
+    }
+
+    if (!isProductAvailable(product)) {
+        return "Out of Stock";
+    }
+
+    if (
+        typeof product.stock === "number" &&
+        product.stock > 0 &&
+        product.stock <= 3
+    ) {
+        return `Only ${product.stock} left`;
+    }
+
+    return product.availability || "Available";
+
+}
+
+
 /* =========================================================
-   7. FIRESTORE PRODUCT CONVERSION
+   8. FIRESTORE PRODUCT CONVERSION
 ========================================================= */
 
 function convertFirebaseProduct(documentSnapshot) {
@@ -344,25 +477,44 @@ function convertFirebaseProduct(documentSnapshot) {
 
     const price = Number(data.price ?? 0);
 
-    const categoryValue =
+    const rawCategory =
         typeof data.category === "string"
             ? data.category
             : "";
 
+    const categoryId = String(
+        data.categoryId ||
+        data.category_id ||
+        (
+            data.categoryId === 0
+                ? data.categoryId
+                : ""
+        ) ||
+        ""
+    );
+
     const categoryName =
         data.categoryName ||
         data.categoryTitle ||
-        categoryValue ||
         data.category_name ||
-        "";
+        (
+            rawCategory &&
+            !categoryId
+                ? rawCategory
+                : ""
+        );
 
-    const stockValue = Number(data.stock);
+    const stockValue =
+        data.stock === undefined || data.stock === null
+            ? null
+            : Number(data.stock);
 
-    const stock = Number.isFinite(stockValue)
-        ? stockValue
-        : null;
+    const stock =
+        stockValue !== null && Number.isFinite(stockValue)
+            ? stockValue
+            : null;
 
-    let availability = data.availability;
+    let availability = data.availability || "";
 
     if (!availability && stock !== null) {
 
@@ -373,9 +525,7 @@ function convertFirebaseProduct(documentSnapshot) {
     }
 
     if (!availability) {
-
         availability = "Available";
-
     }
 
     return {
@@ -397,19 +547,18 @@ function convertFirebaseProduct(documentSnapshot) {
             "",
 
         category:
-            categoryValue ||
-            categoryName,
+            rawCategory ||
+            categoryName ||
+            categoryId,
 
-        categoryId:
-            data.categoryId ||
-            data.category_id ||
-            "",
+        categoryId,
 
         categoryName,
 
         subcategory:
             data.subcategory ||
             data.subcategoryName ||
+            data.subcategory_name ||
             "",
 
         price:
@@ -473,7 +622,8 @@ function convertFirebaseProduct(documentSnapshot) {
             data.is_new_arrival === true,
 
         isActive:
-            data.isActive !== false
+            data.isActive !== false &&
+            data.is_active !== false
 
     };
 
@@ -481,12 +631,16 @@ function convertFirebaseProduct(documentSnapshot) {
 
 
 /* =========================================================
-   8. CATEGORY CONVERSION
+   9. CATEGORY CONVERSION
 ========================================================= */
 
 function convertFirebaseCategory(documentSnapshot) {
 
     const data = documentSnapshot.data();
+
+    const orderValue = Number(
+        data.order ?? data.sortOrder ?? data.sort_order ?? 9999
+    );
 
     return {
 
@@ -504,10 +658,13 @@ function convertFirebaseCategory(documentSnapshot) {
 
         isActive:
             data.isActive !== false &&
-            data.active !== false,
+            data.active !== false &&
+            data.is_active !== false,
 
         order:
-            Number(data.order ?? data.sortOrder ?? 9999)
+            Number.isFinite(orderValue)
+                ? orderValue
+                : 9999
 
     };
 
@@ -515,12 +672,14 @@ function convertFirebaseCategory(documentSnapshot) {
 
 
 /* =========================================================
-   9. LOAD CATEGORIES FROM FIRESTORE
+   10. LOAD CATEGORIES FROM FIRESTORE
 ========================================================= */
 
 async function loadCategories() {
 
     try {
+
+        console.log("Loading Firestore categories...");
 
         const snapshot = await getDocs(
             collection(db, "categories")
@@ -548,6 +707,11 @@ async function loadCategories() {
 
         renderCategories();
 
+        // Re-render product information because category names
+        // may have become available after the products loaded.
+
+        renderProducts();
+
         console.log(
             "Categories successfully loaded:",
             categories.length
@@ -564,6 +728,8 @@ async function loadCategories() {
 
         renderCategories();
 
+        renderProducts();
+
         showToast(
             "Categories could not be loaded. Check Firestore category permissions."
         );
@@ -574,7 +740,7 @@ async function loadCategories() {
 
 
 /* =========================================================
-   10. CATEGORY DISPLAY
+   11. CATEGORY DISPLAY
 ========================================================= */
 
 function renderCategories() {
@@ -589,6 +755,7 @@ function renderCategories() {
             type="button"
             class="filter-tab ${activeCategory === "all" ? "active" : ""}"
             data-category="all"
+            aria-pressed="${activeCategory === "all"}"
         >
             All Products
         </button>
@@ -616,33 +783,34 @@ function renderCategories() {
 
     }).join("");
 
+    categoryFilters.innerHTML =
+        allButton + categoryButtons;
 
-    categoryFilters.innerHTML = allButton + categoryButtons;
+    categoryFilters
+        .querySelectorAll("[data-category]")
+        .forEach(button => {
 
+            button.addEventListener("click", () => {
 
-    categoryFilters.querySelectorAll("[data-category]").forEach(button => {
+                activeCategory = button.dataset.category;
 
-        button.addEventListener("click", () => {
+                activeCondition = "all";
 
-            activeCategory = button.dataset.category;
+                renderCategories();
 
-            activeCondition = "all";
+                updateConditionFilterButtons();
 
-            updateConditionFilterButtons();
+                renderProducts();
 
-            renderCategories();
-
-            renderProducts();
+            });
 
         });
-
-    });
 
 }
 
 
 /* =========================================================
-   11. PRODUCT CATEGORY MATCHING
+   12. PRODUCT CATEGORY MATCHING
 ========================================================= */
 
 function matchesCategory(product) {
@@ -651,39 +819,52 @@ function matchesCategory(product) {
         return true;
     }
 
-    const selectedCategory = categories.find(category => {
-
-        return String(category.id) === String(activeCategory);
-
-    });
+    const selectedCategory =
+        getCategoryById(activeCategory);
 
     if (!selectedCategory) {
         return false;
     }
 
+    const selectedId = String(selectedCategory.id);
+
+    const selectedName = normalizeText(
+        selectedCategory.name
+    );
+
     const productCategoryId = String(
         product.categoryId || ""
     );
 
-    const productCategoryName = normalizeText(
-        getProductCategoryName(product)
+    const productCategory = String(
+        product.category || ""
     );
 
-    const selectedCategoryName = normalizeText(
-        selectedCategory.name
+    const productCategoryName = normalizeText(
+        product.categoryName || ""
+    );
+
+    const productCategoryValue = normalizeText(
+        product.category
     );
 
     return (
-        productCategoryId === String(selectedCategory.id) ||
-        productCategoryName === selectedCategoryName ||
-        productCategoryName === normalizeText(selectedCategory.id)
+
+        productCategoryId === selectedId ||
+
+        productCategory === selectedId ||
+
+        productCategoryName === selectedName ||
+
+        productCategoryValue === selectedName
+
     );
 
 }
 
 
 /* =========================================================
-   12. CONDITION FILTER VISIBILITY
+   13. CONDITION FILTER VISIBILITY
 ========================================================= */
 
 function updateConditionFilterButtons() {
@@ -702,8 +883,8 @@ function updateConditionFilterButtons() {
 
     });
 
-    // Only show iPhone condition filters when the selected
-    // category contains iPhones and no unrelated products.
+    // Show condition filters only when the selected category
+    // contains iPhones and does not contain unrelated products.
 
     const shouldShowFilters =
         hasIPhones && !hasOtherProducts;
@@ -711,32 +892,52 @@ function updateConditionFilterButtons() {
     conditionFilters.hidden = !shouldShowFilters;
 
     if (!shouldShowFilters) {
-
         activeCondition = "all";
-
     }
 
-    conditionFilters.querySelectorAll("[data-condition]").forEach(button => {
+    conditionFilters
+        .querySelectorAll("[data-condition]")
+        .forEach(button => {
 
-        button.classList.toggle(
-            "active",
-            button.dataset.condition === activeCondition
-        );
+            const isActive =
+                button.dataset.condition === activeCondition;
 
-    });
+            button.classList.toggle("active", isActive);
+
+            button.setAttribute(
+                "aria-pressed",
+                String(isActive)
+            );
+
+        });
 
 }
 
 
 /* =========================================================
-   13. PRODUCT FILTERING
+   14. SEARCH AND PRODUCT FILTERING
 ========================================================= */
+
+function getCurrentSearchTerm() {
+
+    const primaryValue = searchInput
+        ? searchInput.value
+        : "";
+
+    const secondaryValue = searchInputSecondary
+        ? searchInputSecondary.value
+        : "";
+
+    return normalizeText(
+        primaryValue || secondaryValue
+    );
+
+}
+
 
 function getFilteredProducts() {
 
-    const searchTerm = searchInput
-        ? normalizeText(searchInput.value)
-        : "";
+    const searchTerm = getCurrentSearchTerm();
 
     let filtered = products.filter(product => {
 
@@ -752,58 +953,51 @@ function getFilteredProducts() {
             activeCondition !== "all" &&
             (
                 !isIPhone(product) ||
-                normalizeText(product.condition) !== normalizeText(activeCondition)
+                normalizeText(product.condition) !==
+                normalizeText(activeCondition)
             )
         ) {
-
             return false;
-
         }
 
         const searchableContent = [
 
             product.name,
-
             product.model,
-
             product.brand,
-
             product.category,
-
             product.categoryName,
-
+            getProductCategoryName(product),
             product.subcategory,
-
             product.description,
-
             product.storage,
-
             product.condition,
-
             product.availability,
-
             product.specifications,
-
             product.size,
-
             product.colour,
+            product.material,
+            product.ingredients
 
-            product.material
+        ].join(" ");
 
-        ].join(" ").toLowerCase();
-
-        return searchableContent.includes(searchTerm);
+        return normalizeText(searchableContent)
+            .includes(searchTerm);
 
     });
 
 
-    if (sortSelect && sortSelect.value === "low") {
+    if (sortSelect) {
 
-        filtered.sort((a, b) => a.price - b.price);
+        if (sortSelect.value === "low") {
 
-    } else if (sortSelect && sortSelect.value === "high") {
+            filtered.sort((a, b) => a.price - b.price);
 
-        filtered.sort((a, b) => b.price - a.price);
+        } else if (sortSelect.value === "high") {
+
+            filtered.sort((a, b) => b.price - a.price);
+
+        }
 
     }
 
@@ -813,7 +1007,7 @@ function getFilteredProducts() {
 
 
 /* =========================================================
-   14. PRODUCT CARD DISPLAY
+   15. PRODUCT CARD DISPLAY
 ========================================================= */
 
 function renderProducts() {
@@ -854,21 +1048,26 @@ function renderProducts() {
         const iphone = isIPhone(product);
 
         const conditionClass =
-            product.condition === "UK-used"
+            normalizeText(product.condition) === "uk-used"
                 ? "used"
                 : "";
 
-        const conditionBadge = iphone && product.condition
-            ? `
-                <span class="condition-badge ${conditionClass}">
-                    ${escapeHTML(product.condition)}
-                </span>
-            `
-            : "";
+        const conditionBadge =
+            iphone && product.condition
+                ? `
+                    <span class="condition-badge ${conditionClass}">
+                        ${escapeHTML(product.condition)}
+                    </span>
+                `
+                : "";
 
         const productLabel = iphone
             ? "APPLE IPHONE"
-            : escapeHTML(product.brand || product.categoryName || "PRODUCT");
+            : escapeHTML(
+                product.brand ||
+                getProductCategoryName(product) ||
+                "PRODUCT"
+            );
 
         const metaParts = [];
 
@@ -884,8 +1083,12 @@ function renderProducts() {
             metaParts.push(product.colour);
         }
 
+        if (product.subcategory) {
+            metaParts.push(product.subcategory);
+        }
+
         const meta = metaParts.length
-            ? metaParts.join(" · ")
+            ? escapeHTML(metaParts.join(" · "))
             : escapeHTML(getProductCategoryName(product));
 
         const unavailable = !isProductAvailable(product);
@@ -924,7 +1127,7 @@ function renderProducts() {
                     </div>
 
                     <div class="product-meta">
-                        ${escapeHTML(product.availability)}
+                        ${escapeHTML(getProductStockLabel(product))}
                     </div>
 
                     <div class="product-bottom">
@@ -962,21 +1165,23 @@ function renderProducts() {
     }).join("");
 
 
-    productGrid.querySelectorAll(".product-image img").forEach(image => {
+    productGrid
+        .querySelectorAll(".product-image img")
+        .forEach(image => {
 
-        image.addEventListener("error", () => {
+            image.addEventListener("error", () => {
 
-            image.src = FALLBACK_IMAGE;
+                image.src = FALLBACK_IMAGE;
 
-        }, { once: true });
+            }, { once: true });
 
-    });
+        });
 
 }
 
 
 /* =========================================================
-   15. PRODUCT DETAILS MODAL
+   16. PRODUCT DETAILS MODAL
 ========================================================= */
 
 function setSpecificationVisibility(element, visible) {
@@ -1017,18 +1222,22 @@ function openProductModal(productId) {
 
     }
 
+
     if (modalProductCondition) {
 
-        modalProductCondition.textContent = product.condition || "";
+        modalProductCondition.textContent =
+            product.condition || "";
 
-        modalProductCondition.hidden = !iphone || !product.condition;
+        modalProductCondition.hidden =
+            !iphone || !product.condition;
 
         modalProductCondition.classList.toggle(
             "used",
-            product.condition === "UK-used"
+            normalizeText(product.condition) === "uk-used"
         );
 
     }
+
 
     if (modalProductName) {
 
@@ -1036,15 +1245,56 @@ function openProductModal(productId) {
 
     }
 
+
     if (modalProductPrice) {
 
-        modalProductPrice.textContent = formatMoney(product.price);
+        modalProductPrice.textContent =
+            formatMoney(product.price);
 
     }
 
+
     if (modalProductDescription) {
 
-        modalProductDescription.textContent = product.description;
+        let description = product.description || "";
+
+        if (product.specifications) {
+
+            description +=
+                "\n\nSpecifications: " +
+                product.specifications;
+
+        }
+
+        if (product.size) {
+
+            description +=
+                "\n\nSize: " + product.size;
+
+        }
+
+        if (product.colour) {
+
+            description +=
+                "\n\nColour: " + product.colour;
+
+        }
+
+        if (product.material) {
+
+            description +=
+                "\n\nMaterial: " + product.material;
+
+        }
+
+        if (product.ingredients) {
+
+            description +=
+                "\n\nIngredients: " + product.ingredients;
+
+        }
+
+        modalProductDescription.textContent = description;
 
     }
 
@@ -1052,7 +1302,9 @@ function openProductModal(productId) {
     if (modalProductConditionText) {
 
         modalProductConditionText.textContent =
-            iphone ? product.condition || "Not specified" : "Not applicable";
+            iphone
+                ? product.condition || "Not specified"
+                : "Not applicable";
 
         setSpecificationVisibility(
             modalProductConditionText,
@@ -1104,34 +1356,20 @@ function openProductModal(productId) {
     if (modalProductAvailability) {
 
         modalProductAvailability.textContent =
-            product.availability;
-
-    }
-
-
-    // Display general specifications where available.
-    // The existing HTML does not have a separate specifications
-    // field, so include it in the product description.
-
-    if (
-        modalProductDescription &&
-        product.specifications
-    ) {
-
-        modalProductDescription.textContent +=
-            "\n\nSpecifications: " + product.specifications;
+            getProductStockLabel(product);
 
     }
 
 
     if (modalAddToCart) {
 
-        modalAddToCart.disabled = !isProductAvailable(product);
+        const available = isProductAvailable(product);
 
-        modalAddToCart.textContent =
-            isProductAvailable(product)
-                ? "Add to Shopping Cart"
-                : "Currently Unavailable";
+        modalAddToCart.disabled = !available;
+
+        modalAddToCart.textContent = available
+            ? "Add to Shopping Cart"
+            : "Currently Unavailable";
 
     }
 
@@ -1194,7 +1432,7 @@ if (modalProductImage) {
 
 
 /* =========================================================
-   16. CART STORAGE
+   17. CART STORAGE
 ========================================================= */
 
 function loadCart() {
@@ -1283,7 +1521,7 @@ function saveCart() {
 
 
 /* =========================================================
-   17. CART SYNCHRONIZATION
+   18. CART SYNCHRONIZATION
 ========================================================= */
 
 function synchronizeCartWithProducts() {
@@ -1323,7 +1561,7 @@ function synchronizeCartWithProducts() {
 
 
 /* =========================================================
-   18. CART PRODUCT RESOLUTION
+   19. CART PRODUCT RESOLUTION
 ========================================================= */
 
 function getResolvedCart() {
@@ -1374,7 +1612,7 @@ function getCartSubtotal() {
 
 
 /* =========================================================
-   19. CART DISPLAY
+   20. CART DISPLAY
 ========================================================= */
 
 function updateCart() {
@@ -1392,11 +1630,13 @@ function updateCart() {
 
     }
 
+
     if (cartTotal) {
 
         cartTotal.textContent = formatMoney(subtotal);
 
     }
+
 
     if (checkoutButton) {
 
@@ -1501,15 +1741,17 @@ function updateCart() {
     `).join("");
 
 
-    cartItemsContainer.querySelectorAll("img").forEach(image => {
+    cartItemsContainer
+        .querySelectorAll("img")
+        .forEach(image => {
 
-        image.addEventListener("error", () => {
+            image.addEventListener("error", () => {
 
-            image.src = FALLBACK_IMAGE;
+                image.src = FALLBACK_IMAGE;
 
-        }, { once: true });
+            }, { once: true });
 
-    });
+        });
 
 
     saveCart();
@@ -1518,7 +1760,7 @@ function updateCart() {
 
 
 /* =========================================================
-   20. ADD TO CART
+   21. ADD TO CART
 ========================================================= */
 
 function addToCart(productId) {
@@ -1559,6 +1801,17 @@ function addToCart(productId) {
 
         }
 
+        if (
+            typeof product.stock === "number" &&
+            existingItem.qty >= product.stock
+        ) {
+
+            showToast("You have reached the available stock quantity.");
+
+            return false;
+
+        }
+
         existingItem.qty += 1;
 
     } else {
@@ -1584,16 +1837,18 @@ function addToCart(productId) {
 
 
 /* =========================================================
-   21. PRODUCT GRID EVENTS
+   22. PRODUCT GRID EVENTS
 ========================================================= */
 
 if (productGrid) {
 
     productGrid.addEventListener("click", event => {
 
-        const addButton = event.target.closest("[data-add]");
+        const addButton =
+            event.target.closest("[data-add]");
 
-        const detailsButton = event.target.closest("[data-view-details]");
+        const detailsButton =
+            event.target.closest("[data-view-details]");
 
 
         if (addButton) {
@@ -1616,7 +1871,8 @@ if (productGrid) {
         }
 
 
-        const productCard = event.target.closest("[data-product]");
+        const productCard =
+            event.target.closest("[data-product]");
 
         if (productCard) {
 
@@ -1632,7 +1888,7 @@ if (productGrid) {
 
 
 /* =========================================================
-   22. PRODUCT MODAL ADD TO CART
+   23. PRODUCT MODAL ADD TO CART
 ========================================================= */
 
 if (modalAddToCart) {
@@ -1646,9 +1902,7 @@ if (modalAddToCart) {
         const added = addToCart(activeModalProduct.id);
 
         if (added) {
-
             closeProductModal();
-
         }
 
     });
@@ -1657,7 +1911,7 @@ if (modalAddToCart) {
 
 
 /* =========================================================
-   23. CART QUANTITY AND REMOVAL
+   24. CART QUANTITY AND REMOVAL
 ========================================================= */
 
 if (cartItemsContainer) {
@@ -1684,15 +1938,44 @@ if (cartItemsContainer) {
 
             });
 
-            if (item && item.qty < MAX_CART_QUANTITY) {
+            const product = item
+                ? findProduct(item.id)
+                : null;
+
+            if (item && product && !isProductAvailable(product)) {
+
+                showToast("This product is currently unavailable.");
+
+                return;
+
+            }
+
+            if (item && item.qty >= MAX_CART_QUANTITY) {
+
+                showToast("Maximum quantity reached.");
+
+                return;
+
+            }
+
+            if (
+                item &&
+                product &&
+                typeof product.stock === "number" &&
+                item.qty >= product.stock
+            ) {
+
+                showToast("You have reached the available stock quantity.");
+
+                return;
+
+            }
+
+            if (item) {
 
                 item.qty += 1;
 
                 updateCart();
-
-            } else if (item) {
-
-                showToast("Maximum quantity reached.");
 
             }
 
@@ -1719,7 +2002,8 @@ if (cartItemsContainer) {
 
                     cart = cart.filter(cartItem => {
 
-                        return String(cartItem.id) !== String(item.id);
+                        return String(cartItem.id) !==
+                            String(item.id);
 
                     });
 
@@ -1756,14 +2040,15 @@ if (cartItemsContainer) {
 
 
 /* =========================================================
-   24. IPHONE CONDITION FILTERS
+   25. IPHONE CONDITION FILTERS
 ========================================================= */
 
 if (conditionFilters) {
 
     conditionFilters.addEventListener("click", event => {
 
-        const button = event.target.closest("[data-condition]");
+        const button =
+            event.target.closest("[data-condition]");
 
         if (!button) {
             return;
@@ -1781,12 +2066,51 @@ if (conditionFilters) {
 
 
 /* =========================================================
-   25. SEARCH AND SORT
+   26. SEARCH FIELD SYNCHRONIZATION
 ========================================================= */
+
+function synchronizeSearchFields(source) {
+
+    const value = source.value;
+
+    if (searchInput && searchInput !== source) {
+
+        searchInput.value = value;
+
+    }
+
+    if (
+        searchInputSecondary &&
+        searchInputSecondary !== source
+    ) {
+
+        searchInputSecondary.value = value;
+
+    }
+
+    renderProducts();
+
+}
+
 
 if (searchInput) {
 
-    searchInput.addEventListener("input", renderProducts);
+    searchInput.addEventListener("input", () => {
+
+        synchronizeSearchFields(searchInput);
+
+    });
+
+}
+
+
+if (searchInputSecondary) {
+
+    searchInputSecondary.addEventListener("input", () => {
+
+        synchronizeSearchFields(searchInputSecondary);
+
+    });
 
 }
 
@@ -1799,14 +2123,15 @@ if (sortSelect) {
 
 
 /* =========================================================
-   26. SEARCH BUTTON
+   27. SEARCH BUTTON
 ========================================================= */
 
 if (searchFocusButton) {
 
     searchFocusButton.addEventListener("click", () => {
 
-        const shopSection = document.getElementById("shop");
+        const shopSection =
+            document.getElementById("shop");
 
         if (shopSection) {
 
@@ -1818,8 +2143,11 @@ if (searchFocusButton) {
 
         setTimeout(() => {
 
-            if (searchInput) {
-                searchInput.focus();
+            const targetSearch =
+                searchInput || searchInputSecondary;
+
+            if (targetSearch) {
+                targetSearch.focus();
             }
 
         }, 450);
@@ -1830,7 +2158,7 @@ if (searchFocusButton) {
 
 
 /* =========================================================
-   27. CART OPEN AND CLOSE
+   28. CART OPEN AND CLOSE
 ========================================================= */
 
 function openCart() {
@@ -1883,7 +2211,7 @@ if (cartBackdrop) {
 
 
 /* =========================================================
-   28. CHECKOUT SUMMARY
+   29. CHECKOUT SUMMARY
 ========================================================= */
 
 function renderCheckoutSummary() {
@@ -1949,7 +2277,7 @@ function renderCheckoutSummary() {
 
 
 /* =========================================================
-   29. CHECKOUT TOTALS
+   30. CHECKOUT TOTALS
 ========================================================= */
 
 function updateCheckoutSummary() {
@@ -1962,7 +2290,8 @@ function updateCheckoutSummary() {
 
     if (checkoutSubtotal) {
 
-        checkoutSubtotal.textContent = formatMoney(subtotal);
+        checkoutSubtotal.textContent =
+            formatMoney(subtotal);
 
     }
 
@@ -1971,7 +2300,8 @@ function updateCheckoutSummary() {
 
         if (checkoutDeliveryFee) {
 
-            checkoutDeliveryFee.textContent = formatMoney(0);
+            checkoutDeliveryFee.textContent =
+                formatMoney(0);
 
         }
 
@@ -1986,13 +2316,15 @@ function updateCheckoutSummary() {
 
         if (checkoutDeliveryFee) {
 
-            checkoutDeliveryFee.textContent = "To be confirmed";
+            checkoutDeliveryFee.textContent =
+                "To be confirmed";
 
         }
 
         if (checkoutGrandTotal) {
 
-            checkoutGrandTotal.textContent = "To be confirmed";
+            checkoutGrandTotal.textContent =
+                "To be confirmed";
 
         }
 
@@ -2002,12 +2334,12 @@ function updateCheckoutSummary() {
 
 
 /* =========================================================
-   30. CHECKOUT DELIVERY FIELDS
+   31. CHECKOUT DELIVERY FIELDS
 ========================================================= */
 
 function updateCheckoutDeliveryFields() {
 
-    if (!checkoutDeliveryFields || !checkoutDelivery) {
+    if (!checkoutDelivery) {
         return;
     }
 
@@ -2017,7 +2349,12 @@ function updateCheckoutDeliveryFields() {
     const isPickup =
         checkoutDelivery.value === "pickup";
 
-    checkoutDeliveryFields.hidden = !isDelivery;
+
+    if (checkoutDeliveryFields) {
+
+        checkoutDeliveryFields.hidden = !isDelivery;
+
+    }
 
 
     if (checkoutRegion) {
@@ -2072,7 +2409,7 @@ if (checkoutDelivery) {
 
 
 /* =========================================================
-   31. OPEN AND CLOSE CHECKOUT
+   32. OPEN AND CLOSE CHECKOUT
 ========================================================= */
 
 function openCheckout() {
@@ -2097,7 +2434,10 @@ function openCheckout() {
 
         checkoutModal.classList.add("active");
 
-        checkoutModal.setAttribute("aria-hidden", "false");
+        checkoutModal.setAttribute(
+            "aria-hidden",
+            "false"
+        );
 
         document.body.classList.add("checkout-open");
 
@@ -2114,7 +2454,10 @@ function closeCheckout() {
 
     checkoutModal.classList.remove("active");
 
-    checkoutModal.setAttribute("aria-hidden", "true");
+    checkoutModal.setAttribute(
+        "aria-hidden",
+        "true"
+    );
 
     document.body.classList.remove("checkout-open");
 
@@ -2123,27 +2466,36 @@ function closeCheckout() {
 
 if (checkoutButton) {
 
-    checkoutButton.addEventListener("click", openCheckout);
+    checkoutButton.addEventListener(
+        "click",
+        openCheckout
+    );
 
 }
 
 
 if (closeCheckoutButton) {
 
-    closeCheckoutButton.addEventListener("click", closeCheckout);
+    closeCheckoutButton.addEventListener(
+        "click",
+        closeCheckout
+    );
 
 }
 
 
 if (checkoutBackdrop) {
 
-    checkoutBackdrop.addEventListener("click", closeCheckout);
+    checkoutBackdrop.addEventListener(
+        "click",
+        closeCheckout
+    );
 
 }
 
 
 /* =========================================================
-   32. PAYMENT METHOD
+   33. PAYMENT METHOD
 ========================================================= */
 
 if (checkoutPayment) {
@@ -2161,7 +2513,7 @@ if (checkoutPayment) {
 
 
 /* =========================================================
-   33. CHECKOUT FORM SUBMISSION
+   34. CHECKOUT FORM SUBMISSION
 ========================================================= */
 
 if (checkoutForm) {
@@ -2213,7 +2565,7 @@ if (checkoutForm) {
         if (deliveryMethod === "delivery") {
 
             showToast(
-                "Delivery details are ready. Delivery pricing and order submission still need to be connected."
+                "Your delivery details are valid. Delivery pricing and order submission still need to be connected."
             );
 
             return;
@@ -2231,14 +2583,15 @@ if (checkoutForm) {
 
 
 /* =========================================================
-   34. MOBILE NAVIGATION
+   35. MOBILE NAVIGATION
 ========================================================= */
 
 if (menuToggle && mainNav) {
 
     menuToggle.addEventListener("click", () => {
 
-        const isOpen = mainNav.classList.toggle("open");
+        const isOpen =
+            mainNav.classList.toggle("open");
 
         menuToggle.setAttribute(
             "aria-expanded",
@@ -2267,7 +2620,7 @@ if (menuToggle && mainNav) {
 
 
 /* =========================================================
-   35. WHATSAPP CONTACT
+   36. WHATSAPP CONTACT
 ========================================================= */
 
 if (contactButton) {
@@ -2296,7 +2649,7 @@ if (contactButton) {
 
 
 /* =========================================================
-   36. FOOTER YEAR
+   37. FOOTER YEAR
 ========================================================= */
 
 if (yearElement) {
@@ -2308,7 +2661,7 @@ if (yearElement) {
 
 
 /* =========================================================
-   37. KEYBOARD SUPPORT
+   38. KEYBOARD SUPPORT
 ========================================================= */
 
 document.addEventListener("keydown", event => {
@@ -2342,7 +2695,7 @@ document.addEventListener("keydown", event => {
 
 
 /* =========================================================
-   38. LOAD PRODUCTS FROM FIRESTORE
+   39. LOAD PRODUCTS FROM FIRESTORE
 ========================================================= */
 
 async function loadProducts() {
@@ -2378,7 +2731,6 @@ async function loadProducts() {
             products.length
         );
 
-
         if (products.length === 0) {
 
             console.log(
@@ -2398,16 +2750,16 @@ async function loadProducts() {
 
         productsSource = "error";
 
-        cart = [];
-
-        saveCart();
+        // IMPORTANT:
+        // Do not delete the customer's saved cart when Firestore
+        // temporarily fails. The cart remains in localStorage.
 
         renderProducts();
 
         updateCart();
 
         showToast(
-            "Products could not be loaded. Please check your Firestore connection and product permissions."
+            "Products could not be loaded. Check your Firestore connection and product permissions."
         );
 
     }
@@ -2416,7 +2768,7 @@ async function loadProducts() {
 
 
 /* =========================================================
-   39. INITIALIZE STOREFRONT
+   40. INITIALIZE STOREFRONT
 ========================================================= */
 
 async function initializeStorefront() {
@@ -2434,6 +2786,11 @@ async function initializeStorefront() {
 
     updateCart();
 
+
+    // Load categories and products independently.
+    // A category-loading problem should not prevent products
+    // from being displayed.
+
     await Promise.allSettled([
 
         loadCategories(),
@@ -2442,6 +2799,7 @@ async function initializeStorefront() {
 
     ]);
 
+
     updateConditionFilterButtons();
 
     renderCategories();
@@ -2449,6 +2807,7 @@ async function initializeStorefront() {
     renderProducts();
 
     updateCart();
+
 
     console.log(
         "Mr.Sly's multi-category storefront initialized.",

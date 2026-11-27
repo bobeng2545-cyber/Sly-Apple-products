@@ -1782,14 +1782,18 @@ function renderProducts() {
                     <div class="product-meta">
                         ${formatMoney(product.price)}
                     </div>
-
+                    
                     <div class="product-meta">
-
+                        
                         <span class="status-pill ${product.isActive ? "" : "inactive"}">
-                            ${product.isActive ? "Active" : "Inactive"}
+                           Display: ${product.isActive ? "Active" : "Inactive"}
                         </span>
-
-                    </div>
+                        
+                        <span class="status-pill ${product.isNewArrival ? "" : "inactive"}">
+                           New Arrival: ${product.isNewArrival ? "Active" : "Inactive"}
+                        </span>
+                        
+                     </div>
 
                     <div class="product-meta availability-cell">
 

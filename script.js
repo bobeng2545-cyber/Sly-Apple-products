@@ -393,17 +393,6 @@ function isProductAvailable(product) {
     return true;
 }
 
-    if (
-        typeof product.stock === "number" &&
-        product.stock <= 0
-    ) {
-        return false;
-    }
-
-    return true;
-
-}
-
 
 function getProductCategoryName(product) {
 

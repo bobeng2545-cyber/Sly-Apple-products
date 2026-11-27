@@ -1171,3 +1171,25 @@ button:disabled {
         grid-template-columns: 1fr;
     }
 }
+
+.checkbox-field {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+}
+
+.checkbox-field label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.checkbox-field input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #3478d4;
+    cursor: pointer;
+    flex-shrink: 0;
+}

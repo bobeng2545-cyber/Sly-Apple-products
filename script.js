@@ -363,7 +363,7 @@ function isIPhone(product) {
 
 function isProductAvailable(product) {
 
-    if (!product || product.isActive === false) {
+    if (!product) {
         return false;
     }
 
@@ -382,6 +382,16 @@ function isProductAvailable(product) {
     if (unavailableStatuses.includes(availability)) {
         return false;
     }
+
+    if (
+        typeof product.stock === "number" &&
+        product.stock <= 0
+    ) {
+        return false;
+    }
+
+    return true;
+}
 
     if (
         typeof product.stock === "number" &&
@@ -652,9 +662,9 @@ function convertFirebaseProduct(documentSnapshot) {
            data.is_new_arrival === true,
        
        isActive:
-          data.isActive === true ||
-          data.is_active === true ||
-          data.active === true,
+          data.isActive !== false &&
+          data.is_active !== false &&
+          data.active !== false,
 
     };
 

@@ -34,32 +34,10 @@ import {
     addDoc,
     updateDoc,
     deleteDoc,
-    serverTimestamp
+    serverTimestamp,
+    Timestamp
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    // FLASH SALES
-    totalFlashSales: $("totalFlashSales"),
-    liveFlashSales: $("liveFlashSales"),
-    scheduledFlashSales: $("scheduledFlashSales"),
-
-    addFlashSaleButton: $("addFlashSaleButton"),
-    flashSaleFormPanel: $("flashSaleFormPanel"),
-    flashSaleFormTitle: $("flashSaleFormTitle"),
-    closeFlashSaleForm: $("closeFlashSaleForm"),
-    flashSaleForm: $("flashSaleForm"),
-    editingFlashSaleId: $("editingFlashSaleId"),
-
-    flashSaleProduct: $("flashSaleProduct"),
-    flashSaleOriginalPrice: $("flashSaleOriginalPrice"),
-    flashSaleDiscountedPrice: $("flashSaleDiscountedPrice"),
-    flashSaleStart: $("flashSaleStart"),
-    flashSaleEnd: $("flashSaleEnd"),
-    flashSaleActive: $("flashSaleActive"),
-
-    flashSaleFormMessage: $("flashSaleFormMessage"),
-    cancelFlashSaleButton: $("cancelFlashSaleButton"),
-    saveFlashSaleButton: $("saveFlashSaleButton"),
-    flashSalesList: $("flashSalesList")
 
 
 /* =========================================================
@@ -228,7 +206,31 @@ const el = {
     cancelCategoryButtonBottom: $("cancelCategoryButtonBottom"),
     saveCategoryButton: $("saveCategoryButton"),
 
-    categoryList: $("categoryList")
+    categoryList: $("categoryList"),
+
+    // FLASH SALES
+    totalFlashSales: $("totalFlashSales"),
+    liveFlashSales: $("liveFlashSales"),
+    scheduledFlashSales: $("scheduledFlashSales"),
+
+    addFlashSaleButton: $("addFlashSaleButton"),
+    flashSaleFormPanel: $("flashSaleFormPanel"),
+    flashSaleFormTitle: $("flashSaleFormTitle"),
+    closeFlashSaleForm: $("closeFlashSaleForm"),
+    flashSaleForm: $("flashSaleForm"),
+    editingFlashSaleId: $("editingFlashSaleId"),
+
+    flashSaleProduct: $("flashSaleProduct"),
+    flashSaleOriginalPrice: $("flashSaleOriginalPrice"),
+    flashSaleDiscountedPrice: $("flashSaleDiscountedPrice"),
+    flashSaleStart: $("flashSaleStart"),
+    flashSaleEnd: $("flashSaleEnd"),
+    flashSaleActive: $("flashSaleActive"),
+
+    flashSaleFormMessage: $("flashSaleFormMessage"),
+    cancelFlashSaleButton: $("cancelFlashSaleButton"),
+    saveFlashSaleButton: $("saveFlashSaleButton"),
+    flashSalesList: $("flashSalesList")
 };
 
 

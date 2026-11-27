@@ -1067,10 +1067,6 @@ async function loadFlashSales() {
 
 function renderFlashSales() {
 
-    if (!flashSalesSection || !flashSalesGrid) {
-        return;
-    }
-
     const liveSales = [];
 
     flashSales.forEach(sale => {
@@ -1097,20 +1093,6 @@ function renderFlashSales() {
 
     });
 
-    if (liveSales.length === 0) {
-
-        flashSalesSection.hidden = true;
-
-        flashSalesGrid.innerHTML = "";
-
-        lastFlashSaleSignature = "";
-
-        return;
-
-    }
-
-    flashSalesSection.hidden = false;
-
     const signature = liveSales
         .map(item => item.sale.id)
         .sort()
@@ -1118,10 +1100,25 @@ function renderFlashSales() {
 
     lastFlashSaleSignature = signature;
 
+    if (!flashSalesSection || !flashSalesGrid) {
+        return;
+    }
+
+    if (liveSales.length === 0) {
+
+        flashSalesSection.hidden = true;
+
+        flashSalesGrid.innerHTML = "";
+
+        return;
+
+    }
+
+    flashSalesSection.hidden = false;
+
     flashSalesGrid.innerHTML = liveSales.map(item => {
 
         const product = item.product;
-
         const sale = item.sale;
 
         const percentage = getDiscountPercentage(
@@ -1248,13 +1245,16 @@ function renderFlashSales() {
 
 /* =========================================================
    15. FLASH SALE COUNTDOWN UPDATER
+
+   Updates countdowns on:
+   - Normal product cards
+   - Dedicated Flash Sale cards
+
+   Automatically refreshes products when promotions
+   start or expire.
 ========================================================= */
 
 function updateFlashSaleCountdowns() {
-
-    if (!flashSalesGrid) {
-        return;
-    }
 
     const now = Date.now();
 
@@ -1286,8 +1286,8 @@ function updateFlashSaleCountdowns() {
         .sort()
         .join("|");
 
-    // A sale may have just started or expired.
-    // Rebuild the section only when the live sale list changes.
+
+    // Detect a promotion that has started or expired.
 
     if (signature !== lastFlashSaleSignature) {
 
@@ -1316,7 +1316,12 @@ function updateFlashSaleCountdowns() {
 
     }
 
-    flashSalesGrid
+
+    // Update every countdown displayed on the storefront.
+    // This includes both normal product cards and
+    // dedicated Flash Sale cards.
+
+    document
         .querySelectorAll("[data-sale-countdown]")
         .forEach(element => {
 
@@ -1335,7 +1340,8 @@ function updateFlashSaleCountdowns() {
             const remaining =
                 sale.endAt.getTime() - now;
 
-            element.textContent = formatCountdown(remaining);
+            element.textContent =
+                formatCountdown(remaining);
 
         });
 
@@ -1622,6 +1628,13 @@ function getFilteredProducts() {
 
 /* =========================================================
    20. PRODUCT CARD DISPLAY
+
+   Active Flash Sales display:
+   - Flash Sale badge
+   - Discounted price
+   - Original price
+   - Discount percentage
+   - Live countdown directly on the product card
 ========================================================= */
 
 function renderProducts() {
@@ -1710,7 +1723,32 @@ function renderProducts() {
         const sale = getActiveFlashSale(product);
 
         const saleLabel = sale
-            ? `<span class="flash-sale-product-label">FLASH SALE</span>`
+            ? `
+                <span class="flash-sale-product-label">
+                    FLASH SALE
+                </span>
+            `
+            : "";
+
+        const saleCountdown = sale
+            ? `
+                <div class="flash-sale-countdown product-card-countdown">
+
+                    <span>
+                        <span class="countdown-clock">⏱</span>
+                        Offer ends in
+                    </span>
+
+                    <strong
+                        data-sale-countdown="${escapeHTML(sale.id)}"
+                    >
+                        ${formatCountdown(
+                            sale.endAt.getTime() - Date.now()
+                        )}
+                    </strong>
+
+                </div>
+            `
             : "";
 
         return `
@@ -1769,6 +1807,8 @@ function renderProducts() {
                         </button>
 
                     </div>
+
+                    ${saleCountdown}
 
                     <button
                         class="view-details-button"

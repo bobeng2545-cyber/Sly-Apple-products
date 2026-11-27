@@ -3,11 +3,11 @@
 
 /* =========================================================
    MR.SLY'S IPHONE CENTRE
-   PROFESSIONAL ADMIN DASHBOARD
+   MULTI-CATEGORY ADMIN DASHBOARD
 
    Firebase Authentication
-   Firestore product management
-   Cloudinary direct image uploads
+   Firestore product and category management
+   Cloudinary image uploads
    Inventory tracking
    Stock alerts
    Bulk product actions
@@ -16,8 +16,7 @@
    Firebase Storage is NOT used.
 ========================================================= */
 
-import { initializeApp, getApps, getApp } from
-    "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 
 import {
     getAuth,
@@ -44,7 +43,7 @@ import {
 ========================================================= */
 
 const firebaseConfig = {
-    apiKey: "AIzaSyAdrs0dxRvtXWDHCkF1S4k7N_rINRn_-S4",
+    apiKey: "AIzaSyAdrs0dxRvtXWDHCkF1S4k7N_rINRn_-4",
     authDomain: "mr-sly-iphone-centre.firebaseapp.com",
     projectId: "mr-sly-iphone-centre",
     storageBucket: "mr-sly-iphone-centre.firebasestorage.app",
@@ -53,7 +52,10 @@ const firebaseConfig = {
     measurementId: "G-4XX0E8ZWWZ"
 };
 
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const app = getApps().length
+    ? getApp()
+    : initializeApp(firebaseConfig);
+
 const auth = getAuth(app);
 const db = getFirestore(app);
 
@@ -63,6 +65,7 @@ const db = getFirestore(app);
 ========================================================= */
 
 const CLOUDINARY_CLOUD_NAME = "q3gpx421";
+
 const CLOUDINARY_UPLOAD_PRESET = "mr_sly_products";
 
 const CLOUDINARY_UPLOAD_URL =
@@ -79,116 +82,158 @@ const ALLOWED_IMAGE_TYPES = [
 
 
 /* =========================================================
-   3. DOM ELEMENTS
+   3. GENERAL HELPERS
 ========================================================= */
 
 const $ = id => document.getElementById(id);
 
-const loginScreen = $("loginScreen");
-const dashboardScreen = $("dashboardScreen");
+const el = {
+    loginScreen: $("loginScreen"),
+    dashboardScreen: $("dashboardScreen"),
 
-const loginForm = $("loginForm");
-const loginEmail = $("loginEmail");
-const loginPassword = $("loginPassword");
-const loginButton = $("loginButton");
-const loginError = $("loginError");
+    loginForm: $("loginForm"),
+    loginEmail: $("loginEmail"),
+    loginPassword: $("loginPassword"),
+    loginButton: $("loginButton"),
+    loginError: $("loginError"),
 
-const logoutButton = $("logoutButton");
-const adminEmailLabel = $("adminEmailLabel");
-const adminAvatar = $("adminAvatar");
+    logoutButton: $("logoutButton"),
+    adminEmailLabel: $("adminEmailLabel"),
+    adminAvatar: $("adminAvatar"),
 
-const pageTitle = $("pageTitle");
-const currentDate = $("currentDate");
-const sidebar = $("sidebar");
-const mobileMenuButton = $("mobileMenuButton");
+    pageTitle: $("pageTitle"),
+    currentDate: $("currentDate"),
 
-const sections = {
-    overview: $("overviewSection"),
-    products: $("productsSection"),
-    inventory: $("inventorySection"),
-    orders: $("ordersSection"),
-    customers: $("customersSection"),
-    reports: $("reportsSection"),
-    staff: $("staffSection"),
-    settings: $("settingsSection")
+    sidebar: $("sidebar"),
+    mobileMenuButton: $("mobileMenuButton"),
+    toast: $("toast"),
+
+    staffCurrentEmail: $("staffCurrentEmail"),
+    staffCurrentUid: $("staffCurrentUid"),
+
+    totalProducts: $("totalProducts"),
+    newProducts: $("newProducts"),
+    usedProducts: $("usedProducts"),
+    activeProducts: $("activeProducts"),
+    recentProducts: $("recentProducts"),
+
+    lowStockCount: $("lowStockCount"),
+    outOfStockCount: $("outOfStockCount"),
+    trackedStockCount: $("trackedStockCount"),
+
+    inventoryTracked: $("inventoryTracked"),
+    inventoryLow: $("inventoryLow"),
+    inventoryOut: $("inventoryOut"),
+    inventoryUntracked: $("inventoryUntracked"),
+    inventoryList: $("inventoryList"),
+
+    productFormPanel: $("productFormPanel"),
+    productForm: $("productForm"),
+    productFormTitle: $("productFormTitle"),
+    productFormMessage: $("productFormMessage"),
+    editingProductId: $("editingProductId"),
+
+    productCategory: $("productCategory"),
+    productSubcategory: $("productSubcategory"),
+
+    productName: $("productName"),
+    productModel: $("productModel"),
+    productBrand: $("productBrand"),
+
+    productCondition: $("productCondition"),
+    productStorage: $("productStorage"),
+    productPrice: $("productPrice"),
+    productAvailability: $("productAvailability"),
+
+    productBattery: $("productBattery"),
+    productWarranty: $("productWarranty"),
+
+    productSize: $("productSize"),
+    productColour: $("productColour"),
+    productMaterial: $("productMaterial"),
+    productPlatform: $("productPlatform"),
+
+    productSpecifications: $("productSpecifications"),
+    productDescription: $("productDescription"),
+
+    productStockQuantity: $("productStockQuantity"),
+    productLowStockThreshold: $("productLowStockThreshold"),
+
+    productImage: $("productImage"),
+    productIsActive: $("productIsActive"),
+
+    imagePreview: $("imagePreview"),
+    imageUploadStatus: $("imageUploadStatus"),
+
+    showProductFormButton: $("showProductFormButton"),
+    cancelProductButton: $("cancelProductButton"),
+    cancelProductButtonBottom: $("cancelProductButtonBottom"),
+    saveProductButton: $("saveProductButton"),
+
+    productSearch: $("productSearch"),
+    categoryFilter: $("categoryFilter"),
+    conditionFilter: $("conditionFilter"),
+    availabilityFilter: $("availabilityFilter"),
+    productSort: $("productSort"),
+
+    productList: $("productList"),
+
+    selectAllProducts: $("selectAllProducts"),
+    selectedCount: $("selectedCount"),
+
+    bulkActivateButton: $("bulkActivateButton"),
+    bulkDeactivateButton: $("bulkDeactivateButton"),
+    bulkDeleteButton: $("bulkDeleteButton"),
+
+    exportProductsButton: $("exportProductsButton"),
+
+    categoryFormPanel: $("categoryFormPanel"),
+    categoryForm: $("categoryForm"),
+    categoryFormTitle: $("categoryFormTitle"),
+    categoryFormMessage: $("categoryFormMessage"),
+    editingCategoryId: $("editingCategoryId"),
+
+    categoryName: $("categoryName"),
+    categoryDescription: $("categoryDescription"),
+    categorySubcategories: $("categorySubcategories"),
+    categoryIsActive: $("categoryIsActive"),
+
+    showCategoryFormButton: $("showCategoryFormButton"),
+    cancelCategoryButton: $("cancelCategoryButton"),
+    cancelCategoryButtonBottom: $("cancelCategoryButtonBottom"),
+    saveCategoryButton: $("saveCategoryButton"),
+
+    categoryList: $("categoryList")
 };
 
-const sectionTitles = {
-    overview: "Overview",
-    products: "Products",
-    inventory: "Inventory",
-    orders: "Orders",
-    customers: "Customers",
-    reports: "Reports",
-    staff: "Staff & Permissions",
-    settings: "Settings"
-};
 
-const totalProducts = $("totalProducts");
-const newProducts = $("newProducts");
-const usedProducts = $("usedProducts");
-const activeProducts = $("activeProducts");
+const sectionIds = [
+    "overview",
+    "products",
+    "categories",
+    "inventory",
+    "orders",
+    "customers",
+    "reports",
+    "staff",
+    "settings"
+];
 
-const recentProducts = $("recentProducts");
-const lowStockCount = $("lowStockCount");
-const outOfStockCount = $("outOfStockCount");
-const trackedStockCount = $("trackedStockCount");
+const sectionTitles = Object.fromEntries(
+    sectionIds.map(s => [
+        s,
+        s === "staff"
+            ? "Staff & Permissions"
+            : s[0].toUpperCase() + s.slice(1)
+    ])
+);
 
-const inventoryTracked = $("inventoryTracked");
-const inventoryLow = $("inventoryLow");
-const inventoryOut = $("inventoryOut");
-const inventoryUntracked = $("inventoryUntracked");
-const inventoryList = $("inventoryList");
-
-const productFormPanel = $("productFormPanel");
-const productForm = $("productForm");
-const productFormTitle = $("productFormTitle");
-const productFormMessage = $("productFormMessage");
-
-const editingProductId = $("editingProductId");
-
-const productName = $("productName");
-const productModel = $("productModel");
-const productCondition = $("productCondition");
-const productStorage = $("productStorage");
-const productPrice = $("productPrice");
-const productAvailability = $("productAvailability");
-const productBattery = $("productBattery");
-const productWarranty = $("productWarranty");
-const productDescription = $("productDescription");
-
-const productStockQuantity = $("productStockQuantity");
-const productLowStockThreshold = $("productLowStockThreshold");
-
-const productImage = $("productImage");
-const productIsActive = $("productIsActive");
-const imagePreview = $("imagePreview");
-const imageUploadStatus = $("imageUploadStatus");
-
-const showProductFormButton = $("showProductFormButton");
-const cancelProductButton = $("cancelProductButton");
-const cancelProductButtonBottom = $("cancelProductButtonBottom");
-const saveProductButton = $("saveProductButton");
-
-const productSearch = $("productSearch");
-const conditionFilter = $("conditionFilter");
-const availabilityFilter = $("availabilityFilter");
-const productSort = $("productSort");
-const productList = $("productList");
-
-const selectAllProducts = $("selectAllProducts");
-const selectedCount = $("selectedCount");
-
-const bulkActivateButton = $("bulkActivateButton");
-const bulkDeactivateButton = $("bulkDeactivateButton");
-const bulkDeleteButton = $("bulkDeleteButton");
-
-const exportProductsButton = $("exportProductsButton");
-
-const toast = $("toast");
-
-const staffCurrentEmail = $("staffCurrentEmail");
-const staffCurrentUid = $("staffCurrentUid");
+const sections = Object.fromEntries(
+    sectionIds.map(s => [
+        s,
+        $(`${s}Section`)
+    ])
+);
 
 
 /* =========================================================
@@ -196,26 +241,34 @@ const staffCurrentUid = $("staffCurrentUid");
 ========================================================= */
 
 let products = [];
+let categories = [];
+
 let currentAdmin = null;
-let toastTimeout = null;
+
 let savingProduct = false;
-let currentPreviewObjectURL = null;
-let selectedProductIds = new Set();
+let savingCategory = false;
+
 let loadingProducts = false;
+let loadingCategories = false;
+
+let toastTimer = null;
+let previewObjectURL = null;
+
+let selectedProductIds = new Set();
 
 
 /* =========================================================
-   5. GENERAL HELPERS
+   5. GENERAL UTILITIES
 ========================================================= */
 
 function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, character => ({
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
         "'": "&#039;"
-    })[character]);
+    }[c]));
 }
 
 
@@ -228,91 +281,82 @@ function formatMoney(value) {
 }
 
 
-function showToast(message, type = "success") {
-    clearTimeout(toastTimeout);
+function toast(message, type = "success") {
+    clearTimeout(toastTimer);
 
-    toast.textContent = message;
-    toast.className =
+    el.toast.textContent = message;
+
+    el.toast.className =
         `toast show ${type === "error" ? "error" : ""}`;
 
-    toastTimeout = setTimeout(() => {
-        toast.className = "toast";
+    toastTimer = setTimeout(() => {
+        el.toast.className = "toast";
     }, 3500);
 }
 
 
-function setLoginError(message = "") {
-    loginError.textContent = message;
-}
-
-
-function setFormMessage(message = "", type = "error") {
-    productFormMessage.textContent = message;
-
-    productFormMessage.className =
-        `message ${message && type === "error" ? "error-message" : ""}`;
-}
-
-
-function setImageStatus(message = "", type = "normal") {
-    imageUploadStatus.textContent = message;
-
-    imageUploadStatus.className =
-        `message ${type === "error" ? "error-message" : ""}`;
-}
-
-
-function getErrorMessage(error) {
+function errorMessage(error) {
     const code = error?.code || "";
 
-    const messages = {
+    const known = {
         "auth/invalid-credential":
             "The email or password is incorrect.",
 
         "auth/user-not-found":
-            "No administrator account was found with that email.",
+            "No account was found with that email.",
 
         "auth/wrong-password":
             "The password is incorrect.",
 
         "auth/invalid-email":
-            "Please enter a valid email address.",
+            "Enter a valid email address.",
 
         "auth/too-many-requests":
             "Too many attempts. Please wait before trying again.",
 
         "auth/network-request-failed":
-            "Network error. Check your internet connection.",
+            "Network error. Check your connection.",
 
         "permission-denied":
-            "Access denied. Check your Firebase security rules.",
+            "Access denied. Check your Firestore security rules.",
 
         "firestore/permission-denied":
             "Access denied. Check your Firestore security rules."
     };
 
-    return messages[code] || error?.message || "Something went wrong.";
+    return known[code] ||
+        error?.message ||
+        "Something went wrong.";
+}
+
+
+function setMessage(node, message = "", isError = false) {
+    node.textContent = message;
+
+    node.className =
+        `message ${message && isError ? "error-message" : ""}`;
 }
 
 
 function safeImageURL(value) {
-    if (!value || typeof value !== "string") return "";
+    if (typeof value !== "string" || !value.trim()) {
+        return "";
+    }
 
     try {
-        const url = new URL(value.trim());
+        const u = new URL(value.trim());
 
-        if (!["https:", "http:"].includes(url.protocol)) {
-            return "";
-        }
+        return ["https:", "http:"].includes(u.protocol)
+            ? u.href
+            : "";
 
-        return url.href;
     } catch {
         return "";
     }
 }
 
 
-function getTimestampValue(value) {
+function timestamp(value) {
     if (!value) return 0;
 
     if (typeof value.toMillis === "function") {
@@ -323,42 +367,42 @@ function getTimestampValue(value) {
         return value.getTime();
     }
 
-    if (typeof value === "number") {
-        return value;
-    }
-
-    return 0;
+    return typeof value === "number"
+        ? value
+        : 0;
 }
 
 
-function getStockQuantity(product) {
-    const value = product.stockQuantity;
-
-    if (value === null || value === undefined || value === "") {
+function quantity(product) {
+    if (
+        product.stockQuantity === null ||
+        product.stockQuantity === undefined ||
+        product.stockQuantity === ""
+    ) {
         return null;
     }
 
-    const number = Number(value);
+    const n = Number(product.stockQuantity);
 
-    return Number.isFinite(number) && number >= 0
-        ? number
+    return Number.isFinite(n) && n >= 0
+        ? n
         : null;
 }
 
 
-function getLowStockThreshold(product) {
-    const value = Number(product.lowStockThreshold);
+function threshold(product) {
+    const n = Number(product.lowStockThreshold);
 
-    return Number.isFinite(value) && value >= 0
-        ? value
+    return Number.isInteger(n) && n >= 0
+        ? n
         : 2;
 }
 
 
-function getStockStatus(product) {
-    const quantity = getStockQuantity(product);
+function stockStatus(product) {
+    const q = quantity(product);
 
-    if (quantity === null) {
+    if (q === null) {
         return {
             label: "Not tracked",
             className: "",
@@ -366,7 +410,7 @@ function getStockStatus(product) {
         };
     }
 
-    if (quantity === 0) {
+    if (q === 0) {
         return {
             label: "Out of stock",
             className: "inactive",
@@ -374,7 +418,7 @@ function getStockStatus(product) {
         };
     }
 
-    if (quantity <= getLowStockThreshold(product)) {
+    if (q <= threshold(product)) {
         return {
             label: "Low stock",
             className: "warning",
@@ -390,190 +434,382 @@ function getStockStatus(product) {
 }
 
 
+function categoryFor(product) {
+    return categories.find(
+        c => c.id === product.categoryId
+    ) || categories.find(c =>
+        c.name.toLowerCase() ===
+        String(
+            product.categoryName ||
+            product.category ||
+            ""
+        ).toLowerCase()
+    ) || null;
+}
+
+
+function isIPhone(product) {
+    const category = categoryFor(product);
+
+    const categoryText = `
+        ${category?.name || product.categoryName || product.category || ""}
+        ${product.name || ""}
+        ${product.model || ""}
+    `.toLowerCase();
+
+    return categoryText.includes("iphone") ||
+        categoryText.includes("phone") ||
+        categoryText.includes("mobile");
+}
+
+
+function isIPhoneCategory(category) {
+    return /iphone|phone|mobile|tablet/i.test(
+        category?.name || ""
+    );
+}
+
+
 /* =========================================================
-   6. IMAGE PREVIEW
+   6. CATEGORY DROPDOWNS
 ========================================================= */
 
-function clearImagePreview() {
-    if (currentPreviewObjectURL) {
-        URL.revokeObjectURL(currentPreviewObjectURL);
-        currentPreviewObjectURL = null;
+function updateCategorySelects(selectedId = "") {
+    const active = categories
+        .filter(c => c.isActive !== false)
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+    el.productCategory.innerHTML =
+        `<option value="">Select a category</option>` +
+        active.map(c =>
+            `<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}</option>`
+        ).join("");
+
+    if (
+        selectedId &&
+        active.some(c => c.id === selectedId)
+    ) {
+        el.productCategory.value = selectedId;
     }
 
-    imagePreview.onload = null;
-    imagePreview.onerror = null;
-    imagePreview.hidden = true;
-    imagePreview.removeAttribute("src");
+    const currentFilter =
+        el.categoryFilter.value || "all";
+
+    el.categoryFilter.innerHTML =
+        `<option value="all">All categories</option>` +
+        categories.map(c =>
+            `<option value="${escapeHTML(c.id)}">
+                ${escapeHTML(c.name)}
+                ${c.isActive === false ? " (Inactive)" : ""}
+            </option>`
+        ).join("");
+
+    if (
+        [...el.categoryFilter.options].some(
+            o => o.value === currentFilter
+        )
+    ) {
+        el.categoryFilter.value = currentFilter;
+    }
+
+    refreshSubcategoryOptions();
 }
 
 
-function displayExistingImage(imageURL) {
-    clearImagePreview();
+function refreshSubcategoryOptions(selected = "") {
+    const category = categories.find(
+        c => c.id === el.productCategory.value
+    );
 
-    const validURL = safeImageURL(imageURL);
+    const subs = Array.isArray(category?.subcategories)
+        ? category.subcategories
+        : [];
 
-    if (!validURL) return;
+    el.productSubcategory.innerHTML =
+        `<option value="">Select subcategory (optional)</option>` +
+        subs.map(s =>
+            `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`
+        ).join("");
 
-    imagePreview.onerror = () => {
-        imagePreview.hidden = true;
-        imagePreview.removeAttribute("src");
-    };
-
-    imagePreview.onload = () => {
-        imagePreview.hidden = false;
-    };
-
-    imagePreview.src = validURL;
+    if (selected && subs.includes(selected)) {
+        el.productSubcategory.value = selected;
+    }
 }
 
 
 /* =========================================================
-   7. CLOUDINARY VALIDATION AND UPLOAD
+   7. DYNAMIC PRODUCT FIELDS
 ========================================================= */
 
-function validateImageFile(file) {
-    if (!file) return "Please select an image.";
+function applyCategoryFields() {
+    const category = categories.find(
+        c => c.id === el.productCategory.value
+    );
+
+    const name = category?.name || "";
+
+    const iphone = /iphone/i.test(name);
+
+    const phoneTablet = isIPhoneCategory(category);
+
+    const fashion =
+        /fashion|clothing|apparel|shoe|footwear/i.test(name);
+
+    const beauty =
+        /beauty|personal care|cosmetic|skincare/i.test(name);
+
+    const gaming = /gaming|game/i.test(name);
+
+    const show = {
+        condition: phoneTablet,
+
+        storage:
+            phoneTablet ||
+            /computer|laptop|electronic/i.test(name),
+
+        battery: iphone,
+
+        warranty: !fashion && !beauty,
+
+        size: fashion || beauty,
+
+        colour:
+            fashion ||
+            /home|kitchen|accessor/i.test(name),
+
+        material:
+            fashion ||
+            /home|kitchen/i.test(name),
+
+        platform: gaming
+    };
+
+    document.querySelectorAll(
+        "[data-field-group]"
+    ).forEach(field => {
+        const key = field.dataset.fieldGroup;
+
+        field.hidden = !show[key];
+    });
+
+    el.productCondition.required = false;
+    el.productStorage.required = false;
+    el.productBattery.required = false;
+
+    if (iphone) {
+        el.productCondition.required = true;
+        el.productStorage.required = true;
+    }
+}
+
+
+/* =========================================================
+   8. IMAGE PREVIEW AND CLOUDINARY UPLOAD
+========================================================= */
+
+function clearPreview() {
+    if (previewObjectURL) {
+        URL.revokeObjectURL(previewObjectURL);
+    }
+
+    previewObjectURL = null;
+
+    el.imagePreview.onload = null;
+    el.imagePreview.onerror = null;
+
+    el.imagePreview.hidden = true;
+
+    el.imagePreview.removeAttribute("src");
+}
+
+
+function showImage(url) {
+    clearPreview();
+
+    const valid = safeImageURL(url);
+
+    if (!valid) return;
+
+    el.imagePreview.onload = () => {
+        el.imagePreview.hidden = false;
+    };
+
+    el.imagePreview.onerror = () => {
+        el.imagePreview.hidden = true;
+
+        el.imagePreview.removeAttribute("src");
+    };
+
+    el.imagePreview.src = valid;
+}
+
+
+function validateImage(file) {
+    if (!file) {
+        return "Choose an image.";
+    }
 
     if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-        return "Select a JPG, PNG, WEBP or GIF image.";
+        return "Use JPG, PNG, WEBP or GIF.";
     }
 
     if (file.size > MAX_IMAGE_SIZE) {
-        return "Image is too large. Maximum allowed size is 8MB.";
+        return "Image must not exceed 8MB.";
     }
 
     return "";
 }
 
 
-async function uploadProductImage(file) {
-    const validationError = validateImageFile(file);
+async function uploadImage(file) {
+    const issue = validateImage(file);
 
-    if (validationError) {
-        throw new Error(validationError);
+    if (issue) {
+        throw new Error(issue);
     }
 
-    const formData = new FormData();
+    const body = new FormData();
 
-    formData.append("file", file);
-    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+    body.append("file", file);
 
-    const response = await fetch(CLOUDINARY_UPLOAD_URL, {
-        method: "POST",
-        body: formData
-    });
+    body.append(
+        "upload_preset",
+        CLOUDINARY_UPLOAD_PRESET
+    );
 
-    let result;
+    const response = await fetch(
+        CLOUDINARY_UPLOAD_URL,
+        {
+            method: "POST",
+            body
+        }
+    );
 
-    try {
-        result = await response.json();
-    } catch {
-        throw new Error("Cloudinary returned an invalid response.");
-    }
+    const result = await response.json().catch(
+        () => ({})
+    );
 
     if (!response.ok) {
-        console.error("Cloudinary upload error:", result);
-
         throw new Error(
             result?.error?.message ||
-            "Image upload failed. Check your Cloudinary settings."
+            "Cloudinary image upload failed."
         );
     }
 
-    const secureURL = safeImageURL(result.secure_url);
+    const url = safeImageURL(result.secure_url);
 
-    if (!secureURL || !secureURL.startsWith("https://")) {
-        throw new Error("Cloudinary did not return a valid secure image URL.");
+    if (!url || !url.startsWith("https://")) {
+        throw new Error(
+            "Cloudinary did not return a secure image URL."
+        );
     }
 
-    return secureURL;
+    return url;
 }
 
 
 /* =========================================================
-   8. ADMINISTRATOR AUTHORIZATION
+   9. ADMIN AUTHORIZATION
 ========================================================= */
 
 async function verifyAdministrator(user) {
     if (!user) return false;
 
-    const adminReference = doc(db, "admins", user.uid);
-    const adminSnapshot = await getDoc(adminReference);
+    const snap = await getDoc(
+        doc(db, "admins", user.uid)
+    );
 
-    if (!adminSnapshot.exists()) return false;
+    if (!snap.exists()) return false;
 
-    const adminData = adminSnapshot.data();
+    const data = snap.data();
 
-    return adminData.role === "admin" &&
-        adminData.active !== false;
+    return data.role === "admin" &&
+        data.active !== false;
 }
 
 
 function showLogin() {
     currentAdmin = null;
+
     products = [];
+    categories = [];
+
     selectedProductIds.clear();
 
-    dashboardScreen.hidden = true;
-    loginScreen.hidden = false;
+    el.dashboardScreen.hidden = true;
+    el.loginScreen.hidden = false;
 
-    if (sidebar) sidebar.classList.remove("mobile-open");
+    el.sidebar.classList.remove("mobile-open");
 }
 
 
 function showDashboard(user) {
     currentAdmin = user;
 
-    loginScreen.hidden = true;
-    dashboardScreen.hidden = false;
+    el.loginScreen.hidden = true;
+    el.dashboardScreen.hidden = false;
 
-    adminEmailLabel.textContent = user.email || "Administrator";
-    adminAvatar.textContent =
+    el.adminEmailLabel.textContent =
+        user.email || "Administrator";
+
+    el.adminAvatar.textContent =
         (user.email || "A").charAt(0).toUpperCase();
 
-    staffCurrentEmail.textContent = user.email || "Not available";
-    staffCurrentUid.textContent = `UID: ${user.uid}`;
+    el.staffCurrentEmail.textContent =
+        user.email || "Not available";
+
+    el.staffCurrentUid.textContent =
+        `UID: ${user.uid}`;
 
     showSection("overview");
-    loadProducts();
+
+    loadAllData();
 }
 
 
 /* =========================================================
-   9. LOGIN
+   10. LOGIN AND LOGOUT
 ========================================================= */
 
-loginForm.addEventListener("submit", async event => {
-    event.preventDefault();
+el.loginForm.addEventListener(
+    "submit",
+    async event => {
+        event.preventDefault();
 
-    setLoginError("");
+        setMessage(el.loginError, "");
 
-    const email = loginEmail.value.trim();
-    const password = loginPassword.value;
+        el.loginButton.disabled = true;
 
-    if (!email || !password) {
-        setLoginError("Enter your email and password.");
-        return;
+        el.loginButton.textContent = "Signing in...";
+
+        try {
+            await signInWithEmailAndPassword(
+                auth,
+                el.loginEmail.value.trim(),
+                el.loginPassword.value
+            );
+
+        } catch (error) {
+            console.error(
+                "Admin login error:",
+                error
+            );
+
+            setMessage(
+                el.loginError,
+                errorMessage(error),
+                true
+            );
+
+        } finally {
+            el.loginButton.disabled = false;
+
+            el.loginButton.textContent =
+                "Sign in securely";
+        }
     }
+);
 
-    loginButton.disabled = true;
-    loginButton.textContent = "Signing in...";
-
-    try {
-        await signInWithEmailAndPassword(auth, email, password);
-    } catch (error) {
-        console.error("Admin login error:", error);
-        setLoginError(getErrorMessage(error));
-    } finally {
-        loginButton.disabled = false;
-        loginButton.textContent = "Sign in securely";
-    }
-});
-
-
-/* =========================================================
-   10. AUTHENTICATION STATE
-========================================================= */
 
 onAuthStateChanged(auth, async user => {
     if (!user) {
@@ -582,14 +818,15 @@ onAuthStateChanged(auth, async user => {
     }
 
     try {
-        const isAdmin = await verifyAdministrator(user);
-
-        if (!isAdmin) {
+        if (!(await verifyAdministrator(user))) {
             await signOut(auth);
+
             showLogin();
 
-            setLoginError(
-                "This account is not authorized to access the admin dashboard."
+            setMessage(
+                el.loginError,
+                "This account is not authorized to access the admin dashboard.",
+                true
             );
 
             return;
@@ -598,207 +835,369 @@ onAuthStateChanged(auth, async user => {
         showDashboard(user);
 
     } catch (error) {
-        console.error("Administrator verification failed:", error);
+        console.error(
+            "Administrator verification failed:",
+            error
+        );
 
         try {
             await signOut(auth);
-        } catch (signOutError) {
-            console.error("Sign-out after verification failure:", signOutError);
+        } catch (e) {
+            console.error(e);
         }
 
         showLogin();
 
-        setLoginError(
-            "Could not verify administrator access. Check your connection and Firebase rules."
+        setMessage(
+            el.loginError,
+            "Could not verify administrator access. Check your connection and Firebase rules.",
+            true
         );
     }
 });
 
 
-/* =========================================================
-   11. LOGOUT
-========================================================= */
+el.logoutButton.addEventListener(
+    "click",
+    async () => {
+        el.logoutButton.disabled = true;
 
-logoutButton.addEventListener("click", async () => {
-    logoutButton.disabled = true;
+        try {
+            await signOut(auth);
 
-    try {
-        await signOut(auth);
-        showToast("You have signed out.");
-    } catch (error) {
-        console.error("Logout error:", error);
-        showToast(getErrorMessage(error), "error");
-    } finally {
-        logoutButton.disabled = false;
+            toast("You have signed out.");
+
+        } catch (error) {
+            toast(
+                errorMessage(error),
+                "error"
+            );
+
+        } finally {
+            el.logoutButton.disabled = false;
+        }
     }
-});
+);
 
 
 /* =========================================================
-   12. NAVIGATION
+   11. DASHBOARD NAVIGATION
 ========================================================= */
 
-function showSection(section) {
-    if (!sections[section]) return;
+function showSection(key) {
+    if (!sections[key]) return;
 
-    Object.entries(sections).forEach(([key, element]) => {
-        element.hidden = key !== section;
-    });
+    Object.entries(sections).forEach(
+        ([name, node]) => {
+            node.hidden = name !== key;
+        }
+    );
 
-    pageTitle.textContent = sectionTitles[section] || "Dashboard";
+    el.pageTitle.textContent =
+        sectionTitles[key] || "Dashboard";
 
-    document.querySelectorAll(".side-link").forEach(button => {
+    document.querySelectorAll(
+        ".side-link"
+    ).forEach(button => {
         button.classList.toggle(
             "active",
-            button.dataset.section === section
+            button.dataset.section === key
         );
     });
 
-    sidebar.classList.remove("mobile-open");
+    el.sidebar.classList.remove("mobile-open");
 
-    if (section === "inventory") {
+    if (key === "inventory") {
         renderInventory();
+    }
+
+    if (key === "categories") {
+        renderCategories();
     }
 }
 
 
-document.querySelectorAll(".side-link").forEach(button => {
-    button.addEventListener("click", () => {
-        showSection(button.dataset.section);
-    });
+document.querySelectorAll(
+    ".side-link"
+).forEach(button => {
+    button.addEventListener(
+        "click",
+        () => {
+            showSection(button.dataset.section);
+        }
+    );
 });
 
 
-document.querySelectorAll("[data-open-products]").forEach(button => {
-    button.addEventListener("click", () => {
-        showSection("products");
-    });
+document.querySelectorAll(
+    "[data-open-products]"
+).forEach(button => {
+    button.addEventListener(
+        "click",
+        () => showSection("products")
+    );
 });
 
 
-document.querySelectorAll("[data-open-inventory]").forEach(button => {
-    button.addEventListener("click", () => {
-        showSection("inventory");
-    });
+document.querySelectorAll(
+    "[data-open-inventory]"
+).forEach(button => {
+    button.addEventListener(
+        "click",
+        () => showSection("inventory")
+    );
 });
 
 
-mobileMenuButton.addEventListener("click", () => {
-    sidebar.classList.toggle("mobile-open");
-});
-
-
-document.addEventListener("click", event => {
-    if (
-        window.innerWidth <= 760 &&
-        sidebar.classList.contains("mobile-open") &&
-        !sidebar.contains(event.target) &&
-        !mobileMenuButton.contains(event.target)
-    ) {
-        sidebar.classList.remove("mobile-open");
+el.mobileMenuButton.addEventListener(
+    "click",
+    () => {
+        el.sidebar.classList.toggle(
+            "mobile-open"
+        );
     }
-});
+);
+
+
+document.addEventListener(
+    "click",
+    event => {
+        if (
+            window.innerWidth <= 760 &&
+            el.sidebar.classList.contains("mobile-open") &&
+            !el.sidebar.contains(event.target) &&
+            !el.mobileMenuButton.contains(event.target)
+        ) {
+            el.sidebar.classList.remove(
+                "mobile-open"
+            );
+        }
+    }
+);
+
+
+el.currentDate.textContent =
+    new Intl.DateTimeFormat("en-GH", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    }).format(new Date());
 
 
 /* =========================================================
-   13. DATE DISPLAY
+   12. LOAD DATABASE DATA
 ========================================================= */
 
-currentDate.textContent = new Intl.DateTimeFormat("en-GH", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric"
-}).format(new Date());
+async function loadAllData() {
+    await Promise.all([
+        loadCategories(),
+        loadProducts()
+    ]);
+}
 
 
-/* =========================================================
-   14. LOAD PRODUCTS FROM FIRESTORE
-========================================================= */
+async function loadCategories() {
+    if (!currentAdmin || loadingCategories) return;
+
+    loadingCategories = true;
+
+    el.categoryList.innerHTML =
+        '<p class="empty-state">Loading categories...</p>';
+
+    try {
+        const snap = await getDocs(
+            collection(db, "categories")
+        );
+
+        categories = snap.docs.map(d => {
+            const data = d.data();
+
+            return {
+                id: d.id,
+
+                name: String(data.name || ""),
+
+                description:
+                    String(data.description || ""),
+
+                subcategories:
+                    Array.isArray(data.subcategories)
+                        ? data.subcategories
+                        : [],
+
+                isActive: data.isActive !== false,
+
+                createdAt: data.createdAt || null,
+
+                updatedAt: data.updatedAt || null
+            };
+
+        }).filter(c => c.name.trim());
+
+        categories.sort(
+            (a, b) => a.name.localeCompare(b.name)
+        );
+
+        updateCategorySelects();
+
+        renderCategories();
+
+        renderProducts();
+
+    } catch (error) {
+        console.error(
+            "Category loading error:",
+            error
+        );
+
+        el.categoryList.innerHTML =
+            `<p class="empty-state">
+                Could not load categories.
+                ${escapeHTML(errorMessage(error))}
+            </p>`;
+
+        toast(
+            errorMessage(error),
+            "error"
+        );
+
+    } finally {
+        loadingCategories = false;
+    }
+}
+
 
 async function loadProducts() {
     if (!currentAdmin || loadingProducts) return;
 
     loadingProducts = true;
 
-    productList.innerHTML =
+    el.productList.innerHTML =
         '<p class="empty-state">Loading products...</p>';
 
-    recentProducts.innerHTML =
-        '<p class="empty-state">Loading inventory...</p>';
-
-    inventoryList.innerHTML =
+    el.recentProducts.innerHTML =
         '<p class="empty-state">Loading inventory...</p>';
 
     try {
-        const snapshot = await getDocs(collection(db, "products"));
+        const snap = await getDocs(
+            collection(db, "products")
+        );
 
-        products = snapshot.docs.map(productDocument => {
-            const data = productDocument.data();
+        products = snap.docs.map(d => {
+            const x = d.data();
+
+            const legacyCategory =
+                x.categoryName ||
+                x.category ||
+                (
+                    x.condition || x.storage
+                        ? "Phones & Tablets"
+                        : "Uncategorised"
+                );
 
             return {
-                id: productDocument.id,
+                id: d.id,
 
-                name: data.name || data.model || "Unnamed iPhone",
-                model: data.model || data.name || "",
-                condition: data.condition || "Brand-new",
-                storage: data.storage || "",
-                price: Number(data.price) || 0,
-                availability: data.availability || "In Stock",
-                battery: data.battery || "",
-                warranty: data.warranty || "",
-                description: data.description || "",
+                name: x.name || x.model || "Unnamed product",
+
+                model: x.model || x.name || "",
+
+                categoryId: x.categoryId || "",
+
+                categoryName: legacyCategory,
+
+                subcategory: x.subcategory || "",
+
+                brand: x.brand || "",
+
+                condition: x.condition || "",
+
+                storage: x.storage || "",
+
+                price: Number(x.price) || 0,
+
+                availability:
+                    x.availability || "In Stock",
+
+                battery: x.battery || "",
+
+                warranty: x.warranty || "",
+
+                size: x.size || "",
+
+                colour: x.colour || "",
+
+                material: x.material || "",
+
+                platform: x.platform || "",
+
+                specifications: x.specifications || "",
+
+                description: x.description || "",
 
                 image:
-                    data.image ||
-                    data.imageUrl ||
-                    data.image_url ||
+                    x.image ||
+                    x.imageUrl ||
+                    x.image_url ||
                     "",
 
-                isActive: data.isActive !== false,
+                isActive: x.isActive !== false,
 
                 stockQuantity:
-                    data.stockQuantity !== undefined
-                        ? data.stockQuantity
+                    x.stockQuantity !== undefined
+                        ? x.stockQuantity
                         : null,
 
                 lowStockThreshold:
-                    data.lowStockThreshold !== undefined
-                        ? data.lowStockThreshold
+                    x.lowStockThreshold !== undefined
+                        ? x.lowStockThreshold
                         : 2,
 
-                createdAt: data.createdAt || null,
-                updatedAt: data.updatedAt || null
+                createdAt: x.createdAt || null,
+
+                updatedAt: x.updatedAt || null
             };
         });
 
-        products.sort((a, b) => {
-            return getTimestampValue(b.createdAt) -
-                getTimestampValue(a.createdAt);
-        });
+        products.sort(
+            (a, b) =>
+                timestamp(b.createdAt) -
+                timestamp(a.createdAt)
+        );
 
         selectedProductIds.clear();
 
         renderProducts();
+
         renderStatistics();
+
         renderRecentProducts();
+
         renderInventory();
 
-        console.log("Products loaded:", products.length);
-
     } catch (error) {
-        console.error("Product loading error:", error);
+        console.error(
+            "Product loading error:",
+            error
+        );
 
-        productList.innerHTML =
-            '<p class="empty-state">Could not load products. Check Firestore rules and your connection.</p>';
+        el.productList.innerHTML =
+            `<p class="empty-state">
+                Could not load products.
+                ${escapeHTML(errorMessage(error))}
+            </p>`;
 
-        recentProducts.innerHTML =
+        el.recentProducts.innerHTML =
             '<p class="empty-state">Inventory could not be loaded.</p>';
 
-        inventoryList.innerHTML =
+        el.inventoryList.innerHTML =
             '<p class="empty-state">Inventory could not be loaded.</p>';
 
-        showToast(getErrorMessage(error), "error");
+        toast(
+            errorMessage(error),
+            "error"
+        );
 
     } finally {
         loadingProducts = false;
@@ -807,202 +1206,261 @@ async function loadProducts() {
 
 
 /* =========================================================
-   15. DASHBOARD STATISTICS
+   13. OVERVIEW STATISTICS
 ========================================================= */
 
 function renderStatistics() {
-    totalProducts.textContent = products.length;
+    el.totalProducts.textContent =
+        products.length;
 
-    newProducts.textContent = products.filter(
-        product => product.condition === "Brand-new"
-    ).length;
+    el.newProducts.textContent =
+        products.filter(
+            p =>
+                isIPhone(p) &&
+                p.condition === "Brand-new"
+        ).length;
 
-    usedProducts.textContent = products.filter(
-        product => product.condition === "UK-used"
-    ).length;
+    el.usedProducts.textContent =
+        products.filter(
+            p =>
+                isIPhone(p) &&
+                p.condition === "UK-used"
+        ).length;
 
-    activeProducts.textContent = products.filter(
-        product => product.isActive
-    ).length;
+    el.activeProducts.textContent =
+        products.filter(
+            p => p.isActive
+        ).length;
 
     const tracked = products.filter(
-        product => getStockQuantity(product) !== null
+        p => quantity(p) !== null
     );
 
-    const low = products.filter(
-        product => getStockStatus(product).type === "low"
-    );
+    el.lowStockCount.textContent =
+        products.filter(
+            p => stockStatus(p).type === "low"
+        ).length;
 
-    const out = products.filter(
-        product => getStockStatus(product).type === "out"
-    );
+    el.outOfStockCount.textContent =
+        products.filter(
+            p => stockStatus(p).type === "out"
+        ).length;
 
-    lowStockCount.textContent = low.length;
-    outOfStockCount.textContent = out.length;
-    trackedStockCount.textContent = tracked.length;
+    el.trackedStockCount.textContent =
+        tracked.length;
 
-    inventoryTracked.textContent = tracked.length;
-    inventoryLow.textContent = low.length;
-    inventoryOut.textContent = out.length;
-    inventoryUntracked.textContent = products.length - tracked.length;
+    el.inventoryTracked.textContent =
+        tracked.length;
+
+    el.inventoryLow.textContent =
+        products.filter(
+            p => stockStatus(p).type === "low"
+        ).length;
+
+    el.inventoryOut.textContent =
+        products.filter(
+            p => stockStatus(p).type === "out"
+        ).length;
+
+    el.inventoryUntracked.textContent =
+        products.length - tracked.length;
 }
 
-
-/* =========================================================
-   16. RECENT PRODUCTS
-========================================================= */
 
 function renderRecentProducts() {
     if (!products.length) {
-        recentProducts.innerHTML =
+        el.recentProducts.innerHTML =
             '<p class="empty-state">No products have been added yet.</p>';
+
         return;
     }
 
-    recentProducts.innerHTML = products.slice(0, 5).map(product => {
-        const image = safeImageURL(product.image);
-
-        return `
+    el.recentProducts.innerHTML =
+        products.slice(0, 5).map(p => `
             <div class="recent-item">
-                <img
-                    src="${escapeHTML(image)}"
-                    alt="${escapeHTML(product.name)}"
-                    onerror="this.style.visibility='hidden'"
-                >
+
+                ${
+                    safeImageURL(p.image)
+                        ? `<img
+                            src="${escapeHTML(safeImageURL(p.image))}"
+                            alt="${escapeHTML(p.name)}"
+                        >`
+                        : '<span class="product-image-placeholder">IMG</span>'
+                }
+
                 <div>
-                    <strong>${escapeHTML(product.name)}</strong>
+                    <strong>${escapeHTML(p.name)}</strong>
+
                     <small>
-                        ${escapeHTML(product.condition)} ·
-                        ${escapeHTML(product.storage)} ·
-                        ${formatMoney(product.price)}
+                        ${escapeHTML(p.categoryName)}
+                        ·
+                        ${formatMoney(p.price)}
                     </small>
                 </div>
+
             </div>
-        `;
-    }).join("");
+        `).join("");
 }
 
 
 /* =========================================================
-   17. PRODUCT FILTERING AND SORTING
+   14. PRODUCT FILTERING
 ========================================================= */
 
-function getFilteredProducts() {
-    const searchTerm = productSearch.value.trim().toLowerCase();
-    const selectedCondition = conditionFilter.value;
-    const selectedAvailability = availabilityFilter.value;
-    const sortOption = productSort.value;
+function filteredProducts() {
+    const term =
+        el.productSearch.value.trim().toLowerCase();
 
-    let filtered = products.filter(product => {
-        const searchableText = [
-            product.name,
-            product.model,
-            product.condition,
-            product.storage,
-            product.availability
+    const cat = el.categoryFilter.value;
+
+    const cond = el.conditionFilter.value;
+
+    const avail = el.availabilityFilter.value;
+
+    let list = products.filter(p => {
+        const text = [
+            p.name,
+            p.model,
+            p.brand,
+            p.categoryName,
+            p.subcategory,
+            p.condition,
+            p.storage,
+            p.availability
         ].join(" ").toLowerCase();
 
-        const matchesSearch = searchableText.includes(searchTerm);
+        return text.includes(term) &&
 
-        const matchesCondition =
-            selectedCondition === "all" ||
-            product.condition === selectedCondition;
+            (
+                cat === "all" ||
+                p.categoryId === cat ||
+                (
+                    !p.categoryId &&
+                    categoryFor(p)?.id === cat
+                )
+            ) &&
 
-        const matchesAvailability =
-            selectedAvailability === "all" ||
-            product.availability === selectedAvailability;
+            (
+                cond === "all" ||
+                p.condition === cond
+            ) &&
 
-        return matchesSearch && matchesCondition && matchesAvailability;
+            (
+                avail === "all" ||
+                p.availability === avail
+            );
     });
 
-    filtered = [...filtered];
+    list = [...list];
 
-    switch (sortOption) {
-        case "oldest":
-            filtered.sort((a, b) =>
-                getTimestampValue(a.createdAt) -
-                getTimestampValue(b.createdAt)
-            );
-            break;
+    const sort = el.productSort.value;
 
-        case "price-high":
-            filtered.sort((a, b) => b.price - a.price);
-            break;
+    if (sort === "oldest") {
+        list.sort(
+            (a, b) =>
+                timestamp(a.createdAt) -
+                timestamp(b.createdAt)
+        );
 
-        case "price-low":
-            filtered.sort((a, b) => a.price - b.price);
-            break;
+    } else if (sort === "price-high") {
+        list.sort(
+            (a, b) => b.price - a.price
+        );
 
-        case "name":
-            filtered.sort((a, b) =>
-                a.name.localeCompare(b.name)
-            );
-            break;
+    } else if (sort === "price-low") {
+        list.sort(
+            (a, b) => a.price - b.price
+        );
 
-        default:
-            filtered.sort((a, b) =>
-                getTimestampValue(b.createdAt) -
-                getTimestampValue(a.createdAt)
-            );
+    } else if (sort === "name") {
+        list.sort(
+            (a, b) => a.name.localeCompare(b.name)
+        );
+
+    } else {
+        list.sort(
+            (a, b) =>
+                timestamp(b.createdAt) -
+                timestamp(a.createdAt)
+        );
     }
 
-    return filtered;
+    return list;
 }
 
 
 /* =========================================================
-   18. RENDER PRODUCT LIST
+   15. PRODUCT DISPLAY
 ========================================================= */
 
 function renderProducts() {
-    const filteredProducts = getFilteredProducts();
+    const list = filteredProducts();
 
-    if (!filteredProducts.length) {
-        productList.innerHTML =
-            '<p class="empty-state">No matching products found.</p>';
+    if (!list.length) {
+        el.productList.innerHTML =
+            '<p class="empty-state">No matching products found. Add a category first if this is a new store.</p>';
 
-        updateSelectionInterface([]);
+        updateSelection(list);
+
         return;
     }
 
-    productList.innerHTML = filteredProducts.map(product => {
-        const image = safeImageURL(product.image);
-        const stock = getStockStatus(product);
+    el.productList.innerHTML = list.map(p => {
+        const stock = stockStatus(p);
+
+        const img = safeImageURL(p.image);
 
         return `
             <article class="product-row">
 
                 <div class="product-info">
+
                     <input
                         class="product-select"
                         type="checkbox"
-                        data-select-product="${escapeHTML(product.id)}"
-                        ${selectedProductIds.has(product.id) ? "checked" : ""}
-                        aria-label="Select ${escapeHTML(product.name)}"
+                        data-select-product="${escapeHTML(p.id)}"
+                        ${selectedProductIds.has(p.id) ? "checked" : ""}
+                        aria-label="Select ${escapeHTML(p.name)}"
                     >
 
-                    <img
-                        src="${escapeHTML(image)}"
-                        alt="${escapeHTML(product.name)}"
-                        onerror="this.style.visibility='hidden'"
-                    >
+                    ${
+                        img
+                            ? `<img
+                                src="${escapeHTML(img)}"
+                                alt="${escapeHTML(p.name)}"
+                            >`
+                            : '<span class="product-image-placeholder">IMG</span>'
+                    }
 
                     <div>
-                        <strong>${escapeHTML(product.name)}</strong>
+                        <strong>${escapeHTML(p.name)}</strong>
+
                         <small>
-                            ${escapeHTML(product.condition)} ·
-                            ${escapeHTML(product.storage)}
+                            ${escapeHTML(p.categoryName)}
+
+                            ${
+                                p.subcategory
+                                    ? " · " + escapeHTML(p.subcategory)
+                                    : ""
+                            }
+
+                            ${
+                                p.brand
+                                    ? " · " + escapeHTML(p.brand)
+                                    : ""
+                            }
                         </small>
                     </div>
+
                 </div>
 
                 <div class="product-meta">
-                    ${formatMoney(product.price)}
+                    ${formatMoney(p.price)}
                 </div>
 
                 <div class="product-meta">
-                    <span class="status-pill ${product.isActive ? "" : "inactive"}">
-                        ${product.isActive ? "Active" : "Inactive"}
+                    <span class="status-pill ${p.isActive ? "" : "inactive"}">
+                        ${p.isActive ? "Active" : "Inactive"}
                     </span>
                 </div>
 
@@ -1013,118 +1471,145 @@ function renderProducts() {
                 </div>
 
                 <div class="row-actions">
-                    <button type="button" data-edit="${escapeHTML(product.id)}">
-                        Edit
+
+                    <button
+                        type="button"
+                        data-edit="${escapeHTML(p.id)}"
+                    >Edit</button>
+
+                    <button
+                        type="button"
+                        data-toggle="${escapeHTML(p.id)}"
+                    >
+                        ${p.isActive ? "Deactivate" : "Activate"}
                     </button>
 
-                    <button type="button" data-toggle="${escapeHTML(product.id)}">
-                        ${product.isActive ? "Deactivate" : "Activate"}
-                    </button>
+                    <button
+                        type="button"
+                        class="delete-button"
+                        data-delete="${escapeHTML(p.id)}"
+                    >Delete</button>
 
-                    <button type="button"
-                            class="delete-button"
-                            data-delete="${escapeHTML(product.id)}">
-                        Delete
-                    </button>
                 </div>
 
             </article>
         `;
     }).join("");
 
-    updateSelectionInterface(filteredProducts);
+    updateSelection(list);
 }
 
 
-function updateSelectionInterface(visibleProducts) {
-    const visibleIds = visibleProducts.map(product => product.id);
+function updateSelection(visible) {
+    const ids = visible.map(p => p.id);
 
-    const selectedVisible = visibleIds.filter(
+    const selected = ids.filter(
         id => selectedProductIds.has(id)
     );
 
-    selectedCount.textContent =
+    el.selectedCount.textContent =
         `${selectedProductIds.size} selected`;
 
-    selectAllProducts.checked =
-        visibleIds.length > 0 &&
-        selectedVisible.length === visibleIds.length;
+    el.selectAllProducts.checked =
+        ids.length > 0 &&
+        selected.length === ids.length;
 
-    selectAllProducts.indeterminate =
-        selectedVisible.length > 0 &&
-        selectedVisible.length < visibleIds.length;
+    el.selectAllProducts.indeterminate =
+        selected.length > 0 &&
+        selected.length < ids.length;
 
-    const hasSelection = selectedProductIds.size > 0;
+    const has = selectedProductIds.size > 0;
 
-    bulkActivateButton.disabled = !hasSelection;
-    bulkDeactivateButton.disabled = !hasSelection;
-    bulkDeleteButton.disabled = !hasSelection;
+    el.bulkActivateButton.disabled = !has;
+
+    el.bulkDeactivateButton.disabled = !has;
+
+    el.bulkDeleteButton.disabled = !has;
 }
 
 
 /* =========================================================
-   19. PRODUCT FILTER EVENTS
+   16. PRODUCT FILTER EVENTS
 ========================================================= */
 
-productSearch.addEventListener("input", renderProducts);
-conditionFilter.addEventListener("change", renderProducts);
-availabilityFilter.addEventListener("change", renderProducts);
-productSort.addEventListener("change", renderProducts);
-
-
-selectAllProducts.addEventListener("change", () => {
-    const visibleProducts = getFilteredProducts();
-
-    if (selectAllProducts.checked) {
-        visibleProducts.forEach(product => {
-            selectedProductIds.add(product.id);
-        });
-    } else {
-        visibleProducts.forEach(product => {
-            selectedProductIds.delete(product.id);
-        });
-    }
-
-    renderProducts();
+[
+    el.productSearch,
+    el.categoryFilter,
+    el.conditionFilter,
+    el.availabilityFilter,
+    el.productSort
+].forEach(node => {
+    node.addEventListener(
+        node === el.productSearch
+            ? "input"
+            : "change",
+        renderProducts
+    );
 });
 
 
-productList.addEventListener("change", event => {
-    const checkbox = event.target.closest("[data-select-product]");
+el.selectAllProducts.addEventListener(
+    "change",
+    () => {
+        filteredProducts().forEach(p => {
+            el.selectAllProducts.checked
+                ? selectedProductIds.add(p.id)
+                : selectedProductIds.delete(p.id);
+        });
 
-    if (!checkbox) return;
-
-    const productId = checkbox.dataset.selectProduct;
-
-    if (checkbox.checked) {
-        selectedProductIds.add(productId);
-    } else {
-        selectedProductIds.delete(productId);
+        renderProducts();
     }
+);
 
-    updateSelectionInterface(getFilteredProducts());
-});
+
+el.productList.addEventListener(
+    "change",
+    event => {
+        const cb = event.target.closest(
+            "[data-select-product]"
+        );
+
+        if (!cb) return;
+
+        cb.checked
+            ? selectedProductIds.add(
+                cb.dataset.selectProduct
+            )
+            : selectedProductIds.delete(
+                cb.dataset.selectProduct
+            );
+
+        updateSelection(filteredProducts());
+    }
+);
 
 
 /* =========================================================
-   20. INVENTORY MANAGEMENT VIEW
+   17. INVENTORY DISPLAY
 ========================================================= */
 
 function renderInventory() {
     if (!products.length) {
-        inventoryList.innerHTML =
+        el.inventoryList.innerHTML =
             '<p class="empty-state">No products are available.</p>';
+
         return;
     }
 
-    const sortedProducts = [...products].sort((a, b) => {
-        const rank = { out: 0, low: 1, untracked: 2, good: 3 };
+    const rank = {
+        out: 0,
+        low: 1,
+        untracked: 2,
+        good: 3
+    };
 
-        return rank[getStockStatus(a).type] -
-            rank[getStockStatus(b).type];
-    });
+    const list = [...products].sort(
+        (a, b) =>
+            rank[stockStatus(a).type] -
+            rank[stockStatus(b).type]
+    );
 
-    inventoryList.innerHTML = `
+    el.inventoryList.innerHTML = `
         <div class="inventory-row inventory-heading">
             <span>Product</span>
             <span>Quantity</span>
@@ -1132,116 +1617,199 @@ function renderInventory() {
             <span>Status</span>
             <span>Action</span>
         </div>
-        ${sortedProducts.map(product => {
-            const quantity = getStockQuantity(product);
-            const stock = getStockStatus(product);
-            const threshold = getLowStockThreshold(product);
 
-            let stockClass = "stock-good";
+    ` + list.map(p => {
+        const q = quantity(p);
 
-            if (stock.type === "low") stockClass = "stock-warning";
-            if (stock.type === "out") stockClass = "stock-danger";
+        const s = stockStatus(p);
 
-            return `
-                <div class="inventory-row">
-                    <strong>${escapeHTML(product.name)}</strong>
+        const cls =
+            s.type === "low"
+                ? "stock-warning"
+                : s.type === "out"
+                    ? "stock-danger"
+                    : "stock-good";
 
-                    <span class="${stockClass}">
-                        ${quantity === null ? "Not recorded" : quantity}
-                    </span>
+        return `
+            <div class="inventory-row">
 
-                    <span class="inventory-extra">
-                        ${quantity === null ? "—" : threshold}
-                    </span>
+                <strong>${escapeHTML(p.name)}</strong>
 
-                    <span class="${stockClass}">
-                        ${escapeHTML(stock.label)}
-                    </span>
+                <span class="${cls}">
+                    ${q === null ? "Not recorded" : q}
+                </span>
 
-                    <button type="button" data-inventory-edit="${escapeHTML(product.id)}">
-                        Edit
-                    </button>
-                </div>
-            `;
-        }).join("")}
-    `;
+                <span class="inventory-extra">
+                    ${q === null ? "—" : threshold(p)}
+                </span>
+
+                <span class="${cls}">
+                    ${escapeHTML(s.label)}
+                </span>
+
+                <button
+                    type="button"
+                    data-inventory-edit="${escapeHTML(p.id)}"
+                >Edit</button>
+
+            </div>
+        `;
+    }).join("");
 }
 
 
-inventoryList.addEventListener("click", event => {
-    const button = event.target.closest("[data-inventory-edit]");
+el.inventoryList.addEventListener(
+    "click",
+    event => {
+        const b = event.target.closest(
+            "[data-inventory-edit]"
+        );
 
-    if (!button) return;
+        if (!b) return;
 
-    const product = products.find(
-        item => item.id === button.dataset.inventoryEdit
-    );
+        const p = products.find(
+            x => x.id === b.dataset.inventoryEdit
+        );
 
-    if (!product) return;
+        if (p) {
+            showSection("products");
 
-    showSection("products");
-    openProductForm(product);
-});
+            openProductForm(p);
+        }
+    }
+);
 
 
 /* =========================================================
-   21. OPEN PRODUCT FORM
+   18. PRODUCT FORM
 ========================================================= */
 
 function openProductForm(product = null) {
-    productForm.reset();
+    if (
+        !categories.some(
+            c => c.isActive !== false
+        )
+    ) {
+        toast(
+            "Create and activate a category before adding products.",
+            "error"
+        );
 
-    productImage.value = "";
+        showSection("categories");
 
-    clearImagePreview();
+        return;
+    }
 
-    setFormMessage("");
-    setImageStatus("");
+    el.productForm.reset();
 
-    editingProductId.value = product ? product.id : "";
+    clearPreview();
+
+    setMessage(el.productFormMessage, "");
+
+    setMessage(el.imageUploadStatus, "");
+
+    el.editingProductId.value =
+        product?.id || "";
+
+    updateCategorySelects(
+        product?.categoryId ||
+        categoryFor(product || {})?.id ||
+        ""
+    );
 
     if (product) {
-        productFormTitle.textContent = "Edit product";
-        saveProductButton.textContent = "Update product";
+        el.productFormTitle.textContent =
+            "Edit product";
 
-        productName.value = product.name;
-        productModel.value = product.model;
-        productCondition.value = product.condition;
-        productStorage.value = product.storage;
-        productPrice.value = product.price;
-        productAvailability.value = product.availability;
-        productBattery.value = product.battery;
-        productWarranty.value = product.warranty;
-        productDescription.value = product.description;
-        productIsActive.checked = product.isActive;
+        el.saveProductButton.textContent =
+            "Update product";
 
-        productStockQuantity.value =
-            getStockQuantity(product) === null
-                ? ""
-                : getStockQuantity(product);
+        el.productCategory.value =
+            product.categoryId ||
+            categoryFor(product)?.id ||
+            "";
 
-        productLowStockThreshold.value =
-            getLowStockThreshold(product);
+        refreshSubcategoryOptions(
+            product.subcategory
+        );
+
+        el.productName.value = product.name;
+
+        el.productModel.value = product.model;
+
+        el.productBrand.value = product.brand;
+
+        el.productCondition.value =
+            product.condition;
+
+        el.productStorage.value =
+            product.storage;
+
+        el.productPrice.value =
+            product.price;
+
+        el.productAvailability.value =
+            product.availability;
+
+        el.productBattery.value =
+            product.battery;
+
+        el.productWarranty.value =
+            product.warranty;
+
+        el.productSize.value =
+            product.size;
+
+        el.productColour.value =
+            product.colour;
+
+        el.productMaterial.value =
+            product.material;
+
+        el.productPlatform.value =
+            product.platform;
+
+        el.productSpecifications.value =
+            product.specifications;
+
+        el.productDescription.value =
+            product.description;
+
+        el.productIsActive.checked =
+            product.isActive;
+
+        el.productStockQuantity.value =
+            quantity(product) ?? "";
+
+        el.productLowStockThreshold.value =
+            threshold(product);
 
         if (product.image) {
-            displayExistingImage(product.image);
-            setImageStatus(
+            showImage(product.image);
+
+            setMessage(
+                el.imageUploadStatus,
                 "Current image will be kept unless you select a new one."
             );
         }
 
     } else {
-        productFormTitle.textContent = "Add a product";
-        saveProductButton.textContent = "Save product";
+        el.productFormTitle.textContent =
+            "Add a product";
 
-        productIsActive.checked = true;
-        productStockQuantity.value = "";
-        productLowStockThreshold.value = "2";
+        el.saveProductButton.textContent =
+            "Save product";
+
+        el.productIsActive.checked = true;
+
+        el.productLowStockThreshold.value = "2";
     }
 
-    productFormPanel.hidden = false;
+    applyCategoryFields();
 
-    productFormPanel.scrollIntoView({
+    el.productFormPanel.hidden = false;
+
+    el.productFormPanel.scrollIntoView({
         behavior: "smooth",
         block: "start"
     });
@@ -1251,468 +1819,1167 @@ function openProductForm(product = null) {
 function closeProductForm() {
     if (savingProduct) return;
 
-    productFormPanel.hidden = true;
-    productForm.reset();
+    el.productFormPanel.hidden = true;
 
-    productImage.value = "";
+    el.productForm.reset();
 
-    clearImagePreview();
+    el.productImage.value = "";
 
-    editingProductId.value = "";
+    clearPreview();
 
-    productFormTitle.textContent = "Add a product";
-    saveProductButton.textContent = "Save product";
+    el.editingProductId.value = "";
 
-    setFormMessage("");
-    setImageStatus("");
+    el.productFormTitle.textContent =
+        "Add a product";
+
+    el.saveProductButton.textContent =
+        "Save product";
+
+    setMessage(el.productFormMessage, "");
+
+    setMessage(el.imageUploadStatus, "");
 }
 
 
-showProductFormButton.addEventListener("click", () => {
-    openProductForm();
-});
+el.showProductFormButton.addEventListener(
+    "click",
+    () => openProductForm()
+);
 
-cancelProductButton.addEventListener("click", closeProductForm);
-cancelProductButtonBottom.addEventListener("click", closeProductForm);
+
+el.cancelProductButton.addEventListener(
+    "click",
+    closeProductForm
+);
+
+
+el.cancelProductButtonBottom.addEventListener(
+    "click",
+    closeProductForm
+);
+
+
+el.productCategory.addEventListener(
+    "change",
+    () => {
+        refreshSubcategoryOptions();
+
+        applyCategoryFields();
+    }
+);
 
 
 /* =========================================================
-   22. DEVICE IMAGE SELECTION
+   19. PRODUCT IMAGE SELECTION
 ========================================================= */
 
-productImage.addEventListener("change", () => {
-    const file = productImage.files?.[0];
+el.productImage.addEventListener(
+    "change",
+    () => {
+        clearPreview();
 
-    clearImagePreview();
+        const file = el.productImage.files?.[0];
 
-    setFormMessage("");
-    setImageStatus("");
+        setMessage(el.imageUploadStatus, "");
 
-    if (!file) return;
+        if (!file) return;
 
-    const validationError = validateImageFile(file);
+        const issue = validateImage(file);
 
-    if (validationError) {
-        productImage.value = "";
-        setImageStatus(validationError, "error");
-        return;
-    }
+        if (issue) {
+            el.productImage.value = "";
 
-    currentPreviewObjectURL = URL.createObjectURL(file);
-
-    imagePreview.onload = () => {
-        imagePreview.hidden = false;
-        setImageStatus("Image selected and ready to upload.");
-    };
-
-    imagePreview.onerror = () => {
-        clearImagePreview();
-        productImage.value = "";
-
-        setImageStatus(
-            "Could not preview this image. Please select another picture.",
-            "error"
-        );
-    };
-
-    imagePreview.src = currentPreviewObjectURL;
-});
-
-
-/* =========================================================
-   23. SAVE / UPDATE PRODUCT
-========================================================= */
-
-productForm.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    if (!currentAdmin || savingProduct) return;
-
-    const name = productName.value.trim();
-    const model = productModel.value.trim() || name;
-    const condition = productCondition.value;
-    const storageSize = productStorage.value;
-    const price = Number(productPrice.value);
-    const availability = productAvailability.value;
-    const battery = productBattery.value.trim();
-    const warranty = productWarranty.value.trim();
-    const description = productDescription.value.trim();
-    const isActive = productIsActive.checked;
-
-    const selectedImage = productImage.files?.[0] || null;
-    const productId = editingProductId.value;
-
-    const existingProduct = productId
-        ? products.find(item => item.id === productId)
-        : null;
-
-    const stockInput = productStockQuantity.value.trim();
-    const thresholdInput = productLowStockThreshold.value.trim();
-
-    if (!name || !condition || !storageSize || !description) {
-        setFormMessage("Please complete all required fields.");
-        return;
-    }
-
-    if (!Number.isFinite(price) || price < 0) {
-        setFormMessage("Enter a valid product price.");
-        return;
-    }
-
-    if (productId && !existingProduct) {
-        setFormMessage(
-            "Product not found. Refresh your inventory and try again."
-        );
-        return;
-    }
-
-    let stockQuantity = null;
-
-    if (stockInput !== "") {
-        stockQuantity = Number(stockInput);
-
-        if (
-            !Number.isInteger(stockQuantity) ||
-            stockQuantity < 0
-        ) {
-            setFormMessage(
-                "Stock quantity must be a whole number of zero or more."
+            setMessage(
+                el.imageUploadStatus,
+                issue,
+                true
             );
+
             return;
         }
-    }
 
-    let lowStockThreshold = 2;
+        previewObjectURL =
+            URL.createObjectURL(file);
 
-    if (thresholdInput !== "") {
-        lowStockThreshold = Number(thresholdInput);
+        el.imagePreview.onload = () => {
+            el.imagePreview.hidden = false;
 
-        if (
-            !Number.isInteger(lowStockThreshold) ||
-            lowStockThreshold < 0
-        ) {
-            setFormMessage(
-                "Low-stock threshold must be a whole number of zero or more."
+            setMessage(
+                el.imageUploadStatus,
+                "Image selected and ready to upload."
             );
-            return;
-        }
-    }
-
-    if (selectedImage) {
-        const validationError = validateImageFile(selectedImage);
-
-        if (validationError) {
-            setImageStatus(validationError, "error");
-            return;
-        }
-    }
-
-    /*
-       Keep the existing image if no new image is selected.
-    */
-
-    let imageURL = existingProduct?.image || "";
-
-    /*
-       Preserve existing quantity if the field is left blank.
-       New products with no quantity remain untracked.
-    */
-
-    if (stockInput === "" && existingProduct) {
-        stockQuantity = getStockQuantity(existingProduct);
-    }
-
-    savingProduct = true;
-
-    saveProductButton.disabled = true;
-    cancelProductButton.disabled = true;
-    cancelProductButtonBottom.disabled = true;
-
-    saveProductButton.textContent =
-        selectedImage ? "Uploading image..." : "Saving...";
-
-    try {
-        if (selectedImage) {
-            setImageStatus("Uploading image to Cloudinary...");
-
-            imageURL = await uploadProductImage(selectedImage);
-
-            setImageStatus(
-                "Image uploaded. Saving product information..."
-            );
-        }
-
-        const productData = {
-            name,
-            model,
-            condition,
-            storage: storageSize,
-            price,
-            availability,
-            battery,
-            warranty,
-            description,
-            image: imageURL,
-            isActive,
-            lowStockThreshold,
-            updatedAt: serverTimestamp()
         };
 
-        /*
-           Only write stockQuantity when a quantity is recorded.
-           This avoids converting older products into zero-stock
-           products merely because they had no quantity field.
-        */
+        el.imagePreview.onerror = () => {
+            clearPreview();
 
-        if (stockQuantity !== null) {
-            productData.stockQuantity = stockQuantity;
-        } else if (existingProduct) {
-            productData.stockQuantity = null;
-        }
+            el.productImage.value = "";
 
-        if (productId) {
-            await updateDoc(
-                doc(db, "products", productId),
-                productData
+            setMessage(
+                el.imageUploadStatus,
+                "Could not preview this image.",
+                true
             );
+        };
 
-            showToast("Product updated successfully.");
-
-        } else {
-            productData.createdAt = serverTimestamp();
-
-            await addDoc(
-                collection(db, "products"),
-                productData
-            );
-
-            showToast("Product added successfully.");
-        }
-
-        /*
-           Close after saving and refresh the database list.
-        */
-
-        productFormPanel.hidden = true;
-        productForm.reset();
-        productImage.value = "";
-        clearImagePreview();
-        editingProductId.value = "";
-        setFormMessage("");
-        setImageStatus("");
-
-        await loadProducts();
-
-    } catch (error) {
-        console.error("Product save or image upload error:", error);
-
-        setFormMessage(getErrorMessage(error));
-        showToast(getErrorMessage(error), "error");
-
-    } finally {
-        savingProduct = false;
-
-        saveProductButton.disabled = false;
-        cancelProductButton.disabled = false;
-        cancelProductButtonBottom.disabled = false;
-
-        saveProductButton.textContent =
-            editingProductId.value ? "Update product" : "Save product";
+        el.imagePreview.src = previewObjectURL;
     }
-});
+);
 
 
 /* =========================================================
-   24. PRODUCT ACTIONS
+   20. SAVE AND UPDATE PRODUCTS
 ========================================================= */
 
-productList.addEventListener("click", async event => {
-    const button = event.target.closest("button");
+el.productForm.addEventListener(
+    "submit",
+    async event => {
+        event.preventDefault();
 
-    if (!button) return;
+        if (!currentAdmin || savingProduct) return;
 
-    const editId = button.dataset.edit;
-    const toggleId = button.dataset.toggle;
-    const deleteId = button.dataset.delete;
-
-    if (editId) {
-        const product = products.find(item => item.id === editId);
-
-        if (product) openProductForm(product);
-
-        return;
-    }
-
-    if (toggleId) {
-        const product = products.find(item => item.id === toggleId);
-
-        if (!product) return;
-
-        button.disabled = true;
-
-        try {
-            await updateDoc(
-                doc(db, "products", toggleId),
-                {
-                    isActive: !product.isActive,
-                    updatedAt: serverTimestamp()
-                }
-            );
-
-            showToast(
-                product.isActive
-                    ? "Product deactivated."
-                    : "Product activated."
-            );
-
-            await loadProducts();
-
-        } catch (error) {
-            console.error("Product status update error:", error);
-            showToast(getErrorMessage(error), "error");
-        }
-
-        return;
-    }
-
-    if (deleteId) {
-        const product = products.find(item => item.id === deleteId);
-
-        if (!product) return;
-
-        const confirmed = window.confirm(
-            `Delete ${product.name} permanently? This cannot be undone.`
+        const category = categories.find(
+            c =>
+                c.id === el.productCategory.value &&
+                c.isActive !== false
         );
 
-        if (!confirmed) return;
+        const name = el.productName.value.trim();
 
-        button.disabled = true;
+        const price = Number(
+            el.productPrice.value
+        );
+
+        const productId =
+            el.editingProductId.value;
+
+        const existing = productId
+            ? products.find(p => p.id === productId)
+            : null;
+
+        const file =
+            el.productImage.files?.[0] || null;
+
+        const stockRaw =
+            el.productStockQuantity.value.trim();
+
+        const thresholdRaw =
+            el.productLowStockThreshold.value.trim();
+
+        if (!category) {
+            setMessage(
+                el.productFormMessage,
+                "Select an active category.",
+                true
+            );
+
+            return;
+        }
+
+        if (
+            !name ||
+            !el.productDescription.value.trim()
+        ) {
+            setMessage(
+                el.productFormMessage,
+                "Product name and description are required.",
+                true
+            );
+
+            return;
+        }
+
+        if (
+            !Number.isFinite(price) ||
+            price < 0
+        ) {
+            setMessage(
+                el.productFormMessage,
+                "Enter a valid non-negative price.",
+                true
+            );
+
+            return;
+        }
+
+        if (
+            isIPhoneCategory(category) &&
+            (
+                !el.productCondition.value ||
+                !el.productStorage.value.trim()
+            )
+        ) {
+            setMessage(
+                el.productFormMessage,
+                "For iPhone products, select condition and enter storage.",
+                true
+            );
+
+            return;
+        }
+
+        if (productId && !existing) {
+            setMessage(
+                el.productFormMessage,
+                "Product not found. Reload the inventory and try again.",
+                true
+            );
+
+            return;
+        }
+
+        let stock =
+            stockRaw === ""
+                ? (
+                    existing
+                        ? quantity(existing)
+                        : null
+                )
+                : Number(stockRaw);
+
+        const lowThreshold =
+            thresholdRaw === ""
+                ? 2
+                : Number(thresholdRaw);
+
+        if (
+            stock !== null &&
+            (
+                !Number.isInteger(stock) ||
+                stock < 0
+            )
+        ) {
+            setMessage(
+                el.productFormMessage,
+                "Stock quantity must be a whole number of zero or more.",
+                true
+            );
+
+            return;
+        }
+
+        if (
+            !Number.isInteger(lowThreshold) ||
+            lowThreshold < 0
+        ) {
+            setMessage(
+                el.productFormMessage,
+                "Low-stock threshold must be a whole number of zero or more.",
+                true
+            );
+
+            return;
+        }
+
+        if (file) {
+            const issue = validateImage(file);
+
+            if (issue) {
+                setMessage(
+                    el.imageUploadStatus,
+                    issue,
+                    true
+                );
+
+                return;
+            }
+        }
+
+        savingProduct = true;
+
+        [
+            el.saveProductButton,
+            el.cancelProductButton,
+            el.cancelProductButtonBottom
+        ].forEach(b => {
+            b.disabled = true;
+        });
+
+        el.saveProductButton.textContent =
+            file
+                ? "Uploading image..."
+                : "Saving...";
 
         try {
-            await deleteDoc(doc(db, "products", deleteId));
+            let image = existing?.image || "";
 
-            selectedProductIds.delete(deleteId);
+            if (file) {
+                setMessage(
+                    el.imageUploadStatus,
+                    "Uploading image to Cloudinary..."
+                );
 
-            showToast("Product deleted.");
+                image = await uploadImage(file);
+            }
+
+            const data = {
+                name,
+
+                model:
+                    el.productModel.value.trim(),
+
+                brand:
+                    el.productBrand.value.trim(),
+
+                categoryId: category.id,
+
+                categoryName: category.name,
+
+                category: category.name,
+
+                subcategory:
+                    el.productSubcategory.value,
+
+                condition:
+                    el.productCondition.value,
+
+                storage:
+                    el.productStorage.value.trim(),
+
+                price,
+
+                availability:
+                    el.productAvailability.value,
+
+                battery:
+                    el.productBattery.value.trim(),
+
+                warranty:
+                    el.productWarranty.value.trim(),
+
+                size:
+                    el.productSize.value.trim(),
+
+                colour:
+                    el.productColour.value.trim(),
+
+                material:
+                    el.productMaterial.value.trim(),
+
+                platform:
+                    el.productPlatform.value.trim(),
+
+                specifications:
+                    el.productSpecifications.value.trim(),
+
+                description:
+                    el.productDescription.value.trim(),
+
+                image,
+
+                isActive:
+                    el.productIsActive.checked,
+
+                lowStockThreshold: lowThreshold,
+
+                updatedAt: serverTimestamp()
+            };
+
+            if (stock !== null) {
+                data.stockQuantity = stock;
+
+            } else if (
+                stockRaw !== "" ||
+                existing
+            ) {
+                data.stockQuantity = null;
+            }
+
+            if (productId) {
+                await updateDoc(
+                    doc(db, "products", productId),
+                    data
+                );
+
+                toast(
+                    "Product updated successfully."
+                );
+
+            } else {
+                data.createdAt = serverTimestamp();
+
+                await addDoc(
+                    collection(db, "products"),
+                    data
+                );
+
+                toast(
+                    "Product added successfully."
+                );
+            }
+
+            closeProductForm();
 
             await loadProducts();
 
         } catch (error) {
-            console.error("Product delete error:", error);
-            showToast(getErrorMessage(error), "error");
+            console.error(
+                "Product save failed:",
+                error
+            );
+
+            setMessage(
+                el.productFormMessage,
+                errorMessage(error),
+                true
+            );
+
+            toast(
+                errorMessage(error),
+                "error"
+            );
+
+        } finally {
+            savingProduct = false;
+
+            [
+                el.saveProductButton,
+                el.cancelProductButton,
+                el.cancelProductButtonBottom
+            ].forEach(b => {
+                b.disabled = false;
+            });
+
+            el.saveProductButton.textContent =
+                el.editingProductId.value
+                    ? "Update product"
+                    : "Save product";
         }
     }
-});
+);
 
 
 /* =========================================================
-   25. BULK PRODUCT ACTIONS
+   21. SINGLE PRODUCT ACTIONS
 ========================================================= */
 
-async function runBulkUpdate(activeStatus) {
-    if (!currentAdmin || selectedProductIds.size === 0) return;
+el.productList.addEventListener(
+    "click",
+    async event => {
+        const button = event.target.closest("button");
 
-    const action = activeStatus ? "activate" : "deactivate";
+        if (!button) return;
 
-    const confirmed = window.confirm(
-        `${action.charAt(0).toUpperCase() + action.slice(1)} ${selectedProductIds.size} selected product(s)?`
-    );
+        const edit = button.dataset.edit;
 
-    if (!confirmed) return;
+        const toggle = button.dataset.toggle;
+
+        const del = button.dataset.delete;
+
+        if (edit) {
+            const p = products.find(
+                x => x.id === edit
+            );
+
+            if (p) openProductForm(p);
+
+            return;
+        }
+
+        if (toggle) {
+            const p = products.find(
+                x => x.id === toggle
+            );
+
+            if (!p) return;
+
+            button.disabled = true;
+
+            try {
+                await updateDoc(
+                    doc(db, "products", toggle),
+                    {
+                        isActive: !p.isActive,
+
+                        updatedAt: serverTimestamp()
+                    }
+                );
+
+                toast(
+                    p.isActive
+                        ? "Product deactivated."
+                        : "Product activated."
+                );
+
+                await loadProducts();
+
+            } catch (error) {
+                toast(
+                    errorMessage(error),
+                    "error"
+                );
+            }
+
+            return;
+        }
+
+        if (del) {
+            const p = products.find(
+                x => x.id === del
+            );
+
+            if (!p) return;
+
+            if (
+                !confirm(
+                    `Permanently delete "${p.name}"? This cannot be undone.`
+                )
+            ) {
+                return;
+            }
+
+            button.disabled = true;
+
+            try {
+                await deleteDoc(
+                    doc(db, "products", del)
+                );
+
+                selectedProductIds.delete(del);
+
+                toast("Product deleted.");
+
+                await loadProducts();
+
+            } catch (error) {
+                toast(
+                    errorMessage(error),
+                    "error"
+                );
+            }
+        }
+    }
+);
+
+
+/* =========================================================
+   22. BULK PRODUCT ACTIONS
+========================================================= */
+
+async function bulkUpdate(active) {
+    if (
+        !currentAdmin ||
+        !selectedProductIds.size
+    ) {
+        return;
+    }
 
     const ids = [...selectedProductIds];
 
-    bulkActivateButton.disabled = true;
-    bulkDeactivateButton.disabled = true;
-    bulkDeleteButton.disabled = true;
+    if (
+        !confirm(
+            `${active ? "Activate" : "Deactivate"} ${ids.length} selected product(s)?`
+        )
+    ) {
+        return;
+    }
 
-    try {
-        for (const id of ids) {
+    setBulkDisabled(true);
+
+    let failed = 0;
+
+    for (const id of ids) {
+        try {
             await updateDoc(
                 doc(db, "products", id),
                 {
-                    isActive: activeStatus,
+                    isActive: active,
+
                     updatedAt: serverTimestamp()
                 }
             );
+
+        } catch (error) {
+            failed++;
+
+            console.error(
+                "Bulk update item failed:",
+                id,
+                error
+            );
         }
-
-        selectedProductIds.clear();
-
-        showToast(`${ids.length} product(s) updated.`);
-
-        await loadProducts();
-
-    } catch (error) {
-        console.error("Bulk product update error:", error);
-        showToast(getErrorMessage(error), "error");
-        await loadProducts();
     }
+
+    selectedProductIds.clear();
+
+    await loadProducts();
+
+    setBulkDisabled(false);
+
+    toast(
+        failed
+            ? `${ids.length - failed} updated; ${failed} failed. Check permissions.`
+            : `${ids.length} product(s) updated.`,
+        failed ? "error" : "success"
+    );
 }
 
 
-bulkActivateButton.addEventListener("click", () => {
-    runBulkUpdate(true);
-});
+function setBulkDisabled(disabled) {
+    [
+        el.bulkActivateButton,
+        el.bulkDeactivateButton,
+        el.bulkDeleteButton
+    ].forEach(b => {
+        b.disabled =
+            disabled ||
+            !selectedProductIds.size;
+    });
+}
 
-bulkDeactivateButton.addEventListener("click", () => {
-    runBulkUpdate(false);
-});
+
+el.bulkActivateButton.addEventListener(
+    "click",
+    () => bulkUpdate(true)
+);
 
 
-bulkDeleteButton.addEventListener("click", async () => {
-    if (!currentAdmin || selectedProductIds.size === 0) return;
+el.bulkDeactivateButton.addEventListener(
+    "click",
+    () => bulkUpdate(false)
+);
 
-    const ids = [...selectedProductIds];
 
-    const confirmed = window.confirm(
-        `Permanently delete ${ids.length} selected product(s)? This cannot be undone.`
-    );
+el.bulkDeleteButton.addEventListener(
+    "click",
+    async () => {
+        if (
+            !currentAdmin ||
+            !selectedProductIds.size
+        ) {
+            return;
+        }
 
-    if (!confirmed) return;
+        const ids = [...selectedProductIds];
 
-    bulkActivateButton.disabled = true;
-    bulkDeactivateButton.disabled = true;
-    bulkDeleteButton.disabled = true;
+        if (
+            !confirm(
+                `Permanently delete ${ids.length} selected product(s)? This cannot be undone.`
+            )
+        ) {
+            return;
+        }
 
-    try {
+        setBulkDisabled(true);
+
+        let failed = 0;
+
         for (const id of ids) {
-            await deleteDoc(doc(db, "products", id));
+            try {
+                await deleteDoc(
+                    doc(db, "products", id)
+                );
+
+            } catch (error) {
+                failed++;
+
+                console.error(
+                    "Bulk delete item failed:",
+                    id,
+                    error
+                );
+            }
         }
 
         selectedProductIds.clear();
 
-        showToast(`${ids.length} product(s) deleted.`);
-
         await loadProducts();
 
-    } catch (error) {
-        console.error("Bulk product deletion error:", error);
-        showToast(getErrorMessage(error), "error");
-        await loadProducts();
+        setBulkDisabled(false);
+
+        toast(
+            failed
+                ? `${ids.length - failed} deleted; ${failed} failed.`
+                : `${ids.length} product(s) deleted.`,
+            failed ? "error" : "success"
+        );
     }
-});
+);
 
 
 /* =========================================================
-   26. EXPORT PRODUCTS TO CSV
+   23. CATEGORY FORM
 ========================================================= */
 
-function csvEscape(value) {
-    const text = String(value ?? "");
-    return `"${text.replace(/"/g, '""')}"`;
+function openCategoryForm(category = null) {
+    el.categoryForm.reset();
+
+    setMessage(
+        el.categoryFormMessage,
+        ""
+    );
+
+    el.editingCategoryId.value =
+        category?.id || "";
+
+    if (category) {
+        el.categoryFormTitle.textContent =
+            "Edit category";
+
+        el.categoryName.value =
+            category.name;
+
+        el.categoryDescription.value =
+            category.description;
+
+        el.categorySubcategories.value =
+            category.subcategories.join("\n");
+
+        el.categoryIsActive.checked =
+            category.isActive;
+
+        el.saveCategoryButton.textContent =
+            "Update category";
+
+    } else {
+        el.categoryFormTitle.textContent =
+            "Add category";
+
+        el.categoryIsActive.checked = true;
+
+        el.saveCategoryButton.textContent =
+            "Save category";
+    }
+
+    el.categoryFormPanel.hidden = false;
+
+    el.categoryFormPanel.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
 }
 
 
-function exportProductsToCSV() {
+function closeCategoryForm() {
+    if (savingCategory) return;
+
+    el.categoryFormPanel.hidden = true;
+
+    el.categoryForm.reset();
+
+    el.editingCategoryId.value = "";
+
+    setMessage(
+        el.categoryFormMessage,
+        ""
+    );
+
+    el.categoryFormTitle.textContent =
+        "Add category";
+
+    el.saveCategoryButton.textContent =
+        "Save category";
+}
+
+
+/* =========================================================
+   24. CATEGORY DISPLAY
+========================================================= */
+
+function renderCategories() {
+    if (!categories.length) {
+        el.categoryList.innerHTML = `
+            <div class="empty-state category-empty">
+
+                <h3>No categories created yet</h3>
+
+                <p>
+                    Create your first category to start adding products.
+
+                    Suggested examples:
+
+                    Phones & Tablets,
+                    Computers & Laptops,
+                    Electronics & Accessories,
+                    Fashion,
+                    Home & Kitchen,
+                    Beauty & Personal Care,
+                    Gaming.
+                </p>
+
+            </div>
+        `;
+
+        return;
+    }
+
+    el.categoryList.innerHTML =
+        categories.map(c => {
+            const count = products.filter(p =>
+                p.categoryId === c.id ||
+                (
+                    !p.categoryId &&
+                    String(p.categoryName).toLowerCase() ===
+                    c.name.toLowerCase()
+                )
+            ).length;
+
+            return `
+                <article class="category-card">
+
+                    <div class="category-card-main">
+
+                        <div>
+                            <h3>${escapeHTML(c.name)}</h3>
+
+                            <p>
+                                ${escapeHTML(
+                                    c.description ||
+                                    "No description added."
+                                )}
+                            </p>
+
+                            <small>
+                                ${count} assigned product(s)
+                                ·
+                                ${c.subcategories.length} subcategory(s)
+                            </small>
+                        </div>
+
+                        <span class="status-pill ${c.isActive ? "" : "inactive"}">
+                            ${c.isActive ? "Active" : "Inactive"}
+                        </span>
+
+                    </div>
+
+                    <div class="subcategory-chips">
+
+                        ${
+                            c.subcategories.length
+                                ? c.subcategories.map(s =>
+                                    `<span>${escapeHTML(s)}</span>`
+                                ).join("")
+                                : "<small>No subcategories</small>"
+                        }
+
+                    </div>
+
+                    <div class="row-actions">
+
+                        <button
+                            type="button"
+                            data-category-edit="${escapeHTML(c.id)}"
+                        >Edit</button>
+
+                        <button
+                            type="button"
+                            data-category-toggle="${escapeHTML(c.id)}"
+                        >
+                            ${c.isActive ? "Deactivate" : "Activate"}
+                        </button>
+
+                        <button
+                            type="button"
+                            class="delete-button"
+                            data-category-delete="${escapeHTML(c.id)}"
+                        >Delete</button>
+
+                    </div>
+
+                </article>
+            `;
+        }).join("");
+}
+
+
+/* =========================================================
+   25. CATEGORY BUTTON EVENTS
+========================================================= */
+
+el.showCategoryFormButton.addEventListener(
+    "click",
+    () => openCategoryForm()
+);
+
+
+el.cancelCategoryButton.addEventListener(
+    "click",
+    closeCategoryForm
+);
+
+
+el.cancelCategoryButtonBottom.addEventListener(
+    "click",
+    closeCategoryForm
+);
+
+
+/* =========================================================
+   26. SAVE AND UPDATE CATEGORIES
+========================================================= */
+
+el.categoryForm.addEventListener(
+    "submit",
+    async event => {
+        event.preventDefault();
+
+        if (
+            !currentAdmin ||
+            savingCategory
+        ) {
+            return;
+        }
+
+        const name =
+            el.categoryName.value.trim();
+
+        const description =
+            el.categoryDescription.value.trim();
+
+        const subcategories = [
+            ...new Set(
+                el.categorySubcategories.value
+                    .split(/\r?\n/)
+                    .map(s => s.trim())
+                    .filter(Boolean)
+            )
+        ];
+
+        const id =
+            el.editingCategoryId.value;
+
+        if (!name) {
+            setMessage(
+                el.categoryFormMessage,
+                "Enter a category name.",
+                true
+            );
+
+            return;
+        }
+
+        const duplicate = categories.find(
+            c =>
+                c.name.toLowerCase() ===
+                name.toLowerCase() &&
+                c.id !== id
+        );
+
+        if (duplicate) {
+            setMessage(
+                el.categoryFormMessage,
+                "A category with this name already exists.",
+                true
+            );
+
+            return;
+        }
+
+        savingCategory = true;
+
+        el.saveCategoryButton.disabled = true;
+
+        try {
+            const data = {
+                name,
+
+                description,
+
+                subcategories,
+
+                isActive:
+                    el.categoryIsActive.checked,
+
+                updatedAt: serverTimestamp()
+            };
+
+            if (id) {
+                await updateDoc(
+                    doc(db, "categories", id),
+                    data
+                );
+
+            } else {
+                data.createdAt = serverTimestamp();
+
+                await addDoc(
+                    collection(db, "categories"),
+                    data
+                );
+            }
+
+            closeCategoryForm();
+
+            await loadCategories();
+
+            await loadProducts();
+
+            toast(
+                id
+                    ? "Category updated."
+                    : "Category created."
+            );
+
+        } catch (error) {
+            console.error(
+                "Category save error:",
+                error
+            );
+
+            setMessage(
+                el.categoryFormMessage,
+                errorMessage(error),
+                true
+            );
+
+            toast(
+                errorMessage(error),
+                "error"
+            );
+
+        } finally {
+            savingCategory = false;
+
+            el.saveCategoryButton.disabled = false;
+        }
+    }
+);
+
+
+/* =========================================================
+   27. CATEGORY EDIT, ACTIVATE, DEACTIVATE, DELETE
+========================================================= */
+
+el.categoryList.addEventListener(
+    "click",
+    async event => {
+        const b = event.target.closest("button");
+
+        if (!b) return;
+
+        const edit = b.dataset.categoryEdit;
+
+        const toggle = b.dataset.categoryToggle;
+
+        const del = b.dataset.categoryDelete;
+
+        if (edit) {
+            const c = categories.find(
+                x => x.id === edit
+            );
+
+            if (c) openCategoryForm(c);
+
+            return;
+        }
+
+        if (toggle) {
+            const c = categories.find(
+                x => x.id === toggle
+            );
+
+            if (!c) return;
+
+            b.disabled = true;
+
+            try {
+                await updateDoc(
+                    doc(db, "categories", toggle),
+                    {
+                        isActive: !c.isActive,
+
+                        updatedAt: serverTimestamp()
+                    }
+                );
+
+                await loadCategories();
+
+                toast(
+                    c.isActive
+                        ? "Category deactivated."
+                        : "Category activated."
+                );
+
+            } catch (error) {
+                toast(
+                    errorMessage(error),
+                    "error"
+                );
+            }
+
+            return;
+        }
+
+        if (del) {
+            const c = categories.find(
+                x => x.id === del
+            );
+
+            if (!c) return;
+
+            const assigned = products.filter(p =>
+                p.categoryId === c.id ||
+                (
+                    !p.categoryId &&
+                    String(p.categoryName).toLowerCase() ===
+                    c.name.toLowerCase()
+                )
+            ).length;
+
+            if (assigned) {
+                toast(
+                    `Cannot delete: ${assigned} product(s) are assigned. Deactivate the category instead or reassign those products.`,
+                    "error"
+                );
+
+                return;
+            }
+
+            if (
+                !confirm(
+                    `Delete category "${c.name}"? This cannot be undone.`
+                )
+            ) {
+                return;
+            }
+
+            b.disabled = true;
+
+            try {
+                await deleteDoc(
+                    doc(db, "categories", del)
+                );
+
+                await loadCategories();
+
+                toast("Category deleted.");
+
+            } catch (error) {
+                toast(
+                    errorMessage(error),
+                    "error"
+                );
+            }
+        }
+    }
+);
+
+
+/* =========================================================
+   28. CSV EXPORT
+========================================================= */
+
+function csvCell(value) {
+    return `"${String(value ?? "").replace(/"/g, '""')}"`;
+}
+
+
+function exportCSV() {
     if (!products.length) {
-        showToast("There are no products to export.", "error");
+        toast(
+            "There are no products to export.",
+            "error"
+        );
+
         return;
     }
 
     const headers = [
         "Product ID",
         "Product Name",
+        "Category",
+        "Subcategory",
+        "Brand",
         "Model",
         "Condition",
         "Storage",
@@ -1720,6 +2987,11 @@ function exportProductsToCSV() {
         "Availability",
         "Battery Health",
         "Warranty",
+        "Size",
+        "Colour",
+        "Material",
+        "Platform",
+        "Specifications",
         "Stock Quantity",
         "Low Stock Threshold",
         "Active",
@@ -1727,77 +2999,81 @@ function exportProductsToCSV() {
         "Description"
     ];
 
-    const rows = products.map(product => [
-        product.id,
-        product.name,
-        product.model,
-        product.condition,
-        product.storage,
-        product.price,
-        product.availability,
-        product.battery,
-        product.warranty,
-        getStockQuantity(product) ?? "",
-        getLowStockThreshold(product),
-        product.isActive ? "Yes" : "No",
-        product.image,
-        product.description
+    const rows = products.map(p => [
+        p.id,
+        p.name,
+        p.categoryName,
+        p.subcategory,
+        p.brand,
+        p.model,
+        p.condition,
+        p.storage,
+        p.price,
+        p.availability,
+        p.battery,
+        p.warranty,
+        p.size,
+        p.colour,
+        p.material,
+        p.platform,
+        p.specifications,
+        quantity(p) ?? "",
+        threshold(p),
+        p.isActive ? "Yes" : "No",
+        p.image,
+        p.description
     ]);
 
     const csv = [
-        headers.map(csvEscape).join(","),
-        ...rows.map(row => row.map(csvEscape).join(","))
-    ].join("\r\n");
+        headers,
+        ...rows
+    ].map(
+        row => row.map(csvCell).join(",")
+    ).join("\r\n");
 
     const blob = new Blob(
         ["\uFEFF" + csv],
-        { type: "text/csv;charset=utf-8;" }
+        {
+            type: "text/csv;charset=utf-8;"
+        }
     );
 
     const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
 
-    link.href = url;
-    link.download = `mr-sly-products-${new Date().toISOString().slice(0, 10)}.csv`;
+    const a = document.createElement("a");
 
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    a.href = url;
 
-    URL.revokeObjectURL(url);
+    a.download =
+        `mr-sly-products-${new Date().toISOString().slice(0, 10)}.csv`;
 
-    showToast("Product CSV exported successfully.");
+    document.body.appendChild(a);
+
+    a.click();
+
+    a.remove();
+
+    setTimeout(
+        () => URL.revokeObjectURL(url),
+        1000
+    );
+
+    toast("Product CSV exported.");
 }
 
 
-exportProductsButton.addEventListener(
+el.exportProductsButton.addEventListener(
     "click",
-    exportProductsToCSV
+    exportCSV
 );
 
 
 /* =========================================================
-   27. INITIAL PAGE STATE
+   29. INITIALIZE ADMIN DASHBOARD
 ========================================================= */
 
 showLogin();
 
 console.log(
-    "Mr.Sly's iPhone Centre professional admin dashboard initialized."
-);
-
-console.log(
-    "Firebase Authentication and Firestore are enabled."
-);
-
-console.log(
-    "Cloudinary direct device image uploads are enabled."
-);
-
-console.log(
-    "Firebase Storage is not being used."
-);
-
-console.log(
-    "Inventory management, stock alerts, bulk actions and CSV export are enabled."
+    "Mr.Sly multi-category admin initialized. Firebase Auth, Firestore and Cloudinary configured; Firebase Storage is not used."
 );

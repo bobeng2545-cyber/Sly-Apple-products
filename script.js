@@ -88,6 +88,9 @@ let lastFlashSaleSignature = "";
 
 const productGrid = document.getElementById("productGrid");
 
+const newArrivalsGrid =
+    document.getElementById("newArrivalsGrid");
+
 const searchInput = document.getElementById("searchInput");
 
 const searchInputSecondary =
@@ -1843,6 +1846,151 @@ function renderProducts() {
 
 
 /* =========================================================
+   NEW ARRIVALS DISPLAY
+========================================================= */
+
+function renderNewArrivals() {
+
+    if (!newArrivalsGrid) {
+        return;
+    }
+
+    const newArrivalProducts = products
+        .filter(product => {
+
+            return (
+                product.isActive &&
+                product.isNewArrival
+            );
+
+        })
+        .slice(0, 8);
+
+    if (newArrivalProducts.length === 0) {
+
+        newArrivalsGrid.innerHTML = `
+            <div class="empty-cart">
+                <span>✦</span>
+                <h3>New arrivals coming soon</h3>
+                <p>Check back soon for our latest products.</p>
+            </div>
+        `;
+
+        return;
+    }
+
+    newArrivalsGrid.innerHTML =
+        newArrivalProducts.map(product => {
+
+            const iphone = isIPhone(product);
+
+            const sale = getActiveFlashSale(product);
+
+            const unavailable = !isProductAvailable(product);
+
+            const conditionBadge =
+                iphone && product.condition
+                    ? `
+                        <span class="condition-badge ${
+                            normalizeText(product.condition) === "uk-used"
+                                ? "used"
+                                : ""
+                        }">
+                            ${escapeHTML(product.condition)}
+                        </span>
+                    `
+                    : "";
+
+            const saleBadge = sale
+                ? `
+                    <span class="flash-sale-product-label">
+                        FLASH SALE
+                    </span>
+                `
+                : "";
+
+            return `
+                <article
+                    class="product-card"
+                    data-product="${escapeHTML(product.id)}"
+                >
+
+                    <div class="product-image">
+
+                        ${conditionBadge}
+
+                        ${saleBadge}
+
+                        <img
+                            src="${escapeHTML(product.image)}"
+                            alt="${escapeHTML(product.name)}"
+                            loading="lazy"
+                        >
+
+                    </div>
+
+                    <div class="product-info">
+
+                        <span class="model">
+                            ${escapeHTML(
+                                product.brand ||
+                                getProductCategoryName(product)
+                            )}
+                        </span>
+
+                        <h3>${escapeHTML(product.name)}</h3>
+
+                        <div class="product-meta">
+                            ${escapeHTML(getProductCategoryName(product))}
+                        </div>
+
+                        <div class="product-bottom">
+
+                            <div class="product-prices">
+                                ${getProductPriceHTML(product)}
+                            </div>
+
+                            <button
+                                class="add-button"
+                                type="button"
+                                data-add="${escapeHTML(product.id)}"
+                                aria-label="Add ${escapeHTML(product.name)} to cart"
+                                ${unavailable ? "disabled" : ""}
+                            >
+                                +
+                            </button>
+
+                        </div>
+
+                        <button
+                            class="view-details-button"
+                            type="button"
+                            data-view-details="${escapeHTML(product.id)}"
+                        >
+                            View Product Details
+                        </button>
+
+                    </div>
+
+                </article>
+            `;
+
+        }).join("");
+
+    newArrivalsGrid
+        .querySelectorAll("img")
+        .forEach(image => {
+
+            image.addEventListener("error", () => {
+                image.src = FALLBACK_IMAGE;
+            }, { once: true });
+
+        });
+
+}
+
+
+/* =========================================================
    21. PRODUCT DETAILS MODAL
 ========================================================= */
 
@@ -2607,6 +2755,54 @@ if (flashSalesGrid) {
 
         }
 
+
+        const productCard =
+            event.target.closest("[data-product]");
+
+        if (productCard) {
+
+            openProductModal(
+                productCard.dataset.product
+            );
+
+        }
+
+    });
+
+}
+
+
+/* =========================================================
+   NEW ARRIVALS GRID EVENTS
+========================================================= */
+
+if (newArrivalsGrid) {
+
+    newArrivalsGrid.addEventListener("click", event => {
+
+        const addButton =
+            event.target.closest("[data-add]");
+
+        const detailsButton =
+            event.target.closest("[data-view-details]");
+
+        if (addButton) {
+
+            addToCart(addButton.dataset.add);
+
+            return;
+
+        }
+
+        if (detailsButton) {
+
+            openProductModal(
+                detailsButton.dataset.viewDetails
+            );
+
+            return;
+
+        }
 
         const productCard =
             event.target.closest("[data-product]");
@@ -3501,12 +3697,14 @@ async function loadProducts() {
 
         // Do not delete the customer's saved cart when Firestore
         // temporarily fails.
-
-        renderProducts();
-
-        renderFlashSales();
-
-        updateCart();
+       
+       renderProducts();
+       
+       renderNewArrivals();
+       
+       renderFlashSales();
+       
+       updateCart();
 
         showToast(
             "Products could not be loaded. Check your Firestore connection and product permissions."
@@ -3533,6 +3731,8 @@ async function initializeStorefront() {
     renderCategories();
 
     renderProducts();
+   
+    renderNewArrivals();
 
     renderFlashSales();
 

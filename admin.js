@@ -42,14 +42,15 @@ import {
    1. FIREBASE CONFIGURATION
 ========================================================= */
 
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-    apiKey: "AIzaSyAdrs0dxRvtXWDHCkF1S4k7N_rINRn_-4",
-    authDomain: "mr-sly-iphone-centre.firebaseapp.com",
-    projectId: "mr-sly-iphone-centre",
-    storageBucket: "mr-sly-iphone-centre.firebasestorage.app",
-    messagingSenderId: "524079598816",
-    appId: "1:524079598816:web:6a6ce81349bebb6aa6d485",
-    measurementId: "G-4XX0E8ZWWZ"
+  apiKey: "AIzaSyAdrs0dxRvtXWDHCkF1S4k7N_rINRn_-S4",
+  authDomain: "mr-sly-iphone-centre.firebaseapp.com",
+  projectId: "mr-sly-iphone-centre",
+  storageBucket: "mr-sly-iphone-centre.firebasestorage.app",
+  messagingSenderId: "524079598816",
+  appId: "1:524079598816:web:6a6ce81349bebb6aa6d485",
+  measurementId: "G-4XX0E8ZWWZ"
 };
 
 const app = getApps().length

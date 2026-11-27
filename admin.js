@@ -1404,7 +1404,29 @@ async function loadProducts() {
 
             };
 
-        });
+               });
+
+        // DEBUG: CHECK THE ACTUAL FIRESTORE STATUS
+        console.table(
+            snapshot.docs.map(document => {
+
+                const data = document.data();
+
+                return {
+                    product: data.name || data.model,
+                    firestoreIsActive: data.isActive,
+                    firestoreIsNewArrival: data.isNewArrival,
+                    firestoreLegacyActive: data.is_active,
+                    mappedIsActive: products.find(
+                        product => product.id === document.id
+                    )?.isActive,
+                    mappedIsNewArrival: products.find(
+                        product => product.id === document.id
+                    )?.isNewArrival
+                };
+
+            })
+        );
 
         products.sort(
             (a, b) =>

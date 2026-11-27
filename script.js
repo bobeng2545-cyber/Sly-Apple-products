@@ -648,12 +648,13 @@ function convertFirebaseProduct(documentSnapshot) {
             "",
 
         isNewArrival:
-            data.isNewArrival === true ||
-            data.is_new_arrival === true,
-
-        isActive:
-            data.isActive !== false &&
-            data.is_active !== false
+           data.isNewArrival === true ||
+           data.is_new_arrival === true,
+       
+       isActive:
+          data.isActive === true ||
+          data.is_active === true ||
+          data.active === true,
 
     };
 
@@ -1860,11 +1861,7 @@ function renderNewArrivals() {
     const newArrivalProducts = products
         .filter(product => {
 
-            return (
-                product.isActive &&
-                product.isNewArrival
-            );
-
+            return product.isNewArrival === true;
         })
         .slice(0, 8);
 
@@ -3655,8 +3652,7 @@ async function loadProducts() {
         );
 
         products = snapshot.docs
-            .map(convertFirebaseProduct)
-            .filter(product => product.isActive);
+           .map(convertFirebaseProduct);
 
         productsSource = "firebase";
 

@@ -115,8 +115,12 @@ textarea:focus-visible {
     line-height: 1.5;
 
     text-transform: uppercase;
-
     box-sizing: border-box;
+
+    /* Scrolls naturally with the page */
+    position: static;
+    top: auto;
+    z-index: auto;
 }
 
 /* MOBILE */

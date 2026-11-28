@@ -1779,7 +1779,7 @@ function renderProducts() {
 
                     ${conditionBadge}
                     
-                    ${saleBadge}
+                    ${saleLabel}
                     
                     <span class="new-arrival-badge">
                        NEW

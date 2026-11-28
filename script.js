@@ -91,6 +91,9 @@ const productGrid = document.getElementById("productGrid");
 const newArrivalsGrid =
     document.getElementById("newArrivalsGrid");
 
+const newArrivalsSection =
+    document.getElementById("new-arrivals");
+
 const searchInput = document.getElementById("searchInput");
 
 const searchInputSecondary =
@@ -1768,15 +1771,19 @@ function renderProducts() {
         return `
 
             <article
-                class="product-card"
+                class="product-card new-arrival-product-card"
                 data-product="${escapeHTML(product.id)}"
             >
 
                 <div class="product-image">
 
                     ${conditionBadge}
-
-                    ${saleLabel}
+                    
+                    ${saleBadge}
+                    
+                    <span class="new-arrival-badge">
+                       NEW
+                    </span>
 
                     <img
                         src="${escapeHTML(product.image)}"
@@ -1856,10 +1863,10 @@ function renderProducts() {
 }
 
 
+
 /* =========================================================
    NEW ARRIVALS DISPLAY
 ========================================================= */
-
 
 function renderNewArrivals() {
 
@@ -1867,23 +1874,34 @@ function renderNewArrivals() {
         return;
     }
 
+    // Only display products explicitly marked
+    // as New Arrivals by the administrator.
     const newArrivalProducts = products
         .filter(product => product.isNewArrival === true)
         .slice(0, 8);
 
+
+    // Hide the entire section when no products
+    // have been marked as New Arrivals.
     if (newArrivalProducts.length === 0) {
 
-        newArrivalsGrid.innerHTML = `
-            <div class="empty-cart">
-                <span>✦</span>
-                <h3>New arrivals coming soon</h3>
-                <p>Check back soon for our latest products.</p>
-            </div>
-        `;
+        if (newArrivalsSection) {
+            newArrivalsSection.hidden = true;
+        }
+
+        newArrivalsGrid.innerHTML = "";
 
         return;
     }
 
+
+    // Show the section when marked products exist.
+    if (newArrivalsSection) {
+        newArrivalsSection.hidden = false;
+    }
+
+
+    // Render New Arrival product cards.
     newArrivalsGrid.innerHTML =
         newArrivalProducts.map(product => {
 
@@ -1893,6 +1911,8 @@ function renderNewArrivals() {
 
             const unavailable = !isProductAvailable(product);
 
+
+            // iPhone condition badge.
             const conditionBadge =
                 iphone && product.condition
                     ? `
@@ -1906,6 +1926,16 @@ function renderNewArrivals() {
                     `
                     : "";
 
+
+            // New Arrival badge.
+            const newBadge = `
+                <span class="new-arrival-badge">
+                    NEW
+                </span>
+            `;
+
+
+            // Flash Sale badge.
             const saleBadge = sale
                 ? `
                     <span class="flash-sale-product-label">
@@ -1914,9 +1944,8 @@ function renderNewArrivals() {
                 `
                 : "";
 
-            // Show countdown only when the product has
-            // a currently active Flash Sale.
 
+            // Flash Sale countdown.
             const saleCountdown = sale
                 ? `
                     <div class="flash-sale-countdown product-card-countdown">
@@ -1938,9 +1967,10 @@ function renderNewArrivals() {
                 `
                 : "";
 
+
             return `
                 <article
-                    class="product-card"
+                    class="product-card new-arrival-product-card"
                     data-product="${escapeHTML(product.id)}"
                 >
 
@@ -1950,6 +1980,8 @@ function renderNewArrivals() {
 
                         ${saleBadge}
 
+                        ${newBadge}
+
                         <img
                             src="${escapeHTML(product.image)}"
                             alt="${escapeHTML(product.name)}"
@@ -1957,6 +1989,7 @@ function renderNewArrivals() {
                         >
 
                     </div>
+
 
                     <div class="product-info">
 
@@ -1967,11 +2000,16 @@ function renderNewArrivals() {
                             )}
                         </span>
 
-                        <h3>${escapeHTML(product.name)}</h3>
+                        <h3>
+                            ${escapeHTML(product.name)}
+                        </h3>
 
                         <div class="product-meta">
-                            ${escapeHTML(getProductCategoryName(product))}
+                            ${escapeHTML(
+                                getProductCategoryName(product)
+                            )}
                         </div>
+
 
                         <div class="product-bottom">
 
@@ -1991,7 +2029,9 @@ function renderNewArrivals() {
 
                         </div>
 
+
                         ${saleCountdown}
+
 
                         <button
                             class="view-details-button"
@@ -2008,13 +2048,19 @@ function renderNewArrivals() {
 
         }).join("");
 
+
+    // Handle unavailable product images.
     newArrivalsGrid
         .querySelectorAll("img")
         .forEach(image => {
 
-            image.addEventListener("error", () => {
-                image.src = FALLBACK_IMAGE;
-            }, { once: true });
+            image.addEventListener(
+                "error",
+                () => {
+                    image.src = FALLBACK_IMAGE;
+                },
+                { once: true }
+            );
 
         });
 

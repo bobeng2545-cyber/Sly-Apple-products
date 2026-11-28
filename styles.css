@@ -4381,3 +4381,14 @@ body.search-modal-open {
         object-fit: contain;
     }
 }
+
+/* REDUCE THE ROTATING FEATURE CARD HEIGHT ON MOBILE */
+
+@media (max-width: 600px) {
+    .promo-carousel {
+        height: 220px !important;
+        min-height: 220px !important;
+        max-height: 220px !important;
+        overflow: hidden;
+    }
+}

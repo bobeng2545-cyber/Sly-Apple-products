@@ -25,6 +25,261 @@
 
     <link rel="stylesheet" href="styles.css">
 
+    <!-- AUTOMATIC PROMOTIONAL BANNER STYLES -->
+    <style>
+        .promo-carousel {
+            position: relative;
+            width: calc(100% - 40px);
+            max-width: 1400px;
+            height: 390px;
+            margin: 35px auto;
+            overflow: hidden;
+            border-radius: 22px;
+            background: #102b50;
+            isolation: isolate;
+        }
+
+        .promo-carousel-track {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .promo-slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+            padding: 45px 7%;
+            overflow: hidden;
+            opacity: 0;
+            visibility: hidden;
+            color: #ffffff;
+            text-decoration: none;
+            animation: promoSlideRotation 15s infinite;
+            pointer-events: none;
+        }
+
+        .promo-slide-one {
+            background: linear-gradient(115deg, #102b50 0%, #174779 65%, #3478d4 100%);
+            animation-delay: 0s;
+        }
+
+        .promo-slide-two {
+            background: linear-gradient(115deg, #e9eef5 0%, #dce7f4 60%, #c5d9ef 100%);
+            color: #102b50;
+            animation-delay: 5s;
+        }
+
+        .promo-slide-three {
+            background: linear-gradient(115deg, #101b2c 0%, #263b56 60%, #526d91 100%);
+            animation-delay: 10s;
+        }
+
+        .promo-slide-content {
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            max-width: 560px;
+        }
+
+        .promo-slide-eyebrow {
+            display: inline-block;
+            margin-bottom: 17px;
+            font-family: "DM Sans", sans-serif;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            opacity: 0.85;
+        }
+
+        .promo-slide-content h2 {
+            margin: 0 0 15px;
+            font-family: "Manrope", sans-serif;
+            font-size: clamp(30px, 4vw, 48px);
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -1.5px;
+        }
+
+        .promo-slide-content p {
+            max-width: 440px;
+            margin: 0 0 25px;
+            font-family: "DM Sans", sans-serif;
+            font-size: 15px;
+            line-height: 1.8;
+            opacity: 0.85;
+        }
+
+        .promo-slide-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            padding: 13px 21px;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #102b50;
+            font-family: "DM Sans", sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .promo-slide-two .promo-slide-button {
+            background: #102b50;
+            color: #ffffff;
+        }
+
+        .promo-slide-three .promo-slide-button {
+            background: #ffffff;
+            color: #102b50;
+        }
+
+        .promo-slide:hover .promo-slide-button {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+        }
+
+        .promo-slide-button span {
+            font-size: 19px;
+        }
+
+        .promo-slide-image {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 42%;
+            height: 100%;
+        }
+
+        .promo-slide-image::before {
+            content: "";
+            position: absolute;
+            width: 330px;
+            height: 330px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .promo-slide-image img {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 390px;
+            height: 290px;
+            object-fit: cover;
+            border-radius: 18px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+        }
+
+        @keyframes promoSlideRotation {
+            0% {
+                opacity: 0;
+                visibility: hidden;
+            }
+
+            3% {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            30% {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            33.333% {
+                opacity: 0;
+                visibility: hidden;
+            }
+
+            100% {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .promo-carousel {
+                width: calc(100% - 24px);
+                height: 430px;
+                margin: 22px auto;
+                border-radius: 16px;
+            }
+
+            .promo-slide {
+                flex-direction: column;
+                justify-content: center;
+                align-items: flex-start;
+                gap: 15px;
+                padding: 28px 24px;
+            }
+
+            .promo-slide-content {
+                flex: 0 0 auto;
+                width: 100%;
+            }
+
+            .promo-slide-eyebrow {
+                margin-bottom: 10px;
+                font-size: 10px;
+                letter-spacing: 2px;
+            }
+
+            .promo-slide-content h2 {
+                margin-bottom: 10px;
+                font-size: 30px;
+                letter-spacing: -0.8px;
+            }
+
+            .promo-slide-content p {
+                margin-bottom: 15px;
+                font-size: 13px;
+                line-height: 1.6;
+            }
+
+            .promo-slide-button {
+                padding: 11px 16px;
+                font-size: 11px;
+            }
+
+            .promo-slide-image {
+                flex: 0 0 auto;
+                width: 100%;
+                height: 155px;
+            }
+
+            .promo-slide-image::before {
+                width: 170px;
+                height: 170px;
+            }
+
+            .promo-slide-image img {
+                width: 100%;
+                max-width: 260px;
+                height: 150px;
+                border-radius: 12px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .promo-slide {
+                animation: none;
+            }
+
+            .promo-slide-one {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+            }
+        }
+    </style>
+
     <script type="module" src="script.js"></script>
 </head>
 
@@ -66,13 +321,9 @@
             <nav class="main-nav" id="mainNav" aria-label="Main navigation">
 
                 <a href="#home">Home</a>
-
                 <a href="#shop">Shop</a>
-
                 <a href="#categories">Categories</a>
-
                 <a href="#why-us">About Us</a>
-
                 <a href="#contact">Contact</a>
 
             </nav>
@@ -109,7 +360,6 @@
                     </svg>
 
                     <span>Cart</span>
-
                     <span class="cart-count" id="cartCount">0</span>
 
                 </button>
@@ -193,170 +443,135 @@
 
 
         <!-- =================================================
-             PROMOTIONAL HERO BANNERS
-        ================================================== -->
-
-        <section class="hero-banners" aria-label="Featured promotions">
-
-
-            <!-- PRIMARY BANNER -->
-
-            <div class="hero-banner banner-primary">
-
-                <div class="banner-copy">
-
-                    <span class="banner-eyebrow">
-                        DISCOVER THE DIFFERENCE
-                    </span>
-
-                    <h2>
-                        Technology<br>
-                        made for you.
-                    </h2>
-
-                    <p>
-                        Explore smartphones, accessories and everyday technology.
-                    </p>
-
-                    <a href="#shop" class="banner-button">
-                        Shop Electronics <span>→</span>
-                    </a>
-
-                </div>
-
-
-                <div class="banner-art banner-phone-art">
-
-                    <img
-                        src="https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=900&q=85"
-                        alt="Premium smartphone"
-                        fetchpriority="high"
-                    >
-
-                </div>
-
-                <span class="banner-decoration"></span>
-
-            </div>
-
-
-            <!-- SECONDARY BANNER -->
-
-            <div class="hero-banner banner-secondary">
-
-                <div class="banner-copy">
-
-                    <span class="banner-eyebrow">
-                        MORE TO EXPLORE
-                    </span>
-
-                    <h2>
-                        Upgrade your<br>
-                        everyday style.
-                    </h2>
-
-                    <p>
-                        Discover lifestyle products and useful essentials.
-                    </p>
-
-                    <a href="#categories" class="banner-button">
-                        Explore Categories <span>→</span>
-                    </a>
-
-                </div>
-
-
-                <div class="banner-art banner-lifestyle-art">
-
-                    <img
-                        src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=85"
-                        alt="Fashion and lifestyle collection"
-                        loading="lazy"
-                    >
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- =================================================
-             PROMOTIONAL TILES
+             AUTOMATIC ROTATING PROMOTIONAL BANNER
+             Each slide displays for five seconds.
         ================================================== -->
 
         <section
-            class="promo-tiles section-container"
-            aria-label="Shop highlights"
+            class="promo-carousel section-container"
+            aria-label="Featured store collections"
         >
 
-            <a href="#shop" class="promo-tile promo-tile-blue">
-
-                <div>
-
-                    <span>SMARTER CHOICES</span>
-
-                    <h3>Phones & Tablets</h3>
-
-                    <p>Explore mobile technology</p>
-
-                    <strong>Shop now →</strong>
-
-                </div>
-
-                <img
-                    src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=500&q=80"
-                    alt=""
-                    loading="lazy"
-                >
-
-            </a>
+            <div class="promo-carousel-track">
 
 
-            <a href="#shop" class="promo-tile promo-tile-light">
+                <!-- SLIDE 1: SMARTER CHOICE -->
 
-                <div>
+                <a href="#shop" class="promo-slide promo-slide-one">
 
-                    <span>EVERYDAY ESSENTIALS</span>
+                    <div class="promo-slide-content">
 
-                    <h3>Home & Living</h3>
+                        <span class="promo-slide-eyebrow">
+                            SMARTER CHOICE
+                        </span>
 
-                    <p>Useful products for your space</p>
+                        <h2>
+                            Find the right<br>
+                            technology for you.
+                        </h2>
 
-                    <strong>Discover more →</strong>
+                        <p>
+                            Explore smartphones, tablets and everyday technology.
+                        </p>
 
-                </div>
+                        <span class="promo-slide-button">
+                            Shop Phones & Tablets <span>→</span>
+                        </span>
 
-                <img
-                    src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=500&q=80"
-                    alt=""
-                    loading="lazy"
-                >
-
-            </a>
+                    </div>
 
 
-            <a href="#shop" class="promo-tile promo-tile-dark">
+                    <div class="promo-slide-image">
 
-                <div>
+                        <img
+                            src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=85"
+                            alt="Smartphone collection"
+                            fetchpriority="high"
+                        >
 
-                    <span>EXPRESS YOUR STYLE</span>
+                    </div>
 
-                    <h3>Fashion & Beauty</h3>
+                </a>
 
-                    <p>Find something you love</p>
 
-                    <strong>Explore now →</strong>
+                <!-- SLIDE 2: EVERYDAY ESSENTIALS -->
 
-                </div>
+                <a href="#shop" class="promo-slide promo-slide-two">
 
-                <img
-                    src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=500&q=80"
-                    alt=""
-                    loading="lazy"
-                >
+                    <div class="promo-slide-content">
 
-            </a>
+                        <span class="promo-slide-eyebrow">
+                            EVERYDAY ESSENTIALS
+                        </span>
+
+                        <h2>
+                            Make every day<br>
+                            more convenient.
+                        </h2>
+
+                        <p>
+                            Discover useful home products and essentials for your space.
+                        </p>
+
+                        <span class="promo-slide-button">
+                            Explore Home & Living <span>→</span>
+                        </span>
+
+                    </div>
+
+
+                    <div class="promo-slide-image">
+
+                        <img
+                            src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=900&q=85"
+                            alt="Home and living products"
+                            loading="lazy"
+                        >
+
+                    </div>
+
+                </a>
+
+
+                <!-- SLIDE 3: EXPRESS YOUR STYLE -->
+
+                <a href="#shop" class="promo-slide promo-slide-three">
+
+                    <div class="promo-slide-content">
+
+                        <span class="promo-slide-eyebrow">
+                            EXPRESS YOUR STYLE
+                        </span>
+
+                        <h2>
+                            Let your style<br>
+                            speak for you.
+                        </h2>
+
+                        <p>
+                            Discover fashion and beauty products that reflect your personality.
+                        </p>
+
+                        <span class="promo-slide-button">
+                            Explore Fashion & Beauty <span>→</span>
+                        </span>
+
+                    </div>
+
+
+                    <div class="promo-slide-image">
+
+                        <img
+                            src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=85"
+                            alt="Fashion and style collection"
+                            loading="lazy"
+                        >
+
+                    </div>
+
+                </a>
+
+            </div>
 
         </section>
 
@@ -370,50 +585,38 @@
             <div class="trust-container">
 
                 <div class="trust-item">
-
                     <span class="trust-icon">✦</span>
-
                     <div>
                         <strong>Wide Product Selection</strong>
                         <small>Explore multiple categories</small>
                     </div>
-
                 </div>
 
 
                 <div class="trust-item">
-
                     <span class="trust-icon">⌕</span>
-
                     <div>
                         <strong>Easy Product Search</strong>
                         <small>Find what you need quickly</small>
                     </div>
-
                 </div>
 
 
                 <div class="trust-item">
-
                     <span class="trust-icon">♡</span>
-
                     <div>
                         <strong>Customer Assistance</strong>
                         <small>We're here to help</small>
                     </div>
-
                 </div>
 
 
                 <div class="trust-item">
-
                     <span class="trust-icon">◈</span>
-
                     <div>
                         <strong>Convenient Shopping</strong>
                         <small>Shop from one place</small>
                     </div>
-
                 </div>
 
             </div>
@@ -423,7 +626,6 @@
 
         <!-- =================================================
              FLASH SALES
-             Products are loaded dynamically from Firestore.
         ================================================== -->
 
         <section
@@ -453,11 +655,8 @@
 
 
                     <span class="flash-sales-live-label">
-
                         <span></span>
-
                         LIVE OFFERS
-
                     </span>
 
                 </div>
@@ -630,17 +829,9 @@
 
                         <select id="sortSelect" aria-label="Sort products">
 
-                            <option value="default">
-                                Sort by
-                            </option>
-
-                            <option value="low">
-                                Price: Low to High
-                            </option>
-
-                            <option value="high">
-                                Price: High to Low
-                            </option>
+                            <option value="default">Sort by</option>
+                            <option value="low">Price: Low to High</option>
+                            <option value="high">Price: High to Low</option>
 
                         </select>
 
@@ -668,37 +859,41 @@
 
 
         <!-- =================================================
-             NEW ARRIVALS PROMOTION
+             NEW ARRIVALS
         ================================================== -->
 
-        
-<section class="section new-arrivals-section" id="new-arrivals">
-    <div class="container">
+        <section class="section new-arrivals-section" id="new-arrivals">
 
-        <div class="section-heading">
-            <div>
-                <h2>New Arrivals</h2>
-                <p>Discover the latest additions to our collection.</p>
+            <div class="container">
+
+                <div class="section-heading">
+
+                    <div>
+                        <h2>New Arrivals</h2>
+                        <p>Discover the latest additions to our collection.</p>
+                    </div>
+
+                    <a href="#shop" class="section-link">
+                        Explore all products →
+                    </a>
+
+                </div>
+
+                <div
+                    class="product-grid"
+                    id="newArrivalsGrid"
+                    aria-live="polite"
+                >
+
+                    <div class="empty-cart">
+                        <p>Discover our latest products here.</p>
+                    </div>
+
+                </div>
+
             </div>
 
-            <a href="#shop" class="section-link">
-                Explore all products →
-            </a>
-        </div>
-
-        <div
-            class="product-grid"
-            id="newArrivalsGrid"
-            aria-live="polite"
-        >
-            <div class="empty-cart">
-                <p>Discover our latest products here.</p>
-            </div>
-        </div>
-
-    </div>
-</section>
-
+        </section>
 
 
         <!-- =================================================
@@ -897,11 +1092,8 @@
                         <span class="brand-icon">S</span>
 
                         <span class="brand-text">
-
                             <strong>Mr.Sly's</strong>
-
                             <small>IPHONE CENTRE</small>
-
                         </span>
 
                     </a>
@@ -918,13 +1110,9 @@
                     <h4>Explore</h4>
 
                     <a href="#home">Home</a>
-
                     <a href="#shop">Shop</a>
-
                     <a href="#categories">Categories</a>
-
                     <a href="#flash-sales">Flash Sales</a>
-
                     <a href="#new-arrivals">New Arrivals</a>
 
                 </div>
@@ -935,9 +1123,7 @@
                     <h4>Customer Care</h4>
 
                     <a href="#contact">Contact Us</a>
-
                     <a href="#shop">Browse Products</a>
-
                     <a href="#why-us">About Us</a>
 
                 </div>
@@ -948,9 +1134,7 @@
                     <h4>Our Store</h4>
 
                     <a href="#shop">All Products</a>
-
                     <a href="#categories">Categories</a>
-
                     <a href="#contact">Get Assistance</a>
 
                 </div>
@@ -1046,7 +1230,6 @@
             <div class="cart-total-row">
 
                 <span>Subtotal</span>
-
                 <strong id="cartTotal">GH₵0.00</strong>
 
             </div>

@@ -1851,6 +1851,7 @@ function renderProducts() {
    NEW ARRIVALS DISPLAY
 ========================================================= */
 
+
 function renderNewArrivals() {
 
     if (!newArrivalsGrid) {
@@ -1858,10 +1859,7 @@ function renderNewArrivals() {
     }
 
     const newArrivalProducts = products
-        .filter(product => {
-
-            return product.isNewArrival === true;
-        })
+        .filter(product => product.isNewArrival === true)
         .slice(0, 8);
 
     if (newArrivalProducts.length === 0) {
@@ -1904,6 +1902,30 @@ function renderNewArrivals() {
                     <span class="flash-sale-product-label">
                         FLASH SALE
                     </span>
+                `
+                : "";
+
+            // Show countdown only when the product has
+            // a currently active Flash Sale.
+
+            const saleCountdown = sale
+                ? `
+                    <div class="flash-sale-countdown product-card-countdown">
+
+                        <span>
+                            <span class="countdown-clock">⏱</span>
+                            Offer ends in
+                        </span>
+
+                        <strong
+                            data-sale-countdown="${escapeHTML(sale.id)}"
+                        >
+                            ${formatCountdown(
+                                sale.endAt.getTime() - Date.now()
+                            )}
+                        </strong>
+
+                    </div>
                 `
                 : "";
 
@@ -1959,6 +1981,8 @@ function renderNewArrivals() {
                             </button>
 
                         </div>
+
+                        ${saleCountdown}
 
                         <button
                             class="view-details-button"

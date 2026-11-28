@@ -134,6 +134,15 @@ const cartBackdrop =
 const searchFocusButton =
     document.getElementById("searchFocus");
 
+const searchOverlay =
+    document.getElementById("searchModal");
+
+const searchBackdrop =
+    document.getElementById("searchModalBackdrop");
+
+const closeSearchButton =
+    document.getElementById("closeSearchModal");
+
 const menuToggle = document.getElementById("menuToggle");
 
 const mainNav = document.getElementById("mainNav");
@@ -3077,37 +3086,135 @@ if (sortSelect) {
 }
 
 
+
 /* =========================================================
-   33. SEARCH BUTTON
+   33. SEARCH POPUP
 ========================================================= */
 
-if (searchFocusButton) {
+function openSearch() {
 
-    searchFocusButton.addEventListener("click", () => {
+    if (!searchOverlay) {
+        return;
+    }
 
-        const shopSection =
-            document.getElementById("shop");
+    // Close other open interfaces first.
+    closeCart();
+    closeProductModal();
+    closeCheckout();
 
-        if (shopSection) {
+    searchOverlay.classList.add("active");
 
-            shopSection.scrollIntoView({
-                behavior: "smooth"
-            });
+    searchOverlay.setAttribute(
+        "aria-hidden",
+        "false"
+    );
 
+    document.body.classList.add(
+        "search-modal-open"
+    );
+
+    // Focus the search field.
+    setTimeout(() => {
+
+        if (searchInput) {
+            searchInput.focus();
         }
 
-        setTimeout(() => {
+    }, 150);
 
-            const targetSearch =
-                searchInput || searchInputSecondary;
+}
 
-            if (targetSearch) {
-                targetSearch.focus();
+
+function closeSearch() {
+
+    if (!searchOverlay) {
+        return;
+    }
+
+    const wasOpen =
+        searchOverlay.classList.contains("active");
+
+    searchOverlay.classList.remove("active");
+
+    searchOverlay.setAttribute(
+        "aria-hidden",
+        "true"
+    );
+
+    document.body.classList.remove(
+        "search-modal-open"
+    );
+
+    // Return focus only when the popup was actually open.
+    if (wasOpen && searchFocusButton) {
+        searchFocusButton.focus();
+    }
+
+}
+
+
+// OPEN SEARCH POPUP
+if (searchFocusButton) {
+
+    searchFocusButton.addEventListener(
+        "click",
+        openSearch
+    );
+
+}
+
+
+// CLOSE BUTTON
+if (closeSearchButton) {
+
+    closeSearchButton.addEventListener(
+        "click",
+        closeSearch
+    );
+
+}
+
+
+// CLICK OUTSIDE THE SEARCH CONTENT
+if (searchBackdrop) {
+
+    searchBackdrop.addEventListener(
+        "click",
+        closeSearch
+    );
+
+}
+
+
+// PRESS ENTER TO VIEW SEARCH RESULTS
+if (searchInput) {
+
+    searchInput.addEventListener(
+        "keydown",
+        event => {
+
+            if (event.key === "Enter") {
+
+                event.preventDefault();
+
+                closeSearch();
+
+                const shopSection =
+                    document.getElementById("shop");
+
+                if (shopSection) {
+
+                    shopSection.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+
+                }
+
             }
 
-        }, 450);
-
-    });
+        }
+    );
 
 }
 
@@ -3625,6 +3732,7 @@ if (yearElement) {
 }
 
 
+
 /* =========================================================
    44. KEYBOARD SUPPORT
 ========================================================= */
@@ -3635,12 +3743,19 @@ document.addEventListener("keydown", event => {
         return;
     }
 
+    // Close search popup.
+    closeSearch();
+
+    // Close shopping cart.
     closeCart();
 
+    // Close product details.
     closeProductModal();
 
+    // Close checkout.
     closeCheckout();
 
+    // Close mobile navigation.
     if (mainNav) {
 
         mainNav.classList.remove("open");

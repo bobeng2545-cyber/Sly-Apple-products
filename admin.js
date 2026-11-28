@@ -3678,20 +3678,33 @@ function flashSaleProductById(productId) {
 
 function eligibleFlashSaleProducts() {
 
-    return products.filter(product => {
+    return products.filter(p => {
 
-        const stock = quantity(product);
+        const isEligible =
+            p.isActive === true ||
+            p.isNewArrival === true;
 
-        return product.isActive === true &&
-            Number.isFinite(product.price) &&
-            product.price > 0 &&
-            product.availability !== "Out of Stock" &&
-            stock !== 0;
+        const hasValidPrice =
+            Number.isFinite(Number(p.price)) &&
+            Number(p.price) > 0;
 
+        const isAvailable =
+            String(p.availability || "")
+                .toLowerCase() !== "out of stock";
+
+        const stock = Number(p.stock);
+
+        const hasStock =
+            !Number.isFinite(stock) || stock > 0;
+
+        return (
+            isEligible &&
+            hasValidPrice &&
+            isAvailable &&
+            hasStock
+        );
     });
-
 }
-
 
 function flashSaleDate(value) {
 
@@ -4353,16 +4366,22 @@ el.flashSaleForm.addEventListener(
         const editingId =
             el.editingFlashSaleId.value;
 
-        if (!product || !product.isActive) {
-
-            setMessage(
-                el.flashSaleFormMessage,
-                "Select an active product.",
-                true
-            );
-
-            return;
-
+        if (
+           !product ||
+           (
+              product.isActive !== true &&
+              product.isNewArrival !== true
+           )
+        ) {
+           
+           setMessage(
+              el.flashSaleFormMessage,
+              "Select an active or New Arrival product.",
+              true
+           );
+           
+           return;
+        
         }
 
         if (

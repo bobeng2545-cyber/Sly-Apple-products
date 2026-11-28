@@ -3235,3 +3235,702 @@ body.cart-open .cart-drawer {
         gap: 10px;
     }
 }
+
+
+/* =========================================================
+   MR.SLY'S IPHONE CENTRE
+   HOMEPAGE PROMOTIONAL BANNER + SEARCH POPUP
+   Add this section at the VERY BOTTOM of styles.css
+========================================================= */
+
+
+/* =========================================================
+   1. PROMOTIONAL CAROUSEL
+========================================================= */
+
+.promo-carousel {
+    position: relative;
+    width: calc(100% - 40px);
+    max-width: 1400px;
+    height: 390px;
+    margin: 35px auto;
+    overflow: hidden;
+    border-radius: 22px;
+    background: #102b50;
+    isolation: isolate;
+}
+
+.promo-carousel-track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.promo-slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    padding: 45px 7%;
+    overflow: hidden;
+
+    color: #ffffff;
+    text-decoration: none;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    animation-duration: 15s;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+}
+
+.promo-slide-one {
+    background: linear-gradient(
+        115deg,
+        #102b50 0%,
+        #174779 65%,
+        #3478d4 100%
+    );
+
+    animation-name: promoSlideOne;
+}
+
+.promo-slide-two {
+    background: linear-gradient(
+        115deg,
+        #e9eef5 0%,
+        #dce7f4 60%,
+        #c5d9ef 100%
+    );
+
+    color: #102b50;
+    animation-name: promoSlideTwo;
+}
+
+.promo-slide-three {
+    background: linear-gradient(
+        115deg,
+        #101b2c 0%,
+        #263b56 60%,
+        #526d91 100%
+    );
+
+    animation-name: promoSlideThree;
+}
+
+
+/* =========================================================
+   2. PROMOTIONAL TEXT
+========================================================= */
+
+.promo-slide-content {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    max-width: 560px;
+}
+
+.promo-slide-eyebrow {
+    display: inline-block;
+    margin-bottom: 17px;
+
+    font-family: "DM Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+
+    opacity: 0.85;
+}
+
+.promo-slide-content h1,
+.promo-slide-content h2 {
+    margin: 0 0 15px;
+
+    font-family: "Manrope", sans-serif;
+    font-size: clamp(30px, 4vw, 48px);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -1.5px;
+}
+
+.promo-slide-content p {
+    max-width: 440px;
+    margin: 0 0 25px;
+
+    font-family: "DM Sans", sans-serif;
+    font-size: 15px;
+    line-height: 1.8;
+
+    opacity: 0.85;
+}
+
+
+/* =========================================================
+   3. PROMOTIONAL BUTTON
+========================================================= */
+
+.promo-slide-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 15px;
+
+    padding: 13px 21px;
+    border-radius: 8px;
+
+    background: #ffffff;
+    color: #102b50;
+
+    font-family: "DM Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.promo-slide-two .promo-slide-button {
+    background: #102b50;
+    color: #ffffff;
+}
+
+.promo-slide-three .promo-slide-button {
+    background: #ffffff;
+    color: #102b50;
+}
+
+.promo-slide:hover .promo-slide-button {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+}
+
+.promo-slide-button span {
+    font-size: 19px;
+}
+
+
+/* =========================================================
+   4. PROMOTIONAL IMAGES
+========================================================= */
+
+.promo-slide-image {
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 42%;
+    height: 100%;
+}
+
+.promo-slide-image::before {
+    content: "";
+
+    position: absolute;
+
+    width: 330px;
+    height: 330px;
+
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.promo-slide-image img {
+    position: relative;
+    z-index: 1;
+
+    display: block;
+
+    width: 100%;
+    max-width: 390px;
+    height: 290px;
+
+    object-fit: cover;
+    border-radius: 18px;
+
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+}
+
+
+/* =========================================================
+   5. FIVE-SECOND SLIDE ROTATION
+   Each slide has its own timing window.
+========================================================= */
+
+@keyframes promoSlideOne {
+    0%,
+    2% {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+    4%,
+    30% {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    33.333%,
+    100% {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+@keyframes promoSlideTwo {
+    0%,
+    33.333% {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+    36%,
+    63% {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    66.666%,
+    100% {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+@keyframes promoSlideThree {
+    0%,
+    66.666% {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+    69%,
+    96% {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    100% {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+
+/* =========================================================
+   6. SEARCH POPUP
+========================================================= */
+
+.search-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+
+    padding: 100px 20px 30px;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+}
+
+.search-modal.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.search-modal-backdrop {
+    position: absolute;
+    inset: 0;
+
+    background: rgba(5, 15, 30, 0.68);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.search-modal-content {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    max-width: 700px;
+
+    padding: 30px;
+
+    background: #ffffff;
+    border: 1px solid rgba(16, 43, 80, 0.08);
+    border-radius: 18px;
+
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.22);
+
+    transform: translateY(-12px);
+    transition: transform 0.25s ease;
+}
+
+.search-modal.active .search-modal-content {
+    transform: translateY(0);
+}
+
+.search-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+
+    margin-bottom: 25px;
+}
+
+.search-modal-header h2 {
+    margin: 7px 0 0;
+
+    color: #102b50;
+
+    font-family: "Manrope", sans-serif;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.search-modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: #f0f3f8;
+    color: #102b50;
+
+    font-size: 27px;
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.search-modal-close:hover {
+    background: #102b50;
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   7. SEARCH POPUP INPUT
+========================================================= */
+
+.search-modal .search-box {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    width: 100%;
+    min-height: 58px;
+
+    padding: 0 17px;
+
+    background: #f5f7fa;
+    border: 1px solid #dce3ec;
+    border-radius: 10px;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.search-modal .search-box:focus-within {
+    border-color: #3478d4;
+    box-shadow: 0 0 0 4px rgba(52, 120, 212, 0.10);
+}
+
+.search-modal .search-box svg {
+    flex: 0 0 21px;
+
+    width: 21px;
+    height: 21px;
+
+    fill: none;
+    stroke: #64748b;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.search-modal .search-box input {
+    flex: 1;
+    min-width: 0;
+    height: 55px;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+    color: #102b50;
+
+    font-family: "DM Sans", sans-serif;
+    font-size: 15px;
+}
+
+.search-modal .search-box input::placeholder {
+    color: #94a3b8;
+}
+
+.search-modal .search-shortcut {
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.search-modal-hint {
+    margin: 15px 0 0;
+
+    color: #64748b;
+
+    font-family: "DM Sans", sans-serif;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   8. PREVENT BACKGROUND SCROLL WHEN SEARCH IS OPEN
+========================================================= */
+
+body.search-modal-open {
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   9. FLOATING WHATSAPP BUTTON
+========================================================= */
+
+.floating-whatsapp {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 900;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 54px;
+    height: 54px;
+
+    border-radius: 50%;
+
+    background: #25d366;
+    color: #ffffff;
+
+    font-size: 27px;
+    text-decoration: none;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.floating-whatsapp:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+}
+
+
+/* =========================================================
+   10. MOBILE RESPONSIVENESS
+========================================================= */
+
+@media (max-width: 700px) {
+
+    .promo-carousel {
+        width: calc(100% - 24px);
+        height: 430px;
+        margin: 22px auto;
+        border-radius: 16px;
+    }
+
+    .promo-slide {
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 28px 24px;
+    }
+
+    .promo-slide-content {
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: none;
+    }
+
+    .promo-slide-eyebrow {
+        margin-bottom: 10px;
+        font-size: 10px;
+        letter-spacing: 2px;
+    }
+
+    .promo-slide-content h1,
+    .promo-slide-content h2 {
+        margin-bottom: 10px;
+        font-size: 30px;
+        letter-spacing: -0.8px;
+    }
+
+    .promo-slide-content p {
+        margin-bottom: 15px;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .promo-slide-button {
+        gap: 9px;
+        padding: 11px 16px;
+        font-size: 11px;
+    }
+
+    .promo-slide-image {
+        flex: 0 0 auto;
+        width: 100%;
+        height: 155px;
+    }
+
+    .promo-slide-image::before {
+        width: 170px;
+        height: 170px;
+    }
+
+    .promo-slide-image img {
+        width: 100%;
+        max-width: 260px;
+        height: 150px;
+        border-radius: 12px;
+    }
+
+    .search-modal {
+        padding: 75px 13px 20px;
+    }
+
+    .search-modal-content {
+        padding: 22px 17px;
+        border-radius: 14px;
+    }
+
+    .search-modal-header {
+        margin-bottom: 19px;
+    }
+
+    .search-modal-header h2 {
+        font-size: 21px;
+    }
+
+    .search-modal .search-box {
+        gap: 9px;
+        padding: 0 12px;
+    }
+
+    .search-modal .search-box input {
+        font-size: 13px;
+    }
+
+    .search-modal .search-shortcut {
+        font-size: 9px;
+    }
+
+    .floating-whatsapp {
+        right: 15px;
+        bottom: 15px;
+        width: 49px;
+        height: 49px;
+        font-size: 24px;
+    }
+
+}
+
+
+/* =========================================================
+   11. SMALL MOBILE SCREENS
+========================================================= */
+
+@media (max-width: 380px) {
+
+    .promo-carousel {
+        height: 410px;
+    }
+
+    .promo-slide {
+        padding: 22px 17px;
+    }
+
+    .promo-slide-content h1,
+    .promo-slide-content h2 {
+        font-size: 26px;
+    }
+
+    .promo-slide-content p {
+        font-size: 12px;
+    }
+
+    .promo-slide-image {
+        height: 135px;
+    }
+
+    .promo-slide-image img {
+        height: 130px;
+    }
+
+    .search-modal .search-shortcut {
+        display: none;
+    }
+
+}
+
+
+/* =========================================================
+   12. REDUCED MOTION ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .promo-slide {
+        animation: none !important;
+        opacity: 0;
+        visibility: hidden;
+    }
+
+    .promo-slide-one {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    .search-modal,
+    .search-modal-content,
+    .promo-slide-button,
+    .floating-whatsapp {
+        transition: none;
+    }
+
+}

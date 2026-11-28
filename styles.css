@@ -3937,3 +3937,115 @@ body.search-modal-open {
     }
 
 }
+
+
+/* =========================================================
+   PROMOTIONAL CAROUSEL — TEXT LEFT, IMAGE RIGHT
+========================================================= */
+
+.promo-slide {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
+
+.promo-slide-content {
+    position: relative;
+    z-index: 2;
+    flex: 1 1 58%;
+    width: 58%;
+    max-width: 58%;
+    text-align: left;
+}
+
+.promo-slide-image {
+    flex: 0 0 42%;
+    width: 42%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.promo-slide-image img {
+    width: 100%;
+    max-width: 390px;
+    height: 290px;
+    object-fit: contain;
+}
+
+/* Keep text and image side by side on phones */
+@media (max-width: 700px) {
+    .promo-slide {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        padding: 18px 13px;
+    }
+
+    .promo-slide-content {
+        flex: 0 0 58%;
+        width: 58%;
+        max-width: 58%;
+    }
+
+    .promo-slide-content h1,
+    .promo-slide-content h2 {
+        font-size: clamp(19px, 5vw, 30px);
+        line-height: 1.08;
+    }
+
+    .promo-slide-content p {
+        font-size: 11px;
+        line-height: 1.45;
+    }
+
+    .promo-slide-eyebrow {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
+    .promo-slide-button {
+        padding: 9px 12px;
+        font-size: 10px;
+    }
+
+    .promo-slide-image {
+        flex: 0 0 42%;
+        width: 42%;
+        height: 100%;
+    }
+
+    .promo-slide-image img {
+        width: 100%;
+        height: 190px;
+        object-fit: contain;
+    }
+
+    .promo-slide-image::before {
+        width: 130px;
+        height: 130px;
+    }
+}
+
+@media (max-width: 380px) {
+    .promo-slide {
+        padding: 14px 9px;
+        gap: 5px;
+    }
+
+    .promo-slide-content h1,
+    .promo-slide-content h2 {
+        font-size: 18px;
+    }
+
+    .promo-slide-content p {
+        font-size: 10px;
+    }
+
+    .promo-slide-image img {
+        height: 155px;
+    }
+}

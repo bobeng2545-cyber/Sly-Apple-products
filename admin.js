@@ -1437,12 +1437,15 @@ async function loadProducts() {
         selectedProductIds.clear();
 
         renderProducts();
-
+       
         renderStatistics();
-
+       
         renderRecentProducts();
-
+       
         renderInventory();
+       
+        // REFRESH FLASH SALE PRODUCT DROPDOWN
+        updateFlashSaleProductOptions();
 
     } catch (error) {
 

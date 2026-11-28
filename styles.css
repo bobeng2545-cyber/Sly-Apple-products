@@ -3253,6 +3253,7 @@ body.cart-open .cart-drawer {
     width: calc(100% - 40px);
     max-width: 1400px;
     height: 390px;
+    min-height: 390px;
     margin: 35px auto;
     overflow: hidden;
     border-radius: 22px;
@@ -3766,11 +3767,12 @@ body.search-modal-open {
 @media (max-width: 700px) {
 
     .promo-carousel {
-        width: calc(100% - 24px);
-        height: 430px;
-        margin: 22px auto;
-        border-radius: 16px;
-    }
+    width: calc(100% - 24px);
+    height: 390px;
+    min-height: 390px;
+    margin: 22px auto;
+    border-radius: 16px;
+}
 
     .promo-slide {
         flex-direction: column;
@@ -3875,10 +3877,11 @@ body.search-modal-open {
 ========================================================= */
 
 @media (max-width: 380px) {
-
-    .promo-carousel {
-        height: 410px;
-    }
+   
+   .promo-carousel {
+      height: 390px;
+      min-height: 390px;
+   }
 
     .promo-slide {
         padding: 22px 17px;

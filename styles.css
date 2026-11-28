@@ -92,22 +92,44 @@ textarea:focus-visible {
     margin-inline: auto;
 }
 
-/* ANNOUNCEMENT */
+/* ANNOUNCEMENT BAR */
 
 .announcement {
-    min-height: 35px;
-    padding: 7px 15px;
+    width: 100%;
+    min-height: 38px;
+    padding: 9px 16px;
+
     display: flex;
     justify-content: center;
     align-items: center;
+
     background: var(--primary-dark);
-    color: #fff;
+    color: #ffffff;
+
     text-align: center;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.1px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+
+    letter-spacing: 1.2px;
+    line-height: 1.5;
+
+    text-transform: uppercase;
+
+    box-sizing: border-box;
 }
 
+/* MOBILE */
+
+@media (max-width: 480px) {
+    .announcement {
+        min-height: 36px;
+        padding: 8px 12px;
+        font-size: 9px;
+        letter-spacing: 0.8px;
+        line-height: 1.4;
+    }
+}
 .announcement span {
     margin: 0 9px;
     color: #77a9e9;

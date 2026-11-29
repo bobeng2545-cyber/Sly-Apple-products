@@ -1221,13 +1221,13 @@ function renderFlashSales() {
                         </span>
 
                         <button
-                            class="add-to-cart"
+                            class="add-to-cart ${unavailable ? "out-of-stock" : ""}"
                             type="button"
                             data-add="${escapeHTML(product.id)}"
-                            aria-label="Add ${escapeHTML(product.name)} to cart"
+                            aria-label="${unavailable ? "Out of stock" : "Add " + escapeHTML(product.name) + " to cart"}"
                             ${unavailable ? "disabled" : ""}
                         >
-                            Add to Cart
+                            ${unavailable ? "Out of Stock" : "Add to Cart"}
                         </button>
 
                     </div>
@@ -1827,13 +1827,13 @@ function renderProducts() {
                         </div>
 
                         <button
-                            class="add-to-cart"
+                            class="add-to-cart ${unavailable ? "out-of-stock" : ""}"
                             type="button"
                             data-add="${escapeHTML(product.id)}"
-                            aria-label="Add ${escapeHTML(product.name)} to cart"
+                            aria-label="${unavailable ? "Out of stock" : "Add " + escapeHTML(product.name) + " to cart"}"
                             ${unavailable ? "disabled" : ""}
                         >
-                            Add to Cart
+                            ${unavailable ? "Out of Stock" : "Add to Cart"}
                         </button>
 
                     </div>
@@ -2031,15 +2031,15 @@ function renderNewArrivals() {
                             </div>
 
                             <button
-                                class="add-to-cart"
+                                class="add-to-cart ${unavailable ? "out-of-stock" : ""}"
                                 type="button"
                                 data-add="${escapeHTML(product.id)}"
-                                aria-label="Add ${escapeHTML(product.name)} to cart"
+                                aria-label="${unavailable ? "Out of stock" : "Add " + escapeHTML(product.name) + " to cart"}"
                                 ${unavailable ? "disabled" : ""}
                             >
-                                Add to Cart
+                                ${unavailable ? "Out of Stock" : "Add to Cart"}
                             </button>
-
+                            
                         </div>
 
 

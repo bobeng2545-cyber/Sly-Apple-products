@@ -150,9 +150,6 @@ const menuToggle = document.getElementById("menuToggle");
 
 const mainNav = document.getElementById("mainNav");
 
-const contactButton =
-    document.getElementById("contactButton");
-
 const yearElement = document.getElementById("year");
 
 
@@ -3833,36 +3830,7 @@ if (menuToggle && mainNav) {
 
 
 /* =========================================================
-   42. WHATSAPP CONTACT
-========================================================= */
-
-if (contactButton) {
-
-    contactButton.addEventListener("click", event => {
-
-        const link =
-            contactButton.getAttribute("href") || "";
-
-        if (
-            link === "https://wa.me/" ||
-            link.endsWith("wa.me/")
-        ) {
-
-            event.preventDefault();
-
-            showToast(
-                "The shop's WhatsApp number has not been added yet."
-            );
-
-        }
-
-    });
-
-}
-
-
-/* =========================================================
-   43. FOOTER YEAR
+   42. FOOTER YEAR
 ========================================================= */
 
 if (yearElement) {
@@ -3875,7 +3843,7 @@ if (yearElement) {
 
 
 /* =========================================================
-   44. KEYBOARD SUPPORT
+   43. KEYBOARD SUPPORT
 ========================================================= */
 
 document.addEventListener("keydown", event => {
@@ -3917,7 +3885,7 @@ document.addEventListener("keydown", event => {
 
 
 /* =========================================================
-   45. LOAD PRODUCTS FROM FIRESTORE
+   44. LOAD PRODUCTS FROM FIRESTORE
 ========================================================= */
 
 async function loadProducts() {

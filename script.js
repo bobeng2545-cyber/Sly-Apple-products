@@ -3965,15 +3965,15 @@ async function loadProducts() {
 
 
 
+
 /* =========================================================
    WELCOME AUDIO ANNOUNCEMENT
 
-   - Starts directly with one tap
+   - One-tap playback
    - Mobile and desktop support
    - Female-sounding English voice where available
-   - Maximum playback duration: 10 seconds
-   - Visitors can replay the announcement
-   - No automatic playback that mobile browsers may block
+   - Maximum 10 seconds of actual playback
+   - Prevents repeated taps from interrupting speech
 ========================================================= */
 
 const welcomeAudio =
@@ -3992,7 +3992,10 @@ const welcomeAnnouncementText =
     "Welcome to Mr. Sly's iPhone Centre. Explore quality smartphones, electronics and great deals. Find what you love and enjoy shopping with us.";
 
 let welcomeSpeechTimer = null;
+let welcomeStartTimer = null;
 let welcomeSpeechStarted = false;
+let welcomeSpeechPending = false;
+let welcomeUtterance = null;
 
 
 function getWelcomeFemaleVoice() {
@@ -4041,17 +4044,14 @@ function getWelcomeFemaleVoice() {
 }
 
 
-function stopWelcomeAnnouncement() {
-
-    if (!("speechSynthesis" in window)) {
-        return;
-    }
+function resetWelcomeAnnouncementUI() {
 
     clearTimeout(welcomeSpeechTimer);
-
-    window.speechSynthesis.cancel();
+    clearTimeout(welcomeStartTimer);
 
     welcomeSpeechStarted = false;
+    welcomeSpeechPending = false;
+    welcomeUtterance = null;
 
     if (welcomeAudioLabel) {
         welcomeAudioLabel.textContent =
@@ -4061,6 +4061,22 @@ function stopWelcomeAnnouncement() {
     if (welcomeAudioIcon) {
         welcomeAudioIcon.textContent = "🔊";
     }
+
+}
+
+
+function stopWelcomeAnnouncement() {
+
+    if (!("speechSynthesis" in window)) {
+        return;
+    }
+
+    clearTimeout(welcomeSpeechTimer);
+    clearTimeout(welcomeStartTimer);
+
+    window.speechSynthesis.cancel();
+
+    resetWelcomeAnnouncementUI();
 
 }
 
@@ -4075,40 +4091,42 @@ function playWelcomeAnnouncement() {
 
     }
 
-    const speech = window.speechSynthesis;
-
-    // Clear any previous announcement.
-    clearTimeout(welcomeSpeechTimer);
-    speech.cancel();
-
-    // Resume the speech engine inside the user's tap action.
-    if (typeof speech.resume === "function") {
-        speech.resume();
+    // Ignore repeated taps while speech is starting or playing.
+    if (welcomeSpeechPending || welcomeSpeechStarted) {
+        return;
     }
+
+    const speech = window.speechSynthesis;
 
     const utterance = new SpeechSynthesisUtterance(
         welcomeAnnouncementText
     );
 
+    welcomeUtterance = utterance;
+    welcomeSpeechPending = true;
+
     const voice = getWelcomeFemaleVoice();
 
     if (voice) {
-
         utterance.voice = voice;
         utterance.lang = voice.lang;
-
     } else {
-
         utterance.lang = "en-GB";
-
     }
 
-    utterance.rate = 1;
-    utterance.pitch = 1.08;
+    utterance.rate = 0.9;
+    utterance.pitch = 1.05;
     utterance.volume = 1;
 
     utterance.onstart = () => {
 
+        if (welcomeUtterance !== utterance) {
+            return;
+        }
+
+        clearTimeout(welcomeStartTimer);
+
+        welcomeSpeechPending = false;
         welcomeSpeechStarted = true;
 
         if (welcomeAudioLabel) {
@@ -4120,20 +4138,38 @@ function playWelcomeAnnouncement() {
             welcomeAudioIcon.textContent = "🔈";
         }
 
+        // Limit actual playback to 10 seconds.
+        welcomeSpeechTimer = setTimeout(() => {
+
+            stopWelcomeAnnouncement();
+
+        }, 10000);
+
     };
 
     utterance.onend = () => {
-        stopWelcomeAnnouncement();
+
+        if (welcomeUtterance !== utterance) {
+            return;
+        }
+
+        // Do not call speech.cancel() after normal completion.
+        resetWelcomeAnnouncementUI();
+
     };
 
-    utterance.onerror = (event) => {
+    utterance.onerror = event => {
+
+        if (welcomeUtterance !== utterance) {
+            return;
+        }
 
         console.error(
-            "Welcome announcement playback error:",
+            "Welcome announcement error:",
             event.error
         );
 
-        stopWelcomeAnnouncement();
+        resetWelcomeAnnouncementUI();
 
         if (welcomeAudioLabel) {
             welcomeAudioLabel.textContent =
@@ -4142,15 +4178,30 @@ function playWelcomeAnnouncement() {
 
     };
 
-    // Speak immediately during the user's interaction.
+    // Allow the browser a few seconds to begin speaking.
+    welcomeStartTimer = setTimeout(() => {
+
+        if (
+            welcomeSpeechPending &&
+            welcomeUtterance === utterance
+        ) {
+
+            console.error(
+                "Welcome announcement did not start."
+            );
+
+            stopWelcomeAnnouncement();
+
+            showToast(
+                "Audio could not start. Please try again."
+            );
+
+        }
+
+    }, 8000);
+
+    // Start directly from the visitor's button tap.
     speech.speak(utterance);
-
-    // Stop playback after 10 seconds.
-    welcomeSpeechTimer = setTimeout(() => {
-
-        stopWelcomeAnnouncement();
-
-    }, 10000);
 
 }
 
@@ -4169,7 +4220,6 @@ function initializeWelcomeAnnouncement() {
 
     }
 
-    // One tap should start the announcement.
     welcomeAudioButton.addEventListener("click", event => {
 
         event.preventDefault();
@@ -4178,7 +4228,6 @@ function initializeWelcomeAnnouncement() {
 
     });
 
-    // Load voices when the browser makes them available.
     window.speechSynthesis.addEventListener(
         "voiceschanged",
         () => {
@@ -4187,6 +4236,7 @@ function initializeWelcomeAnnouncement() {
     );
 
 }
+
 
 
 

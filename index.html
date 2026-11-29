@@ -1,133 +1,754 @@
-/* =========================================================
-   WELCOME AUDIO ANNOUNCEMENT
 
-   - Uses prerecorded MP3 audio
-   - More reliable on Android and iPhone
-   - One-tap playback
-   - Maximum playback duration: 15 seconds
-   - Prevents repeated taps from interrupting playback
-========================================================= */
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b50">
 
-const welcomeAudio =
-    document.getElementById("welcomeAudio");
+    <title>Mr.Sly's iPhone Centre | Phones, Electronics & More in Ghana</title>
 
-const welcomeAudioButton =
-    document.getElementById("welcomeAudioButton");
+    <meta name="description" content="Shop smartphones, iPhones, computers, electronics, fashion, home products and more at Mr.Sly's iPhone Centre in Ghana.">
+    <meta name="keywords" content="Mr Sly, iPhone Ghana, smartphones Ghana, electronics Ghana, computers, fashion, online shopping Ghana">
+    <meta name="author" content="Mr.Sly's iPhone Centre">
 
-const welcomeAudioIcon =
-    document.getElementById("welcomeAudioIcon");
+    <meta property="og:title" content="Mr.Sly's iPhone Centre">
+    <meta property="og:description" content="Discover quality products across multiple categories.">
+    <meta property="og:type" content="website">
 
-const welcomeAnnouncementAudio =
-    document.getElementById("welcomeAnnouncementAudio");
+    <meta name="twitter:card" content="summary_large_image">
 
-let welcomeSpeechTimer = null;
-let welcomeAudioPlaying = false;
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-function resetWelcomeAnnouncementUI() {
+    <link rel="stylesheet" href="styles.css">
 
-    clearTimeout(welcomeSpeechTimer);
+    <script type="module" src="script.js"></script>
+</head>
 
-    welcomeAudioPlaying = false;
+<body>
 
-    if (welcomeAudioIcon) {
-        welcomeAudioIcon.textContent = "🔊";
-    }
+    <!-- ANNOUNCEMENT BAR -->
+    <div class="announcement">
+        <p>
+            WELCOME TO MR.SLY'S IPHONE CENTRE
+            <span aria-hidden="true">•</span>
+            QUALITY PRODUCTS, GREAT CHOICES
+        </p>
+    </div>
 
-}
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-container">
 
+            <a href="#home" class="brand" aria-label="Mr.Sly's homepage">
+                <span class="brand-icon">S</span>
+                <span class="brand-text">
+                    <strong>Mr.Sly's</strong>
+                    <small>IPHONE CENTRE</small>
+                </span>
+            </a>
 
-function stopWelcomeAnnouncement() {
+            <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+                <a href="#home">Home</a>
+                <a href="#shop">Shop</a>
+                <a href="#categories">Categories</a>
+            </nav>
 
-    if (welcomeAnnouncementAudio) {
-        welcomeAnnouncementAudio.pause();
-        welcomeAnnouncementAudio.currentTime = 0;
-    }
+            <div class="header-actions">
 
-    resetWelcomeAnnouncementUI();
+                <button class="header-search" id="searchFocus" type="button"
+                    aria-label="Open product search"
+                    aria-haspopup="dialog"
+                    aria-controls="searchModal">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <path d="m16 16 4 4"></path>
+                    </svg>
+                </button>
 
-}
+                <button class="cart-button" id="openCart" type="button"
+                    aria-label="Open shopping cart">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21 8H6"></path>
+                        <circle cx="10" cy="20" r="1"></circle>
+                        <circle cx="18" cy="20" r="1"></circle>
+                    </svg>
+                    <span>Cart</span>
+                    <span class="cart-count" id="cartCount">0</span>
+                </button>
 
+                <button class="menu-toggle" id="menuToggle" type="button"
+                    aria-label="Toggle navigation"
+                    aria-expanded="false"
+                    aria-controls="mainNav">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
 
-async function playWelcomeAnnouncement() {
+            </div>
+        </div>
+    </header>
 
-    if (!welcomeAnnouncementAudio) {
-        showToast("Welcome audio could not be found.");
-        return;
-    }
+    <!-- SEARCH POPUP -->
+    <div class="search-modal" id="searchModal" aria-hidden="true">
 
-    if (welcomeAudioPlaying) {
-        return;
-    }
+        <div class="search-modal-backdrop" id="searchModalBackdrop"></div>
 
-    welcomeAudioPlaying = true;
+        <div class="search-modal-content" role="dialog"
+            aria-modal="true" aria-labelledby="searchModalTitle">
 
-    welcomeAudioIcon.textContent = "⏸️";
+            <div class="search-modal-header">
+                <div>
+                    <span class="section-eyebrow">FIND WHAT YOU NEED</span>
+                    <h2 id="searchModalTitle">Search our store</h2>
+                </div>
 
-    try {
+                <button type="button" class="search-modal-close"
+                    id="closeSearchModal" aria-label="Close search">
+                    &times;
+                </button>
+            </div>
 
-        welcomeAnnouncementAudio.currentTime = 0;
+            <div class="search-box search-box-large">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="m16 16 4 4"></path>
+                </svg>
 
-        await welcomeAnnouncementAudio.play();
+                <input type="search" id="searchInput"
+                    placeholder="Search products, brands or models..."
+                    aria-label="Search products" autocomplete="off">
 
-        welcomeSpeechTimer = setTimeout(() => {
+                <span class="search-shortcut">SEARCH</span>
+            </div>
 
-            stopWelcomeAnnouncement();
+            <p class="search-modal-hint">
+                Search for smartphones, electronics, fashion and more.
+            </p>
+        </div>
+    </div>
 
-        }, 15000);
+    <!-- MAIN WEBSITE CONTENT -->
+    <main id="home">
 
-    } catch (error) {
+        <!-- ROTATING PROMOTIONAL BANNER -->
+        <section class="promo-carousel section-container"
+            aria-label="Featured store collections">
 
-        console.error(
-            "Welcome audio playback error:",
-            error
-        );
+            <div class="promo-carousel-track">
 
-        resetWelcomeAnnouncementUI();
+                <a href="#shop" class="promo-slide promo-slide-one">
+                    <div class="promo-slide-content">
+                        <span class="promo-slide-eyebrow">SMARTER CHOICE</span>
 
-        showToast(
-            "Audio could not start. Please try again."
-        );
+                        <h1>
+                            Find the right<br>
+                            technology for you.
+                        </h1>
 
-    }
+                        <p>
+                            Explore smartphones, tablets and everyday technology.
+                        </p>
 
-}
+                        <span class="promo-slide-button">
+                            Shop Phones &amp; Tablets <span>→</span>
+                        </span>
+                    </div>
 
+                    <div class="promo-slide-image">
+                        <img
+                            src="https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQRFbaIZjLEAZqY63Tt9cUYrTtJpxNCWYMHzF6c2-6iUM55ujt68-ucVeYGeyVGHL9VroYddIKed9ccEWJqOzD0OQJlOzDWhQBGEKroRYg8N4GasGo1HHBXQ4LIYHVgSAH7VnAKeCQ&usqp=CAc"
+                            alt="Smartphone collection"
+                            fetchpriority="high">
+                    </div>
+                </a>
 
-function initializeWelcomeAnnouncement() {
+                <a href="#shop" class="promo-slide promo-slide-two">
+                    <div class="promo-slide-content">
+                        <span class="promo-slide-eyebrow">EVERYDAY ESSENTIALS</span>
 
-    if (
-        !welcomeAudio ||
-        !welcomeAudioButton ||
-        !welcomeAnnouncementAudio
-    ) {
-        return;
-    }
+                        <h2>
+                            Make every day<br>
+                            more convenient.
+                        </h2>
 
-    welcomeAudioButton.addEventListener("click", event => {
+                        <p>
+                            Discover useful home products and essentials for your space.
+                        </p>
 
-        event.preventDefault();
+                        <span class="promo-slide-button">
+                            Explore Home &amp; Living <span>→</span>
+                        </span>
+                    </div>
 
-        playWelcomeAnnouncement();
+                    <div class="promo-slide-image">
+                        <img
+                            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSImrYvjIzCppZx3s8x24FjbIlSBwPRkD0Zu-aLqT3B0Q&s=10"
+                            alt="Home and living products"
+                            loading="lazy">
+                    </div>
+                </a>
 
-    });
+                <a href="#shop" class="promo-slide promo-slide-three">
+                    <div class="promo-slide-content">
+                        <span class="promo-slide-eyebrow">EXPRESS YOUR STYLE</span>
 
-    welcomeAnnouncementAudio.addEventListener(
-        "ended",
-        resetWelcomeAnnouncementUI
-    );
+                        <h2>
+                            Let your style<br>
+                            speak for you.
+                        </h2>
 
-    welcomeAnnouncementAudio.addEventListener(
-        "error",
-        () => {
+                        <p>
+                            Discover fashion and beauty products that reflect your personality.
+                        </p>
 
-            resetWelcomeAnnouncementUI();
+                        <span class="promo-slide-button">
+                            Explore Fashion &amp; Beauty <span>→</span>
+                        </span>
+                    </div>
 
-            console.error(
-                "Welcome MP3 could not be loaded."
-            );
+                    <div class="promo-slide-image">
+                        <img
+                            src="data:image/webp;base64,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"
+                            alt="Fashion and style collection"
+                            loading="lazy">
+                    </div>
+                </a>
 
-        }
-    );
+            </div>
+        </section>
 
-}
+        <!-- BENEFITS STRIP -->
+        <section class="trust-strip">
+            <div class="trust-container">
+
+                <div class="trust-item">
+                    <span class="trust-icon" aria-hidden="true">✦</span>
+                    <div>
+                        <strong>Wide Product Selection</strong>
+                        <small>Explore multiple categories</small>
+                    </div>
+                </div>
+
+                <div class="trust-item">
+                    <span class="trust-icon" aria-hidden="true">⌕</span>
+                    <div>
+                        <strong>Easy Product Search</strong>
+                        <small>Find what you need quickly</small>
+                    </div>
+                </div>
+
+                <div class="trust-item">
+                    <span class="trust-icon" aria-hidden="true">♡</span>
+                    <div>
+                        <strong>Customer Assistance</strong>
+                        <small>We're here to help</small>
+                    </div>
+                </div>
+
+                <div class="trust-item">
+                    <span class="trust-icon" aria-hidden="true">◈</span>
+                    <div>
+                        <strong>Convenient Shopping</strong>
+                        <small>Shop from one place</small>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- FLASH SALES -->
+        <section class="flash-sales-section" id="flash-sales"
+            aria-label="Current Flash Sales" hidden>
+
+            <div class="section-container">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-eyebrow">LIMITED-TIME OFFERS</span>
+                        <h2>Deals of the Week</h2>
+                        <p>
+                            Enjoy special prices on selected products while these offers last.
+                        </p>
+                    </div>
+
+                    <span class="flash-sales-live-label">
+                        <span></span>
+                        LIVE OFFERS
+                    </span>
+                </div>
+
+                <div class="flash-sales-grid" id="flashSalesGrid"
+                    aria-live="polite" aria-label="Flash Sale products">
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORIES -->
+        <section class="categories-section" id="categories">
+            <div class="section-container">
+                
+                
+                <div class="category-section-heading">
+                    <span class="category-eyebrow">
+                        EXPLORE OUR COLLECTION
+                    </span>
+                    
+                    <h2>Find What You Love</h2>
+                    
+                    <span class="category-heading-line"></span>
+                    
+                    <p>
+                        Discover quality products across our collections,
+                        carefully selected to complement your lifestyle.
+                    </p>
+                </div>
+
+                <div class="category-filters" id="categoryFilters"
+                    aria-label="Product categories">
+
+                    <button type="button" class="filter-tab active"
+                        data-category="all" aria-pressed="true">
+                        All Products
+                    </button>
+
+                    <!-- Additional categories are rendered by script.js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN PRODUCT COLLECTION -->
+        <section class="shop-section" id="shop">
+            <div class="section-container">
+
+                <!-- SHOP TOOLBAR -->
+                <div class="shop-toolbar">
+                    <div class="shop-controls">
+                        <select id="sortSelect" aria-label="Sort products">
+                            <option value="default">Sort by</option>
+                            <option value="low">Price: Low to High</option>
+                            <option value="high">Price: High to Low</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- PRODUCTS -->
+                <div class="product-grid" id="productGrid"
+                    aria-live="polite" aria-label="Available products">
+                    <!-- Firestore products are rendered here by script.js -->
+                </div>
+
+            </div>
+        </section>
+
+        <!-- NEW ARRIVALS -->
+        <section class="section new-arrivals-section"
+            id="new-arrivals" hidden>
+
+            <div class="container">
+                <div class="new-arrivals-heading">
+
+                    <div class="new-arrivals-heading-content">
+                        <span class="new-arrivals-eyebrow">JUST ARRIVED</span>
+
+                        <h2>Fresh Finds, Just for You.</h2>
+
+                        <p>
+                            Explore our latest handpicked additions
+                            across your favourite categories.
+                        </p>
+                    </div>
+
+                    <a href="#shop" class="new-arrivals-view-all">
+                        Explore Collection <span>→</span>
+                    </a>
+                </div>
+
+                <div class="product-grid new-arrivals-grid"
+                    id="newArrivalsGrid" aria-live="polite">
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-container">
+
+            <div class="footer-main">
+
+                <div class="footer-brand">
+                    <a href="#home" class="brand">
+                        <span class="brand-icon">S</span>
+                        <span class="brand-text">
+                            <strong>Mr.Sly's</strong>
+                            <small>IPHONE CENTRE</small>
+                        </span>
+                    </a>
+
+                    <p>
+                        Discover quality products across different categories at Mr.Sly's iPhone Centre.
+                    </p>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Explore</h4>
+                    <a href="#home">Home</a>
+                    <a href="#shop">Shop</a>
+                    <a href="#categories">Categories</a>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Customer Care</h4>
+                    <a href="#shop">Browse Products</a>
+                    <a href="#new-arrivals">Latest Products</a>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Our Store</h4>
+                    <a href="#shop">All Products</a>
+                    <a href="#categories">Categories</a>
+                    <a href="#flash-sales">Special Offers</a>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+                <p>
+                    © <span id="year"></span> Mr.Sly's iPhone Centre. All rights reserved.
+                </p>
+
+                <p>
+                    Independent retailer. Apple is a trademark of Apple Inc.
+                </p>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- CART BACKDROP -->
+    <div class="cart-backdrop" id="cartBackdrop"
+        aria-hidden="true"></div>
+
+    <!-- SHOPPING CART -->
+    <aside class="cart-drawer" id="cartDrawer"
+        aria-hidden="true" aria-label="Shopping cart">
+
+        <div class="cart-header">
+            <div>
+                <span class="section-eyebrow">YOUR SELECTION</span>
+                <h2>Your Shopping Cart</h2>
+            </div>
+
+            <button class="close-cart" id="closeCart"
+                type="button" aria-label="Close cart">
+                ×
+            </button>
+        </div>
+
+        <div class="cart-items" id="cartItems">
+            <div class="empty-cart">
+                <span>⌑</span>
+                <h3>Your cart is empty</h3>
+                <p>Explore our products and add something you love.</p>
+            </div>
+        </div>
+
+        <div class="cart-footer">
+            <div class="cart-total-row">
+                <span>Subtotal</span>
+                <strong id="cartTotal">GH₵0.00</strong>
+            </div>
+
+            <p class="cart-notice">
+                Delivery and payment details will be confirmed during checkout.
+            </p>
+
+            <button class="checkout-button" id="checkoutButton"
+                type="button" disabled>
+                Continue to Checkout <span>→</span>
+            </button>
+
+            <button class="continue-shopping" id="continueShopping"
+                type="button">
+                Continue Shopping
+            </button>
+        </div>
+    </aside>
+
+    <!-- CHECKOUT MODAL -->
+    <div class="checkout-modal" id="checkoutModal"
+        aria-hidden="true">
+
+        <div class="checkout-backdrop" id="checkoutBackdrop"></div>
+
+        <div class="checkout-content" role="dialog"
+            aria-modal="true" aria-labelledby="checkoutTitle">
+
+            <button type="button" class="checkout-close"
+                id="closeCheckout" aria-label="Close checkout">
+                &times;
+            </button>
+
+            <div class="checkout-header">
+                <span class="checkout-label">CUSTOMER ORDER</span>
+                <h2 id="checkoutTitle">Complete Your Order</h2>
+                <p>Provide your details to continue with your purchase.</p>
+            </div>
+
+            <form id="checkoutForm">
+
+                <!-- CUSTOMER INFORMATION -->
+                <section class="checkout-section">
+                    <h3>01. Customer Information</h3>
+
+                    <div class="checkout-fields">
+
+                        <div class="checkout-field">
+                            <label for="checkoutName">Full Name *</label>
+                            <input type="text" id="checkoutName"
+                                name="fullName"
+                                placeholder="Enter your full name"
+                                autocomplete="name" required>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="checkoutPhone">Phone Number *</label>
+                            <input type="tel" id="checkoutPhone"
+                                name="phone"
+                                placeholder="e.g. 0241234567"
+                                autocomplete="tel" required>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="checkoutEmail">Email Address</label>
+                            <input type="email" id="checkoutEmail"
+                                name="email"
+                                placeholder="Enter your email address"
+                                autocomplete="email">
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- DELIVERY METHOD -->
+                <section class="checkout-section">
+                    <h3>02. Delivery Method</h3>
+
+                    <div class="checkout-field">
+                        <label for="checkoutDelivery">
+                            Choose Delivery Method *
+                        </label>
+
+                        <select id="checkoutDelivery"
+                            name="deliveryMethod" required>
+                            <option value="">Select delivery method</option>
+                            <option value="delivery">Home / Office Delivery</option>
+                            <option value="pickup">Shop Pickup</option>
+                        </select>
+                    </div>
+
+                    <div id="checkoutDeliveryFields" hidden>
+                        <div class="checkout-fields">
+
+                            <div class="checkout-field">
+                                <label for="checkoutRegion">Region *</label>
+                                <input type="text" id="checkoutRegion"
+                                    name="region"
+                                    placeholder="Enter your region">
+                            </div>
+
+                            <div class="checkout-field">
+                                <label for="checkoutCity">Town / City *</label>
+                                <input type="text" id="checkoutCity"
+                                    name="city"
+                                    placeholder="Enter your town or city">
+                            </div>
+
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="checkoutAddress">Delivery Address *</label>
+                            <textarea id="checkoutAddress"
+                                name="address" rows="3"
+                                placeholder="House number, street, landmark or location details"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAYMENT METHOD -->
+                <section class="checkout-section">
+                    <h3>03. Payment Method</h3>
+
+                    <div class="checkout-field">
+                        <label for="checkoutPayment">
+                            Select Payment Method *
+                        </label>
+
+                        <select id="checkoutPayment"
+                            name="paymentMethod" required>
+                            <option value="">Choose payment method</option>
+                            <option value="mtn_momo">MTN Mobile Money</option>
+                            <option value="telecel_cash">Telecel Cash</option>
+                            <option value="at_money">AT Money</option>
+                            <option value="card">Visa / Mastercard</option>
+                            <option value="cash">Cash on Delivery / Pickup</option>
+                        </select>
+                    </div>
+
+                    <p class="checkout-payment-note">
+                        Payment must only be processed through an approved payment system. Never share your mobile money PIN.
+                    </p>
+                </section>
+
+                <!-- ORDER SUMMARY -->
+                <section class="checkout-section">
+                    <h3>04. Order Summary</h3>
+
+                    <div id="checkoutOrderItems"
+                        class="checkout-order-items"></div>
+
+                    <div class="checkout-summary-row">
+                        <span>Subtotal</span>
+                        <strong id="checkoutSubtotal">GH₵0.00</strong>
+                    </div>
+
+                    <div class="checkout-summary-row">
+                        <span>Delivery Fee</span>
+                        <strong id="checkoutDeliveryFee">To be confirmed</strong>
+                    </div>
+
+                    <div class="checkout-summary-total">
+                        <span>Total Amount</span>
+                        <strong id="checkoutGrandTotal">GH₵0.00</strong>
+                    </div>
+                </section>
+
+                <!-- TERMS -->
+                <div class="checkout-terms">
+                    <label>
+                        <input type="checkbox" id="checkoutTerms" required>
+                        <span>I confirm that my order details are correct.</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="checkout-submit"
+                    id="placeOrderButton">
+                    Continue to Order Confirmation
+                </button>
+
+                <p class="checkout-security-note">
+                    Mr.Sly's iPhone Centre · Customer Order Checkout
+                </p>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- PRODUCT DETAILS MODAL -->
+    <div class="product-modal" id="productModal"
+        aria-hidden="true">
+
+        <div class="product-modal-backdrop"
+            id="productModalBackdrop"></div>
+
+        <div class="product-modal-content" role="dialog"
+            aria-modal="true" aria-labelledby="modalProductName">
+
+            <button class="product-modal-close"
+                id="closeProductModal" type="button"
+                aria-label="Close product details">
+                &times;
+            </button>
+
+            <div class="product-modal-grid">
+
+                <div class="product-modal-image">
+                    <img id="modalProductImage" src=""
+                        alt="Selected product">
+
+                    <span id="modalProductCondition"
+                        class="condition-badge"></span>
+                </div>
+
+                <div class="product-modal-info">
+                    <span class="product-modal-label">
+                        MR.SLY'S IPHONE CENTRE
+                    </span>
+
+                    <h2 id="modalProductName">Product Name</h2>
+
+                    <div class="product-modal-price"
+                        id="modalProductPrice">
+                        GH₵0.00
+                    </div>
+
+                    <p id="modalProductDescription">
+                        Product description will appear here.
+                    </p>
+
+                    <div class="product-specifications">
+
+                        <div class="specification-item">
+                            <span>Condition</span>
+                            <strong id="modalProductConditionText">-</strong>
+                        </div>
+
+                        <div class="specification-item">
+                            <span>Storage</span>
+                            <strong id="modalProductStorage">-</strong>
+                        </div>
+
+                        <div class="specification-item">
+                            <span>Battery Health</span>
+                            <strong id="modalProductBattery">-</strong>
+                        </div>
+
+                        <div class="specification-item">
+                            <span>Warranty</span>
+                            <strong id="modalProductWarranty">-</strong>
+                        </div>
+
+                        <div class="specification-item">
+                            <span>Availability</span>
+                            <strong id="modalProductAvailability">-</strong>
+                        </div>
+
+                    </div>
+
+                    <button class="modal-add-to-cart"
+                        id="modalAddToCart" type="button">
+                        Add to Shopping Cart
+                    </button>
+
+                    <p class="product-modal-note">
+                        Thank you for shopping with Mr.Sly's.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <!-- FLOATING WELCOME ANNOUNCEMENT -->
+<div class="welcome-audio" id="welcomeAudio">
+    <button
+        type="button"
+        id="welcomeAudioButton"
+        aria-label="Play welcome announcement"
+        title="Listen to our welcome message">
+
+        <span id="welcomeAudioIcon">🔊</span>
+
+    </button>
+</div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast" id="toast"
+        role="status" aria-live="polite"></div>
+
+</body>
+</html>

@@ -3964,27 +3964,35 @@ async function loadProducts() {
 }
 
 
+
 /* =========================================================
    WELCOME AUDIO ANNOUNCEMENT
 
+   - Starts directly with one tap
+   - Mobile and desktop support
    - Female-sounding English voice where available
-   - Attempts to play when the website opens
    - Maximum playback duration: 10 seconds
-   - Visitors can replay using the announcement button
-   - No continuous looping
+   - Visitors can replay the announcement
+   - No automatic playback that mobile browsers may block
 ========================================================= */
 
-const welcomeAudio = document.getElementById("welcomeAudio");
-const welcomeAudioButton = document.getElementById("welcomeAudioButton");
-const welcomeAudioLabel = document.getElementById("welcomeAudioLabel");
-const welcomeAudioIcon = document.getElementById("welcomeAudioIcon");
+const welcomeAudio =
+    document.getElementById("welcomeAudio");
+
+const welcomeAudioButton =
+    document.getElementById("welcomeAudioButton");
+
+const welcomeAudioLabel =
+    document.getElementById("welcomeAudioLabel");
+
+const welcomeAudioIcon =
+    document.getElementById("welcomeAudioIcon");
 
 const welcomeAnnouncementText =
     "Welcome to Mr. Sly's iPhone Centre. Explore quality smartphones, electronics and great deals. Find what you love and enjoy shopping with us.";
 
 let welcomeSpeechTimer = null;
 let welcomeSpeechStarted = false;
-let welcomeSpeechAttempted = false;
 
 
 function getWelcomeFemaleVoice() {
@@ -4061,16 +4069,22 @@ function playWelcomeAnnouncement() {
 
     if (!("speechSynthesis" in window)) {
 
-        if (welcomeAudioLabel) {
-            welcomeAudioLabel.textContent =
-                "Audio is not supported by this browser";
-        }
+        showToast("Audio is not supported by this browser.");
 
         return;
 
     }
 
-    stopWelcomeAnnouncement();
+    const speech = window.speechSynthesis;
+
+    // Clear any previous announcement.
+    clearTimeout(welcomeSpeechTimer);
+    speech.cancel();
+
+    // Resume the speech engine inside the user's tap action.
+    if (typeof speech.resume === "function") {
+        speech.resume();
+    }
 
     const utterance = new SpeechSynthesisUtterance(
         welcomeAnnouncementText
@@ -4109,21 +4123,29 @@ function playWelcomeAnnouncement() {
     };
 
     utterance.onend = () => {
+        stopWelcomeAnnouncement();
+    };
+
+    utterance.onerror = (event) => {
+
+        console.error(
+            "Welcome announcement playback error:",
+            event.error
+        );
 
         stopWelcomeAnnouncement();
 
+        if (welcomeAudioLabel) {
+            welcomeAudioLabel.textContent =
+                "Tap to try the welcome message again";
+        }
+
     };
 
-    utterance.onerror = () => {
+    // Speak immediately during the user's interaction.
+    speech.speak(utterance);
 
-        stopWelcomeAnnouncement();
-
-    };
-
-    window.speechSynthesis.speak(utterance);
-
-    // Enforce the maximum 10-second playback duration.
-
+    // Stop playback after 10 seconds.
     welcomeSpeechTimer = setTimeout(() => {
 
         stopWelcomeAnnouncement();
@@ -4147,40 +4169,25 @@ function initializeWelcomeAnnouncement() {
 
     }
 
-    // Allow visitors to play or replay the announcement.
+    // One tap should start the announcement.
+    welcomeAudioButton.addEventListener("click", event => {
 
-    welcomeAudioButton.addEventListener("click", () => {
+        event.preventDefault();
 
         playWelcomeAnnouncement();
 
     });
 
-    // Attempt automatic playback once when the page opens.
-
-    if (!welcomeSpeechAttempted) {
-
-        welcomeSpeechAttempted = true;
-
-        setTimeout(() => {
-
-            playWelcomeAnnouncement();
-
-        }, 800);
-
-    }
-
-    // Refresh available voices when the browser loads them.
-
+    // Load voices when the browser makes them available.
     window.speechSynthesis.addEventListener(
         "voiceschanged",
         () => {
-
             getWelcomeFemaleVoice();
-
         }
     );
 
 }
+
 
 
 /* =========================================================

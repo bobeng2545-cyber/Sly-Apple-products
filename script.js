@@ -3972,7 +3972,7 @@ async function loadProducts() {
    - One-tap playback
    - Mobile and desktop support
    - Female-sounding English voice where available
-   - Maximum 10 seconds of actual playback
+   - Maximum 15 seconds of actual playback
    - Prevents repeated taps from interrupting speech
 ========================================================= */
 
@@ -4198,7 +4198,7 @@ function playWelcomeAnnouncement() {
 
         }
 
-    }, 8000);
+    }, 15000);
 
     // Start directly from the visitor's button tap.
     speech.speak(utterance);

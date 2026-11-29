@@ -3747,45 +3747,6 @@ body.search-modal-open {
     overflow: hidden;
 }
 
-
-/* =========================================================
-   9. FLOATING WHATSAPP BUTTON
-========================================================= */
-
-.floating-whatsapp {
-    position: fixed;
-    right: 22px;
-    bottom: 22px;
-    z-index: 900;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 54px;
-    height: 54px;
-
-    border-radius: 50%;
-
-    background: #25d366;
-    color: #ffffff;
-
-    font-size: 27px;
-    text-decoration: none;
-
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
-
-    transition:
-        transform 0.25s ease,
-        box-shadow 0.25s ease;
-}
-
-.floating-whatsapp:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
-}
-
-
 /* =========================================================
    10. MOBILE RESPONSIVENESS
 ========================================================= */

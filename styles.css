@@ -4392,3 +4392,39 @@ body.search-modal-open {
         overflow: hidden;
     }
 }
+
+
+/* =========================================
+   MOBILE FOOTER: THREE COLUMNS
+========================================= */
+
+@media (max-width: 600px) {
+
+    .footer-main {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+
+    .footer-links {
+        min-width: 0;
+    }
+
+    .footer-links h4 {
+        font-size: 12px;
+        margin-bottom: 12px;
+    }
+
+    .footer-links a {
+        display: block;
+        font-size: 10px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+        margin-bottom: 8px;
+    }
+
+}

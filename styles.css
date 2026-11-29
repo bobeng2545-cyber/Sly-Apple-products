@@ -4563,3 +4563,79 @@ body.search-modal-open {
 .product-card.is-out-of-stock .product-image img {
     opacity: 0.65;
 }
+
+
+/* =========================================================
+   PROFESSIONAL CATEGORY SECTION HEADING
+========================================================= */
+
+.category-section-heading {
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto 32px;
+    padding: 10px 20px 0;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.category-section-heading .category-eyebrow {
+    display: block;
+    margin-bottom: 10px;
+    color: #3478d4;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.category-section-heading h2 {
+    margin: 0;
+    color: var(--text, #102b50);
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(25px, 4vw, 34px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.8px;
+}
+
+.category-heading-line {
+    display: block;
+    width: 42px;
+    height: 3px;
+    margin: 15px auto;
+    border-radius: 10px;
+    background: #3478d4;
+}
+
+.category-section-heading p {
+    max-width: 540px;
+    margin: 0 auto;
+    color: var(--muted, #718096);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+@media (max-width: 600px) {
+    .category-section-heading {
+        margin-bottom: 24px;
+        padding: 5px 14px 0;
+    }
+
+    .category-section-heading .category-eyebrow {
+        font-size: 9px;
+        letter-spacing: 1.6px;
+    }
+
+    .category-section-heading h2 {
+        font-size: 25px;
+    }
+
+    .category-section-heading p {
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .category-heading-line {
+        margin: 12px auto;
+    }
+}

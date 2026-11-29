@@ -4143,7 +4143,7 @@ function playWelcomeAnnouncement() {
 
             stopWelcomeAnnouncement();
 
-        }, 10000);
+        }, 15000);
 
     };
 

@@ -4429,9 +4429,11 @@ body.search-modal-open {
 
 }
 
-/* =========================================
-   SWEET'S KITCHEN-STYLE ADD TO CART BUTTON
-========================================= */
+
+/* =========================================================
+   PRODUCT CARD — FULL-WIDTH ADD TO CART BUTTON
+   SWEET'S KITCHEN-STYLE SHOPPING BUTTON
+========================================================= */
 
 .product-card .product-bottom {
     display: flex;
@@ -4447,7 +4449,7 @@ body.search-modal-open {
     justify-content: center;
 
     width: 100%;
-    min-height: 42px;
+    min-height: 44px;
 
     padding: 11px 14px;
 
@@ -4457,14 +4459,18 @@ body.search-modal-open {
     background: #2563eb;
     color: #ffffff;
 
+    font-family: inherit;
     font-size: 14px;
     font-weight: 600;
+
+    text-align: center;
 
     cursor: pointer;
 
     transition:
         background 0.2s ease,
-        transform 0.2s ease;
+        transform 0.2s ease,
+        opacity 0.2s ease;
 }
 
 .product-card .add-to-cart:hover {
@@ -4484,5 +4490,29 @@ body.search-modal-open {
     background: #9ca3af;
     color: #ffffff;
     cursor: not-allowed;
+    opacity: 0.8;
     transform: none;
 }
+
+.product-card .add-to-cart:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.3);
+    outline-offset: 3px;
+}
+
+/* Keep product prices properly arranged above the button */
+
+.product-card .product-prices {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    width: 100%;
+}
+
+/* Keep the Flash Sale stock label readable */
+
+.flash-sale-card .product-bottom > .product-meta {
+    display: block;
+    width: 100%;
+}
+

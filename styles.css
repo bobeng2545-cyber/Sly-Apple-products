@@ -4639,3 +4639,58 @@ body.search-modal-open {
         margin: 12px auto;
     }
 }
+
+
+/* =========================================================
+   CENTRED CATEGORY FILTER BUTTONS
+========================================================= */
+
+.category-filters {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 5px 10px 15px;
+    box-sizing: border-box;
+}
+
+.category-filters .filter-tab {
+    min-height: 44px;
+    padding: 11px 22px;
+    border: 1px solid #dbe3ed;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #102b50;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.category-filters .filter-tab:hover {
+    border-color: #3478d4;
+    color: #3478d4;
+    background: #f3f7ff;
+}
+
+.category-filters .filter-tab.active {
+    background: #102b50;
+    border-color: #102b50;
+    color: #ffffff;
+}
+
+@media (max-width: 600px) {
+    .category-filters {
+        gap: 9px;
+        padding: 5px 8px 12px;
+    }
+
+    .category-filters .filter-tab {
+        min-height: 42px;
+        padding: 10px 17px;
+        font-size: 13px;
+    }
+}

@@ -4694,3 +4694,81 @@ body.search-modal-open {
         font-size: 13px;
     }
 }
+
+
+/* =========================================================
+   WELCOME AUDIO ANNOUNCEMENT BUTTON
+   MR.SLY'S IPHONE CENTRE
+========================================================= */
+
+.welcome-audio {
+    position: fixed;
+    left: 20px;
+    bottom: 22px;
+    z-index: 899;
+}
+
+.welcome-audio button {
+    min-height: 46px;
+    padding: 0 17px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    border: 1px solid #dce6f2;
+    border-radius: 30px;
+
+    background: #ffffff;
+    color: #102b50;
+
+    font-family: "DM Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+
+    box-shadow: 0 7px 22px rgba(10, 32, 60, .13);
+
+    cursor: pointer;
+
+    transition:
+        background .25s ease,
+        color .25s ease,
+        transform .25s ease,
+        box-shadow .25s ease;
+}
+
+.welcome-audio button:hover {
+    background: #102b50;
+    color: #ffffff;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 26px rgba(10, 32, 60, .2);
+}
+
+#welcomeAudioIcon {
+    font-size: 17px;
+}
+
+#welcomeAudioLabel {
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    .welcome-audio {
+        left: 12px;
+        bottom: 13px;
+    }
+
+    .welcome-audio button {
+        min-height: 42px;
+        padding: 0 13px;
+        gap: 7px;
+        font-size: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .welcome-audio button {
+        transition: none;
+    }
+}

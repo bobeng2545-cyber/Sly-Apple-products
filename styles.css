@@ -4749,3 +4749,21 @@ body.search-modal-open {
         transform: translateX(-100%);
     }
 }
+
+
+/* CENTRE EMPTY PRODUCT SEARCH MESSAGE */
+
+.empty-state,
+.no-products,
+#productsGrid .empty-state,
+#productGrid .empty-state {
+    width: 100%;
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+#productsGrid,
+#productGrid {
+    justify-content: center;
+}

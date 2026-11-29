@@ -4696,79 +4696,82 @@ body.search-modal-open {
 }
 
 
+
 /* =========================================================
-   WELCOME AUDIO ANNOUNCEMENT BUTTON
-   MR.SLY'S IPHONE CENTRE
+   PROFESSIONAL WELCOME AUDIO ANNOUNCEMENT
 ========================================================= */
 
 .welcome-audio {
-    position: fixed;
-    left: 20px;
-    bottom: 22px;
-    z-index: 899;
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 10px 20px;
+    box-sizing: border-box;
+    background: #f4f7fb;
+    border-bottom: 1px solid #e1e7ef;
 }
 
-.welcome-audio button {
-    min-height: 46px;
-    padding: 0 17px;
-
+#welcomeAudioButton {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-
-    border: 1px solid #dce6f2;
-    border-radius: 30px;
-
+    gap: 12px;
+    min-height: 40px;
+    padding: 8px 20px;
+    border: 1px solid #d8e1ed;
+    border-radius: 5px;
     background: #ffffff;
     color: #102b50;
-
-    font-family: "DM Sans", sans-serif;
-    font-size: 11px;
-    font-weight: 800;
-
-    box-shadow: 0 7px 22px rgba(10, 32, 60, .13);
-
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
     cursor: pointer;
-
-    transition:
-        background .25s ease,
-        color .25s ease,
-        transform .25s ease,
-        box-shadow .25s ease;
+    transition: all 0.25s ease;
 }
 
-.welcome-audio button:hover {
+#welcomeAudioButton:hover {
     background: #102b50;
+    border-color: #102b50;
     color: #ffffff;
-    transform: translateY(-3px);
-    box-shadow: 0 10px 26px rgba(10, 32, 60, .2);
 }
 
 #welcomeAudioIcon {
-    font-size: 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
 }
 
 #welcomeAudioLabel {
     white-space: nowrap;
 }
 
-@media (max-width: 600px) {
-    .welcome-audio {
-        left: 12px;
-        bottom: 13px;
-    }
+/* PLAYING STATE */
 
-    .welcome-audio button {
-        min-height: 42px;
-        padding: 0 13px;
-        gap: 7px;
-        font-size: 10px;
-    }
+#welcomeAudioButton:has(#welcomeAudioLabel) {
+    outline-offset: 3px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .welcome-audio button {
-        transition: none;
+#welcomeAudioButton:focus-visible {
+    outline: 2px solid #3478d4;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    .welcome-audio {
+        padding: 8px 12px;
+    }
+
+    #welcomeAudioButton {
+        width: 100%;
+        max-width: 340px;
+        min-height: 38px;
+        padding: 7px 12px;
+        gap: 9px;
+        font-size: 12px;
     }
 }

@@ -3969,11 +3969,11 @@ async function loadProducts() {
 /* =========================================================
    WELCOME AUDIO ANNOUNCEMENT
 
+   - Uses prerecorded MP3 audio
+   - More reliable on Android and iPhone
    - One-tap playback
-   - Mobile and desktop support
-   - Female-sounding English voice where available
-   - Maximum 15 seconds of actual playback
-   - Prevents repeated taps from interrupting speech
+   - Maximum playback duration: 15 seconds
+   - Prevents repeated taps from interrupting playback
 ========================================================= */
 
 const welcomeAudio =
@@ -3982,81 +3982,21 @@ const welcomeAudio =
 const welcomeAudioButton =
     document.getElementById("welcomeAudioButton");
 
-const welcomeAudioLabel =
-    document.getElementById("welcomeAudioLabel");
-
 const welcomeAudioIcon =
     document.getElementById("welcomeAudioIcon");
 
-const welcomeAnnouncementText =
-    "Welcome to Mr. Sly's iPhone Centre. Explore quality smartphones, electronics and great deals. Find what you love and enjoy shopping with us.";
+const welcomeAnnouncementAudio =
+    document.getElementById("welcomeAnnouncementAudio");
 
 let welcomeSpeechTimer = null;
-let welcomeStartTimer = null;
-let welcomeSpeechStarted = false;
-let welcomeSpeechPending = false;
-let welcomeUtterance = null;
-
-
-function getWelcomeFemaleVoice() {
-
-    if (!("speechSynthesis" in window)) {
-        return null;
-    }
-
-    const voices = window.speechSynthesis.getVoices();
-
-    const englishVoices = voices.filter(voice => {
-        return /^en[-_]/i.test(voice.lang);
-    });
-
-    const preferredNames = [
-        "samantha",
-        "aria",
-        "jenny",
-        "sonia",
-        "ava",
-        "zira",
-        "female",
-        "google uk english female"
-    ];
-
-    for (const preferredName of preferredNames) {
-
-        const matchingVoice = englishVoices.find(voice => {
-            return voice.name.toLowerCase().includes(preferredName);
-        });
-
-        if (matchingVoice) {
-            return matchingVoice;
-        }
-
-    }
-
-    return (
-        englishVoices.find(voice => {
-            return /en-GB/i.test(voice.lang);
-        }) ||
-        englishVoices[0] ||
-        null
-    );
-
-}
+let welcomeAudioPlaying = false;
 
 
 function resetWelcomeAnnouncementUI() {
 
     clearTimeout(welcomeSpeechTimer);
-    clearTimeout(welcomeStartTimer);
 
-    welcomeSpeechStarted = false;
-    welcomeSpeechPending = false;
-    welcomeUtterance = null;
-
-    if (welcomeAudioLabel) {
-        welcomeAudioLabel.textContent =
-            "Listen to our welcome message";
-    }
+    welcomeAudioPlaying = false;
 
     if (welcomeAudioIcon) {
         welcomeAudioIcon.textContent = "🔊";
@@ -4067,157 +4007,69 @@ function resetWelcomeAnnouncementUI() {
 
 function stopWelcomeAnnouncement() {
 
-    if (!("speechSynthesis" in window)) {
-        return;
+    if (welcomeAnnouncementAudio) {
+        welcomeAnnouncementAudio.pause();
+        welcomeAnnouncementAudio.currentTime = 0;
     }
-
-    clearTimeout(welcomeSpeechTimer);
-    clearTimeout(welcomeStartTimer);
-
-    window.speechSynthesis.cancel();
 
     resetWelcomeAnnouncementUI();
 
 }
 
 
-function playWelcomeAnnouncement() {
+async function playWelcomeAnnouncement() {
 
-    if (!("speechSynthesis" in window)) {
-
-        showToast("Audio is not supported by this browser.");
-
-        return;
-
-    }
-
-    // Ignore repeated taps while speech is starting or playing.
-    if (welcomeSpeechPending || welcomeSpeechStarted) {
+    if (!welcomeAnnouncementAudio) {
+        showToast("Welcome audio could not be found.");
         return;
     }
 
-    const speech = window.speechSynthesis;
-
-    const utterance = new SpeechSynthesisUtterance(
-        welcomeAnnouncementText
-    );
-
-    welcomeUtterance = utterance;
-    welcomeSpeechPending = true;
-
-    const voice = getWelcomeFemaleVoice();
-
-    if (voice) {
-        utterance.voice = voice;
-        utterance.lang = voice.lang;
-    } else {
-        utterance.lang = "en-GB";
+    if (welcomeAudioPlaying) {
+        return;
     }
 
-    utterance.rate = 0.9;
-    utterance.pitch = 1.05;
-    utterance.volume = 1;
+    welcomeAudioPlaying = true;
 
-    utterance.onstart = () => {
+    welcomeAudioIcon.textContent = "⏸️";
 
-        if (welcomeUtterance !== utterance) {
-            return;
-        }
+    try {
 
-        clearTimeout(welcomeStartTimer);
+        welcomeAnnouncementAudio.currentTime = 0;
 
-        welcomeSpeechPending = false;
-        welcomeSpeechStarted = true;
+        await welcomeAnnouncementAudio.play();
 
-        if (welcomeAudioLabel) {
-            welcomeAudioLabel.textContent =
-                "Playing welcome message...";
-        }
-
-        if (welcomeAudioIcon) {
-            welcomeAudioIcon.textContent = "🔈";
-        }
-
-        // Limit actual playback to 10 seconds.
         welcomeSpeechTimer = setTimeout(() => {
 
             stopWelcomeAnnouncement();
 
         }, 15000);
 
-    };
-
-    utterance.onend = () => {
-
-        if (welcomeUtterance !== utterance) {
-            return;
-        }
-
-        // Do not call speech.cancel() after normal completion.
-        resetWelcomeAnnouncementUI();
-
-    };
-
-    utterance.onerror = event => {
-
-        if (welcomeUtterance !== utterance) {
-            return;
-        }
+    } catch (error) {
 
         console.error(
-            "Welcome announcement error:",
-            event.error
+            "Welcome audio playback error:",
+            error
         );
 
         resetWelcomeAnnouncementUI();
 
-        if (welcomeAudioLabel) {
-            welcomeAudioLabel.textContent =
-                "Tap to try the welcome message again";
-        }
+        showToast(
+            "Audio could not start. Please try again."
+        );
 
-    };
-
-    // Allow the browser a few seconds to begin speaking.
-    welcomeStartTimer = setTimeout(() => {
-
-        if (
-            welcomeSpeechPending &&
-            welcomeUtterance === utterance
-        ) {
-
-            console.error(
-                "Welcome announcement did not start."
-            );
-
-            stopWelcomeAnnouncement();
-
-            showToast(
-                "Audio could not start. Please try again."
-            );
-
-        }
-
-    }, 15000);
-
-    // Start directly from the visitor's button tap.
-    speech.speak(utterance);
+    }
 
 }
 
 
 function initializeWelcomeAnnouncement() {
 
-    if (!welcomeAudio || !welcomeAudioButton) {
+    if (
+        !welcomeAudio ||
+        !welcomeAudioButton ||
+        !welcomeAnnouncementAudio
+    ) {
         return;
-    }
-
-    if (!("speechSynthesis" in window)) {
-
-        welcomeAudio.hidden = true;
-
-        return;
-
     }
 
     welcomeAudioButton.addEventListener("click", event => {
@@ -4228,10 +4080,21 @@ function initializeWelcomeAnnouncement() {
 
     });
 
-    window.speechSynthesis.addEventListener(
-        "voiceschanged",
+    welcomeAnnouncementAudio.addEventListener(
+        "ended",
+        resetWelcomeAnnouncementUI
+    );
+
+    welcomeAnnouncementAudio.addEventListener(
+        "error",
         () => {
-            getWelcomeFemaleVoice();
+
+            resetWelcomeAnnouncementUI();
+
+            console.error(
+                "Welcome MP3 could not be loaded."
+            );
+
         }
     );
 

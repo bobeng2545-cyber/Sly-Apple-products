@@ -1078,6 +1078,7 @@ async function loadFlashSales() {
 }
 
 
+
 /* =========================================================
    14. RENDER FLASH SALES
 ========================================================= */
@@ -1124,7 +1125,6 @@ function renderFlashSales() {
     if (liveSales.length === 0) {
 
         flashSalesSection.hidden = true;
-
         flashSalesGrid.innerHTML = "";
 
         return;
@@ -1145,6 +1145,8 @@ function renderFlashSales() {
 
         const remainingTime =
             sale.endAt.getTime() - Date.now();
+
+        const unavailable = !isProductAvailable(product);
 
         return `
 
@@ -1219,12 +1221,13 @@ function renderFlashSales() {
                         </span>
 
                         <button
-                            class="add-button"
+                            class="add-to-cart"
                             type="button"
                             data-add="${escapeHTML(product.id)}"
                             aria-label="Add ${escapeHTML(product.name)} to cart"
+                            ${unavailable ? "disabled" : ""}
                         >
-                            +
+                            Add to Cart
                         </button>
 
                     </div>
@@ -1258,6 +1261,7 @@ function renderFlashSales() {
         });
 
 }
+
 
 
 /* =========================================================
@@ -1643,6 +1647,7 @@ function getFilteredProducts() {
 }
 
 
+
 /* =========================================================
    20. PRODUCT CARD DISPLAY
 
@@ -1652,6 +1657,10 @@ function getFilteredProducts() {
    - Original price
    - Discount percentage
    - Live countdown directly on the product card
+
+   Shopping:
+   - Full-width Add to Cart button
+   - Added to Cart confirmation
 ========================================================= */
 
 function renderProducts() {
@@ -1778,11 +1787,11 @@ function renderProducts() {
                 <div class="product-image">
 
                     ${conditionBadge}
-                    
+
                     ${saleLabel}
-                    
+
                     <span class="new-arrival-badge">
-                       NEW
+                        NEW
                     </span>
 
                     <img
@@ -1818,13 +1827,13 @@ function renderProducts() {
                         </div>
 
                         <button
-                            class="add-button"
+                            class="add-to-cart"
                             type="button"
                             data-add="${escapeHTML(product.id)}"
                             aria-label="Add ${escapeHTML(product.name)} to cart"
                             ${unavailable ? "disabled" : ""}
                         >
-                            +
+                            Add to Cart
                         </button>
 
                     </div>
@@ -1864,6 +1873,8 @@ function renderProducts() {
 
 
 
+
+
 /* =========================================================
    NEW ARRIVALS DISPLAY
 ========================================================= */
@@ -1876,13 +1887,16 @@ function renderNewArrivals() {
 
     // Only display products explicitly marked
     // as New Arrivals by the administrator.
+
     const newArrivalProducts = products
-        .filter(product => product.isNewArrival === true)
+        .filter(product => {
+            return product.isActive && product.isNewArrival === true;
+        })
         .slice(0, 8);
 
 
-    // Hide the entire section when no products
-    // have been marked as New Arrivals.
+    // Hide the entire section when no qualifying products exist.
+
     if (newArrivalProducts.length === 0) {
 
         if (newArrivalsSection) {
@@ -1895,13 +1909,11 @@ function renderNewArrivals() {
     }
 
 
-    // Show the section when marked products exist.
     if (newArrivalsSection) {
         newArrivalsSection.hidden = false;
     }
 
 
-    // Render New Arrival product cards.
     newArrivalsGrid.innerHTML =
         newArrivalProducts.map(product => {
 
@@ -1912,7 +1924,6 @@ function renderNewArrivals() {
             const unavailable = !isProductAvailable(product);
 
 
-            // iPhone condition badge.
             const conditionBadge =
                 iphone && product.condition
                     ? `
@@ -1927,7 +1938,6 @@ function renderNewArrivals() {
                     : "";
 
 
-            // New Arrival badge.
             const newBadge = `
                 <span class="new-arrival-badge">
                     NEW
@@ -1935,7 +1945,6 @@ function renderNewArrivals() {
             `;
 
 
-            // Flash Sale badge.
             const saleBadge = sale
                 ? `
                     <span class="flash-sale-product-label">
@@ -1945,7 +1954,6 @@ function renderNewArrivals() {
                 : "";
 
 
-            // Flash Sale countdown.
             const saleCountdown = sale
                 ? `
                     <div class="flash-sale-countdown product-card-countdown">
@@ -1969,6 +1977,7 @@ function renderNewArrivals() {
 
 
             return `
+
                 <article
                     class="product-card new-arrival-product-card"
                     data-product="${escapeHTML(product.id)}"
@@ -2010,6 +2019,10 @@ function renderNewArrivals() {
                             )}
                         </div>
 
+                        <div class="product-meta">
+                            ${escapeHTML(getProductStockLabel(product))}
+                        </div>
+
 
                         <div class="product-bottom">
 
@@ -2018,13 +2031,13 @@ function renderNewArrivals() {
                             </div>
 
                             <button
-                                class="add-button"
+                                class="add-to-cart"
                                 type="button"
                                 data-add="${escapeHTML(product.id)}"
                                 aria-label="Add ${escapeHTML(product.name)} to cart"
                                 ${unavailable ? "disabled" : ""}
                             >
-                                +
+                                Add to Cart
                             </button>
 
                         </div>
@@ -2044,12 +2057,12 @@ function renderNewArrivals() {
                     </div>
 
                 </article>
+
             `;
 
         }).join("");
 
 
-    // Handle unavailable product images.
     newArrivalsGrid
         .querySelectorAll("img")
         .forEach(image => {
@@ -2065,6 +2078,7 @@ function renderNewArrivals() {
         });
 
 }
+
 
 
 /* =========================================================
@@ -2670,11 +2684,20 @@ function updateCart() {
 }
 
 
+
 /* =========================================================
    26. ADD TO CART
+
+   Features:
+   - Adds products to the shopping cart
+   - Checks availability
+   - Checks maximum cart quantity
+   - Checks available stock
+   - Updates cart totals and item count
+   - Shows temporary Added to Cart feedback
 ========================================================= */
 
-function addToCart(productId) {
+function addToCart(productId, button = null) {
 
     const product = findProduct(productId);
 
@@ -2685,6 +2708,7 @@ function addToCart(productId) {
         return false;
 
     }
+
 
     if (!isProductAvailable(product)) {
 
@@ -2712,16 +2736,20 @@ function addToCart(productId) {
 
         }
 
+
         if (
             typeof product.stock === "number" &&
             existingItem.qty >= product.stock
         ) {
 
-            showToast("You have reached the available stock quantity.");
+            showToast(
+                "You have reached the available stock quantity."
+            );
 
             return false;
 
         }
+
 
         existingItem.qty += 1;
 
@@ -2738,13 +2766,45 @@ function addToCart(productId) {
     }
 
 
+    // Refresh cart count, totals and saved cart.
+
     updateCart();
 
+
     showToast(`${product.name} added to your cart.`);
+
+
+    // Give the clicked product button temporary feedback.
+
+    if (button) {
+
+        const originalText = button.textContent;
+
+        button.textContent = "Added to Cart";
+
+        button.classList.add("added");
+
+        button.disabled = true;
+
+
+        setTimeout(() => {
+
+            button.textContent = originalText;
+
+            button.classList.remove("added");
+
+            button.disabled = !isProductAvailable(product);
+
+        }, 1000);
+
+    }
+
 
     return true;
 
 }
+
+
 
 
 /* =========================================================
@@ -2762,14 +2822,21 @@ if (productGrid) {
             event.target.closest("[data-view-details]");
 
 
+        // ADD PRODUCT TO CART
+
         if (addButton) {
 
-            addToCart(addButton.dataset.add, addButton);
+            addToCart(
+                addButton.dataset.add,
+                addButton
+            );
 
             return;
 
         }
 
+
+        // OPEN PRODUCT DETAILS
 
         if (detailsButton) {
 
@@ -2781,6 +2848,8 @@ if (productGrid) {
 
         }
 
+
+        // CLICKING THE PRODUCT CARD ALSO OPENS DETAILS
 
         const productCard =
             event.target.closest("[data-product]");
@@ -2796,6 +2865,8 @@ if (productGrid) {
     });
 
 }
+
+
 
 
 /* =========================================================
@@ -2813,14 +2884,21 @@ if (flashSalesGrid) {
             event.target.closest("[data-view-details]");
 
 
+        // ADD FLASH SALE PRODUCT TO CART
+
         if (addButton) {
 
-            addToCart(addButton.dataset.add);
+            addToCart(
+                addButton.dataset.add,
+                addButton
+            );
 
             return;
 
         }
 
+
+        // OPEN PRODUCT DETAILS
 
         if (detailsButton) {
 
@@ -2832,6 +2910,8 @@ if (flashSalesGrid) {
 
         }
 
+
+        // CLICKING THE PRODUCT CARD ALSO OPENS DETAILS
 
         const productCard =
             event.target.closest("[data-product]");
@@ -2847,6 +2927,8 @@ if (flashSalesGrid) {
     });
 
 }
+
+
 
 
 /* =========================================================
@@ -2863,13 +2945,22 @@ if (newArrivalsGrid) {
         const detailsButton =
             event.target.closest("[data-view-details]");
 
+
+        // ADD NEW ARRIVAL TO CART
+
         if (addButton) {
 
-            addToCart(addButton.dataset.add);
+            addToCart(
+                addButton.dataset.add,
+                addButton
+            );
 
             return;
 
         }
+
+
+        // OPEN PRODUCT DETAILS
 
         if (detailsButton) {
 
@@ -2880,6 +2971,9 @@ if (newArrivalsGrid) {
             return;
 
         }
+
+
+        // CLICKING THE PRODUCT CARD ALSO OPENS DETAILS
 
         const productCard =
             event.target.closest("[data-product]");
@@ -2895,6 +2989,7 @@ if (newArrivalsGrid) {
     });
 
 }
+
 
 
 /* =========================================================

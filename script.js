@@ -3996,6 +3996,224 @@ async function loadProducts() {
 }
 
 
+/* =========================================================
+   WELCOME AUDIO ANNOUNCEMENT
+
+   - Female-sounding English voice where available
+   - Attempts to play when the website opens
+   - Maximum playback duration: 10 seconds
+   - Visitors can replay using the announcement button
+   - No continuous looping
+========================================================= */
+
+const welcomeAudio = document.getElementById("welcomeAudio");
+const welcomeAudioButton = document.getElementById("welcomeAudioButton");
+const welcomeAudioLabel = document.getElementById("welcomeAudioLabel");
+const welcomeAudioIcon = document.getElementById("welcomeAudioIcon");
+
+const welcomeAnnouncementText =
+    "Welcome to Mr. Sly's iPhone Centre. Explore quality smartphones, electronics and great deals. Find what you love and enjoy shopping with us.";
+
+let welcomeSpeechTimer = null;
+let welcomeSpeechStarted = false;
+let welcomeSpeechAttempted = false;
+
+
+function getWelcomeFemaleVoice() {
+
+    if (!("speechSynthesis" in window)) {
+        return null;
+    }
+
+    const voices = window.speechSynthesis.getVoices();
+
+    const englishVoices = voices.filter(voice => {
+        return /^en[-_]/i.test(voice.lang);
+    });
+
+    const preferredNames = [
+        "samantha",
+        "aria",
+        "jenny",
+        "sonia",
+        "ava",
+        "zira",
+        "female",
+        "google uk english female"
+    ];
+
+    for (const preferredName of preferredNames) {
+
+        const matchingVoice = englishVoices.find(voice => {
+            return voice.name.toLowerCase().includes(preferredName);
+        });
+
+        if (matchingVoice) {
+            return matchingVoice;
+        }
+
+    }
+
+    return (
+        englishVoices.find(voice => {
+            return /en-GB/i.test(voice.lang);
+        }) ||
+        englishVoices[0] ||
+        null
+    );
+
+}
+
+
+function stopWelcomeAnnouncement() {
+
+    if (!("speechSynthesis" in window)) {
+        return;
+    }
+
+    clearTimeout(welcomeSpeechTimer);
+
+    window.speechSynthesis.cancel();
+
+    welcomeSpeechStarted = false;
+
+    if (welcomeAudioLabel) {
+        welcomeAudioLabel.textContent =
+            "Listen to our welcome message";
+    }
+
+    if (welcomeAudioIcon) {
+        welcomeAudioIcon.textContent = "🔊";
+    }
+
+}
+
+
+function playWelcomeAnnouncement() {
+
+    if (!("speechSynthesis" in window)) {
+
+        if (welcomeAudioLabel) {
+            welcomeAudioLabel.textContent =
+                "Audio is not supported by this browser";
+        }
+
+        return;
+
+    }
+
+    stopWelcomeAnnouncement();
+
+    const utterance = new SpeechSynthesisUtterance(
+        welcomeAnnouncementText
+    );
+
+    const voice = getWelcomeFemaleVoice();
+
+    if (voice) {
+
+        utterance.voice = voice;
+        utterance.lang = voice.lang;
+
+    } else {
+
+        utterance.lang = "en-GB";
+
+    }
+
+    utterance.rate = 1;
+    utterance.pitch = 1.08;
+    utterance.volume = 1;
+
+    utterance.onstart = () => {
+
+        welcomeSpeechStarted = true;
+
+        if (welcomeAudioLabel) {
+            welcomeAudioLabel.textContent =
+                "Playing welcome message...";
+        }
+
+        if (welcomeAudioIcon) {
+            welcomeAudioIcon.textContent = "🔈";
+        }
+
+    };
+
+    utterance.onend = () => {
+
+        stopWelcomeAnnouncement();
+
+    };
+
+    utterance.onerror = () => {
+
+        stopWelcomeAnnouncement();
+
+    };
+
+    window.speechSynthesis.speak(utterance);
+
+    // Enforce the maximum 10-second playback duration.
+
+    welcomeSpeechTimer = setTimeout(() => {
+
+        stopWelcomeAnnouncement();
+
+    }, 10000);
+
+}
+
+
+function initializeWelcomeAnnouncement() {
+
+    if (!welcomeAudio || !welcomeAudioButton) {
+        return;
+    }
+
+    if (!("speechSynthesis" in window)) {
+
+        welcomeAudio.hidden = true;
+
+        return;
+
+    }
+
+    // Allow visitors to play or replay the announcement.
+
+    welcomeAudioButton.addEventListener("click", () => {
+
+        playWelcomeAnnouncement();
+
+    });
+
+    // Attempt automatic playback once when the page opens.
+
+    if (!welcomeSpeechAttempted) {
+
+        welcomeSpeechAttempted = true;
+
+        setTimeout(() => {
+
+            playWelcomeAnnouncement();
+
+        }, 800);
+
+    }
+
+    // Refresh available voices when the browser loads them.
+
+    window.speechSynthesis.addEventListener(
+        "voiceschanged",
+        () => {
+
+            getWelcomeFemaleVoice();
+
+        }
+    );
+
+}
+
 
 /* =========================================================
    46. INITIALIZE STOREFRONT
@@ -4009,6 +4227,9 @@ async function initializeStorefront() {
             new Date().getFullYear();
 
     }
+
+    // Initialize the welcome audio announcement.
+    initializeWelcomeAnnouncement();
 
     renderCategories();
 

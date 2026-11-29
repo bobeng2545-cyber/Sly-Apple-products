@@ -4428,3 +4428,61 @@ body.search-modal-open {
     }
 
 }
+
+/* =========================================
+   SWEET'S KITCHEN-STYLE ADD TO CART BUTTON
+========================================= */
+
+.product-card .product-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+}
+
+.product-card .add-to-cart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 42px;
+
+    padding: 11px 14px;
+
+    border: none;
+    border-radius: 6px;
+
+    background: #2563eb;
+    color: #ffffff;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.product-card .add-to-cart:hover {
+    background: #0f45b9;
+}
+
+.product-card .add-to-cart:active {
+    transform: scale(0.98);
+}
+
+.product-card .add-to-cart.added {
+    background: #15803d;
+    color: #ffffff;
+}
+
+.product-card .add-to-cart:disabled {
+    background: #9ca3af;
+    color: #ffffff;
+    cursor: not-allowed;
+    transform: none;
+}

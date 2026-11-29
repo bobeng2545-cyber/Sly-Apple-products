@@ -2764,7 +2764,7 @@ if (productGrid) {
 
         if (addButton) {
 
-            addToCart(addButton.dataset.add);
+            addToCart(addButton.dataset.add, addButton);
 
             return;
 
